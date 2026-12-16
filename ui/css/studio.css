@@ -163,7 +163,7 @@ html.web-app #view-aurora-ai {width:100%;max-width:none}
   }
 }
 /* Keep animated seasonal layers out of the full-height AI viewport. */
-.is-aurora-ai-view :is(#seasonalAuroraTopGlow,#seasonalStarfield,#seasonalSnowCanvas,#seasonalGarland),
+.prefs-open :is(#seasonalAuroraTopGlow,#seasonalStarfield),
 .prefs-open .seasonal-snow-cap {display:none!important}
 .prefs-open #aiHubPrefsBody {
   background:var(--bg); will-change:scroll-position;
@@ -223,12 +223,12 @@ body .ai-hub-msg,body .summary-card {height:auto}
   #view-calendar .calendar-layout {max-width:calc(var(--board) + 470px);width:100%;margin-inline:auto}
   #view-calendar .cal-day-cell {gap:2px;padding:4px}
   #view-calendar .cal-day-num {width:20px;height:20px;font-size:12px}
-  body .sidebar #seasonalGarland {right:0;width:46px;opacity:1}
+  body .sidebar #seasonalGarland {right:-24px;width:46px;opacity:1}
   body.season-newyear .sidebar {padding-right:38px}
 }
 @media(min-width:1100px) {
   :root {--sidebar-width:182px}
-  body.season-newyear .sidebar {padding-left:10px;padding-right:43px}
+  body.season-newyear .sidebar {padding-left:10px;padding-right:26px}
   body .sidebar .nav-item {gap:9px;padding-inline:10px}
   body .sidebar .nav-label {font-size:12px}
 }
@@ -242,3 +242,45 @@ body .ai-hub-msg,body .summary-card {height:auto}
 }
 #dayDetailPanel > * {flex-shrink:0}
 #dayDetailPanel .day-items-list {max-height:none;overflow:visible}
+
+/* The demo banner occupies the first 40px. Keep the lights below it. */
+html.demo-app body #seasonalAuroraTopGlow {
+  top:var(--demo-bar-h); left:-6%; right:-6%; height:clamp(165px,28vh,310px);
+  background:url(../../site/aurora-night.webp) center 12% / 100% 175% no-repeat;
+  -webkit-mask-image:linear-gradient(#000,transparent 97%);
+  mask-image:linear-gradient(#000,transparent 97%);
+  opacity:.16; animation:none;
+}
+html.demo-app[data-theme="dark"] body #seasonalAuroraTopGlow {opacity:.58}
+html.demo-app #seasonalAuroraTopGlow::before,
+html.demo-app #seasonalAuroraTopGlow::after {display:none}
+html.demo-app #seasonalStarfield {
+  inset:var(--demo-bar-h) 0 0; height:auto; overflow:hidden; opacity:1;
+  color:#6395b9; animation:none;
+}
+html.demo-app[data-theme="dark"] #seasonalStarfield {color:#ecfaff}
+#seasonalStarfield::before,#seasonalStarfield::after {
+  content:"";position:absolute;inset:-300px -24px 0;
+  background:
+    radial-gradient(circle at 8% 16%,currentColor 1px,transparent 2px),
+    radial-gradient(circle at 38% 72%,currentColor 1.6px,transparent 2.6px),
+    radial-gradient(circle at 67% 34%,currentColor .8px,transparent 1.6px),
+    radial-gradient(circle at 86% 91%,currentColor 1px,transparent 2px),
+    radial-gradient(circle at 22% 46%,currentColor .6px,transparent 1.4px),
+    radial-gradient(circle at 94% 55%,currentColor 1.4px,transparent 2.4px);
+  background-size:287px 300px; opacity:.65;
+}
+#seasonalStarfield::after {background-size:413px 300px; background-position:70px 110px;opacity:.38}
+@keyframes winterFall {0%{transform:translate3d(0,0,0)}50%{transform:translate3d(17px,150px,0)}100%{transform:translate3d(0,300px,0)}}
+@keyframes skyDrift {from{transform:translate3d(-4%,0,0)}to{transform:translate3d(4%,-9%,0)}}
+@media(prefers-reduced-motion:no-preference) {
+  html.demo-app body #seasonalAuroraTopGlow {animation:skyDrift 14s ease-in-out infinite alternate!important}
+  #seasonalStarfield::before {animation:winterFall 10s linear infinite}
+  html:not(.perf-lite) #seasonalStarfield::after {animation:winterFall 17s linear infinite}
+}
+@media(min-width:769px) and (max-width:1099px) {
+  html.demo-app body .sidebar #seasonalGarland {display:block;width:28px;right:-15px}
+}
+@media(max-width:768px) {
+  html.demo-app body .sidebar #seasonalGarland {display:block;top:-9px;height:17px}
+}

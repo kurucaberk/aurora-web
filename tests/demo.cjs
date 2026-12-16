@@ -12,6 +12,8 @@ async function test(engine,width) {
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
     await p.goto(base)
     await p.evaluate(()=>document.fonts.ready)
+    assert.equal(await p.locator('[data-release]').innerText(),'v3.0.1')
+    assert(await p.locator('.brand img').evaluate(e=>e.naturalWidth>0 && e.clientWidth>0))
     const choices=p.locator('.tour-picker button')
     assert.equal(await choices.count(),5)
     const panel=p.locator('.tour-panel:not([hidden])')
@@ -30,9 +32,23 @@ async function test(engine,width) {
       assert(await panel.locator('img').evaluate(e=>e.naturalWidth>0 && e.src.endsWith('-dark.jpg')))
       await p.click('#siteThemeToggle')
     }
+    await p.clock.setFixedTime(new Date(2026,11,16,10))
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
+    assert.equal(await p.locator('#auroraDemoBar [data-release]').innerText(),'v3.0.1')
+    assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
+    assert(await p.evaluate(()=>{
+      const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
+      const sidebar=document.querySelector('.sidebar').getBoundingClientRect()
+      return (innerWidth>768 ? Math.abs(garland.x+garland.width/2-sidebar.right)<2
+        : Math.abs(garland.y+garland.height/2-sidebar.top)<2) &&
+        getComputedStyle(document.querySelector('#seasonalStarfield'),'::before').animationName==='winterFall' &&
+        getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).animationName==='skyDrift'
+    }))
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield'),'::before').animationName==='none')
+    await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask'})})
     for(const theme of ['light','dark','light']) {
       await p.emulateMedia({colorScheme:theme})

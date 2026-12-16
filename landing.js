@@ -1,10 +1,10 @@
 /**
  * Aurora Landing Page Controller
- * Handles light/dark theme toggle and graceful GitHub Releases metadata lookup.
+ * Handles light/dark theme toggle.
  */
 (() => {
   const THEME_KEY = "auroraSiteTheme";
-  const REPO = "kurucaberk/aurora";
+
 
   function applyTheme(theme) {
     const isDark = theme === "dark";
@@ -28,30 +28,7 @@
     });
   }
 
-  async function hydrateLatestRelease() {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-        headers: { Accept: "application/vnd.github+json" },
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const tag = String(data.tag_name || "").trim();
-
-
-      const badge = document.getElementById("releaseBadgeText");
-      if (badge && tag) {
-        badge.textContent = `Aurora ${tag} · Açık kaynak`;
-      }
-
-    } catch (_) {
-      // Offline or rate-limited — direct GitHub download links remain active
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    initThemeToggle();
-    hydrateLatestRelease();
-  });
+  document.addEventListener("DOMContentLoaded", initThemeToggle);
 })();
 
 // The screenshots stay in dark mode independently of the visitor's theme.

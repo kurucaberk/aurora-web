@@ -579,3 +579,12 @@ html {scroll-padding-top:80px}
   .hero .btn-lg {font-size:13px;padding:12px 14px}
   .hero-meta {font-size:12px}
 }
+@media(max-width: 380px) {
+  .site-nav .brand {gap:4px}
+  .site-nav .brand-text {font-size:20px}
+  .site-nav .brand img {width:28px;height:28px}
+  .site-nav .btn-sm {padding:0 10px}
+}
+@media(min-width:641px) and (max-width:880px) {
+  .site-nav .nav-links {display:none}
+}

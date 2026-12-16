@@ -19,13 +19,14 @@
     bar.setAttribute("role", "banner");
     bar.innerHTML = `
       <div class="demo-bar-left">
-        <span class="demo-bar-pill">Demo Modu</span>
+        <img class="demo-mobile-icon" src="../aurora-logo.png" alt="Aurora" width="24" height="24" />
+        <span class="demo-bar-pill">Demo <span data-release>v3.0.1</span></span>
         <span class="demo-bar-note">Veriler bu tarayıcıda kalır • Örnek AI yanıtları • Kişisel veri girmeyin</span>
       </div>
       <div class="demo-bar-right">
-        <button type="button" class="demo-bar-btn" id="demoResetBtn" title="Örnek verileri başlangıç hâline döndür">Verileri Sıfırla</button>
+        <button type="button" class="demo-bar-btn" id="demoResetBtn" title="Örnek verileri başlangıç hâline döndür"><span>Verileri </span>Sıfırla</button>
         <a class="demo-bar-btn" href="${resolveLandingHref()}">Tanıtım</a>
-        <a class="demo-bar-btn is-primary" href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">Masaüstünü İndir</a>
+        <a class="demo-bar-btn is-primary" href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer"><span>Masaüstünü </span>İndir</a>
       </div>
     `;
     document.body.prepend(bar);

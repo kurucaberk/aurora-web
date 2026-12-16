@@ -90,7 +90,6 @@ const SeasonalAtmosphere = (() => {
     ".settings-card",
   ].join(", ");
 
-  let _snowLoopId = null;
   let _snowCleanup = null;
   let _garlandCleanup = null;
   let _cardObservers = [];
@@ -154,13 +153,6 @@ const SeasonalAtmosphere = (() => {
     return (
       document.documentElement.classList.contains("perf-lite") ||
       Boolean(window.AuroraPerf && window.AuroraPerf.isLite)
-    );
-  }
-
-  function _isSwitchingView() {
-    return (
-      document.documentElement.classList.contains("is-switching-view") ||
-      Boolean(window.AuroraPerf && window.AuroraPerf.isSwitchingView)
     );
   }
 
@@ -751,262 +743,14 @@ const SeasonalAtmosphere = (() => {
     document.querySelectorAll(".seasonal-snow-cap").forEach((el) => el.remove());
   }
 
-  /* --- 3. Offscreen Sprite'lı Derinlikli Kar & Buz Kristali Canvas'ı (30 FPS / GPU-suz Statik Kare) --- */
-  function _makeSprite(size, drawFn) {
-    const c = document.createElement("canvas");
-    c.width = size;
-    c.height = size;
-    const g = c.getContext("2d");
-    drawFn(g, size / 2);
-    return c;
-  }
-
-  function _buildSprites(rgb) {
-    const soft = _makeSprite(24, (g, mid) => {
-      const grad = g.createRadialGradient(mid, mid, 0, mid, mid, mid);
-      grad.addColorStop(0, `rgba(${rgb}, 0.95)`);
-      grad.addColorStop(0.45, `rgba(${rgb}, 0.42)`);
-      grad.addColorStop(1, `rgba(${rgb}, 0)`);
-      g.fillStyle = grad;
-      g.beginPath();
-      g.arc(mid, mid, mid, 0, Math.PI * 2);
-      g.fill();
-    });
-
-    const crystal = _makeSprite(28, (g, mid) => {
-      g.translate(mid, mid);
-      g.strokeStyle = `rgba(${rgb}, 0.92)`;
-      g.lineWidth = 1.25;
-      g.lineCap = "round";
-      for (let i = 0; i < 6; i++) {
-        g.save();
-        g.rotate((i * Math.PI) / 3);
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(0, -10);
-        g.moveTo(0, -5.5);
-        g.lineTo(-2.6, -7.8);
-        g.moveTo(0, -5.5);
-        g.lineTo(2.6, -7.8);
-        g.stroke();
-        g.restore();
-      }
-      g.fillStyle = `rgba(${rgb}, 0.95)`;
-      g.beginPath();
-      g.arc(0, 0, 1.5, 0, Math.PI * 2);
-      g.fill();
-    });
-
-    return { soft, crystal };
-  }
-
-  function mountSnowCanvas() {
-    if (document.getElementById("seasonalSnowCanvas")) return;
-
+  // Repeating snow textures move on the compositor without a full canvas redraw.
+  function mountSnowLayers() {
+    if (document.getElementById("seasonalStarfield")) return;
     const stars = document.createElement("div");
     stars.id = "seasonalStarfield";
     stars.setAttribute("aria-hidden", "true");
     document.body.prepend(stars);
-
-    const canvas = document.createElement("canvas");
-    canvas.id = "seasonalSnowCanvas";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.prepend(canvas);
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const staticMode = reducedMotion || _isPerfLite();
-
-    let width = 0;
-    let height = 0;
-    let resizeTimer = null;
-    let targetMouseWind = 0;
-    let currentMouseWind = 0;
-    let isDarkTheme = document.documentElement.getAttribute("data-theme") === "dark";
-
-    const spritesDark = _buildSprites("224, 244, 255");
-    const spritesLight = _buildSprites("110, 152, 204");
-
-    function resize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      // Arka plan yumuşak kar dokusu için 1x çözünürlük: Retina/HiDPI cihazlarda 4x daha az piksel yükü
-      canvas.width = Math.max(1, Math.round(width));
-      canvas.height = Math.max(1, Math.round(height));
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-    }
-
-    resize();
-
-    const flakes = [];
-    const specs = staticMode
-      ? [{ count: 14, layer: 0 }, { count: 9, layer: 1 }, { count: 4, layer: 2 }]
-      : [{ count: 18, layer: 0 }, { count: 13, layer: 1 }, { count: 5, layer: 2 }];
-
-    specs.forEach(({ count, layer }) => {
-      for (let i = 0; i < count; i++) {
-        flakes.push({
-          layer,
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: layer === 0 ? (3 + Math.random() * 3) : layer === 1 ? (6.5 + Math.random() * 5.5) : (10 + Math.random() * 6),
-          vy: layer === 0 ? (0.18 + Math.random() * 0.2) : layer === 1 ? (0.34 + Math.random() * 0.3) : (0.28 + Math.random() * 0.24),
-          vx: (Math.random() - 0.45) * 0.16,
-          phase: Math.random() * Math.PI * 2,
-          sway: layer === 0 ? 0.14 : layer === 1 ? 0.28 : 0.36,
-          alpha: layer === 0 ? (0.26 + Math.random() * 0.25) : layer === 1 ? (0.32 + Math.random() * 0.3) : (0.22 + Math.random() * 0.24),
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.012,
-        });
-      }
-    });
-
-    let windClock = 0;
-
-    function renderFrame(animate = true, dtScale = 1) {
-      ctx.clearRect(0, 0, width, height);
-      const sprites = isDarkTheme ? spritesDark : spritesLight;
-
-      if (animate) {
-        windClock += 0.004 * dtScale;
-        currentMouseWind += (targetMouseWind - currentMouseWind) * Math.min(1, 0.03 * dtScale);
-      }
-      const wind = Math.sin(windClock) * 0.14 + currentMouseWind;
-
-      for (const f of flakes) {
-        if (animate) {
-          f.phase += (0.007 + f.layer * 0.002) * dtScale;
-          f.y += f.vy * dtScale;
-          f.x += (f.vx + wind + Math.sin(f.phase) * f.sway) * dtScale;
-          f.rot += f.vrot * dtScale;
-
-          if (f.y > height + 16) {
-            f.y = -16;
-            f.x = Math.random() * width;
-          }
-          if (f.x < -18) f.x = width + 18;
-          if (f.x > width + 18) f.x = -18;
-        }
-
-        ctx.globalAlpha = f.alpha;
-        if (f.layer === 2) {
-          ctx.save();
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.rot);
-          ctx.drawImage(sprites.crystal, -f.size / 2, -f.size / 2, f.size, f.size);
-          ctx.restore();
-        } else {
-          ctx.drawImage(sprites.soft, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    const onResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        resize();
-        if (staticMode) renderFrame(false);
-      }, 180);
-    };
-
-    const onMouseMove = (e) => {
-      if (!width) return;
-      targetMouseWind = ((e.clientX / width) - 0.5) * 0.32;
-    };
-
-    const themeObs = new MutationObserver(() => {
-      const nextDark = document.documentElement.getAttribute("data-theme") === "dark";
-      if (nextDark !== isDarkTheme) {
-        isDarkTheme = nextDark;
-        if (staticMode) renderFrame(false);
-      }
-    });
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-    window.addEventListener("resize", onResize, { passive: true });
-    if (!staticMode) {
-      window.addEventListener("mousemove", onMouseMove, { passive: true });
-    }
-
-    // Masaüstünde ~24 FPS (web'de ~30 FPS) + uyku/sekme geçişinde 0% CPU duraklatma
-    const isDesktopEnv = document.documentElement.classList.contains("desktop-app");
-    const FRAME_INTERVAL_MS = isDesktopEnv ? 42 : 33;
-    let lastTs = 0;
-
-    function _isSleeping() {
-      return document.hidden || document.documentElement.classList.contains("desktop-sleeping") || document.documentElement.classList.contains("is-aurora-ai-view");
-    }
-
-    function loop(ts) {
-      if (_isSleeping() || !_isActive || _isPerfLite()) {
-        _snowLoopId = null;
-        return;
-      }
-      _snowLoopId = requestAnimationFrame(loop);
-      if (_isSwitchingView()) {
-        lastTs = ts;
-        return;
-      }
-      if (!lastTs) {
-        lastTs = ts;
-        renderFrame(true, 1);
-        return;
-      }
-      const elapsed = ts - lastTs;
-      if (elapsed < FRAME_INTERVAL_MS) return;
-      lastTs = ts;
-      const dtScale = Math.min(elapsed / 16.67, 3);
-      renderFrame(true, dtScale);
-    }
-
-    const onWakeOrVis = () => {
-      if (_isSleeping()) return;
-      const isStaticNow = reducedMotion || _isPerfLite();
-      if (isStaticNow) {
-        if (_snowLoopId) {
-          cancelAnimationFrame(_snowLoopId);
-          _snowLoopId = null;
-        }
-        renderFrame(false);
-        return;
-      }
-      if (!_isSleeping() && _isActive && !_snowLoopId) {
-        lastTs = 0;
-        _snowLoopId = requestAnimationFrame(loop);
-      }
-    };
-    document.addEventListener("visibilitychange", onWakeOrVis);
-    window.addEventListener("aurora:wake", onWakeOrVis);
-    window.addEventListener("aurora:viewchange", onWakeOrVis);
-    window.addEventListener("aurora:perfchange", onWakeOrVis);
-
-    if (staticMode) {
-      renderFrame(false);
-    } else {
-      _snowLoopId = requestAnimationFrame(loop);
-    }
-
-    _snowCleanup = () => {
-      if (_snowLoopId) {
-        cancelAnimationFrame(_snowLoopId);
-        _snowLoopId = null;
-      }
-      clearTimeout(resizeTimer);
-      themeObs.disconnect();
-      window.removeEventListener("resize", onResize);
-      if (!staticMode) {
-        window.removeEventListener("mousemove", onMouseMove);
-      }
-      document.removeEventListener("visibilitychange", onWakeOrVis);
-      window.removeEventListener("aurora:wake", onWakeOrVis);
-      window.removeEventListener("aurora:viewchange", onWakeOrVis);
-      window.removeEventListener("aurora:perfchange", onWakeOrVis);
-      canvas.remove();
-      stars.remove();
-    };
+    _snowCleanup = () => stars.remove();
   }
 
   function unmountSeasonVisuals() {
@@ -1130,7 +874,7 @@ const SeasonalAtmosphere = (() => {
     _isActive = Boolean(active);
     if (_isActive) {
       document.body.classList.add("season-newyear");
-      mountSnowCanvas();
+      mountSnowLayers();
       mountSidebarGarland();
       const activePanel = document.querySelector(".view.is-active");
       decorateCardsWithSnow(activePanel || document);

@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="aurora-logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="aurora-logo.png" />
   <title>Aurora — Kişisel Planlama, Takvim ve Notlar</title>
   <meta
     name="description"
@@ -38,6 +40,7 @@
   <header class="site-nav">
     <div class="container nav-inner">
       <a class="brand" href="#top" aria-label="Aurora Ana Sayfa">
+        <img src="aurora-logo.png" alt="" width="36" height="36" />
         <span class="brand-text">Aurora</span>
       </a>
 
@@ -65,7 +68,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span id="releaseBadgeText">Açık kaynak · Kişisel planlayıcı</span>
+            <span id="releaseBadgeText">Aurora <span data-release>v3.0.1</span> · Açık kaynak</span>
           </div>
           <h1>Gününü planla.<br><em>Kendine zaman ayır.</em></h1>
           <p class="hero-sub">“Yarın 14.00’te proje toplantısı” yaz. Aurora tarih ve saati bulsun, takvimindeki çakışmaları göstersin. Masaüstünde notların ve planların bilgisayarına kaydedilir.</p>
@@ -307,6 +310,7 @@
   </footer>
 
   <script src="site/download.js" defer></script>
-  <script src="landing.js" defer></script>
+  <script src="landing.js?v=301" defer></script>
+  <script src="site/release.js" defer></script>
 </body>
 </html>

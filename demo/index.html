@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="../aurora-logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="../aurora-logo.png" />
   <title>Aurora — Canlı Web Demo</title>
   <link rel="canonical" href="https://kurucaberk.github.io/aurora-web/demo/" />
   <meta name="description" content="Aurora’yı örnek verilerle tarayıcında dene. Takvim, notlar, tatiller ve örnek AI yanıtları hesap gerektirmez." />
@@ -31,14 +33,15 @@
   <link rel="stylesheet" href="../ui/css/components.css" />
   <link rel="stylesheet" href="../ui/css/timeline.css" />
   <link rel="stylesheet" href="../ui/css/ai-hub.css" />
-  <link rel="stylesheet" href="../site/demo-ui.css" />
-  <link rel="stylesheet" href="../ui/css/studio.css" />
+  <link rel="stylesheet" href="../site/demo-ui.css?v=301" />
+  <link rel="stylesheet" href="../ui/css/studio.css?v=301" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Sol Navigasyon Çubuğu (Mobilde Alt Bar) -->
     <aside class="sidebar" aria-label="Ana navigasyon">
       <button type="button" class="sidebar-brand" id="sidebarBrandBtn" title="Aurora — Kişisel Planlama" aria-label="Aurora Ana Sayfa">
+        <img src="../aurora-logo.png" alt="" class="brand-logo-img" />
         <span class="brand-name">Aurora</span>
       </button>
 
@@ -739,9 +742,10 @@
   <script src="../ui/js/holidays.js" defer></script>
   <script src="../ui/js/picker.js" defer></script>
   <script src="../ui/js/ai.js" defer></script>
-  <script src="../ui/js/seasonal.js" defer></script>
+  <script src="../ui/js/seasonal.js?v=301" defer></script>
   <script src="../ui/js/chat-widget.js" defer></script>
   <script src="../site/download.js" defer></script>
-  <script src="../site/demo-ui.js" defer></script>
+  <script src="../site/demo-ui.js?v=301" defer></script>
+  <script src="../site/release.js" defer></script>
 </body>
 </html>

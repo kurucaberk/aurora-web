@@ -154,3 +154,16 @@ html.demo-app .ai-hub-prefs-backdrop {
   position:fixed; bottom:12px; left:5%; width:90%; text-align:center; padding:12px 0;
   color:white; background:#752d22; z-index:999999; border-radius:10px;
 }
+.demo-mobile-icon { display:none }
+@media (max-width: 1099px) {
+  .demo-mobile-icon { display:block }
+}
+@media (max-width:900px) {
+  .demo-bar-btn > span, .demo-bar-note { display:none }
+  .aurora-demo-bar { padding:0 8px; gap:4px }
+  .demo-bar-left,.demo-bar-right { gap:4px }
+  .demo-bar-btn { padding:5px 7px }
+}
+@media (max-width: 360px) {
+  .demo-bar-btn,.demo-bar-pill { padding:4px; font-size:10px }
+}
