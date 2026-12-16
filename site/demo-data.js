@@ -190,6 +190,11 @@
       },
     ];
 
+    items.push({
+      ...items[6], id: "demo_item_9", title: "Proje değerlendirmesi", shortLabel: "Toplantı",
+      content: "Ekiple haftalık değerlendirme.", tags: ["proje"], date: ymdOffset(-3), time: "11:00"
+    });
+
     const sessions = [
       {
         id: "demo_chat_1",
@@ -232,6 +237,8 @@
     ];
 
     return {
+      sampleDay: today,
+      sampleStamp: nowIso,
       userSettings,
       items,
       habitProfile: {

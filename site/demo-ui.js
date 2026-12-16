@@ -3,7 +3,7 @@
  * Mounts the slim top demo bar and replaces the live API key form with a clean demo notice.
  */
 (() => {
-  const RELEASES_URL = "https://github.com/kurucaberk/aurora/releases/latest";
+  const RELEASES_URL = window.auroraDownload || "https://github.com/kurucaberk/aurora/releases/latest";
 
   function resolveLandingHref() {
     const p = window.location.pathname || "";

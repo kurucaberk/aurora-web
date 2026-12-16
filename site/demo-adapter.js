@@ -46,6 +46,49 @@
     return `${pad(Math.floor(c / 60))}:${pad(c % 60)}`;
   }
 
+  // Advance only untouched examples. Keep personal entries, edits and deletions.
+  function rollSamples(state) {
+    if (state.sampleDay === todayYmd()) return false;
+    const fresh = window.__AURORA_DEMO_DATA__.buildDemoState();
+    const stamps = new Map();
+    for (const row of state.items) {
+      if (/^demo_item_[1-8]$/.test(row.id)) stamps.set(row.updatedAt, (stamps.get(row.updatedAt) || 0) + 1);
+    }
+    const oldStamp = state.sampleStamp || state.sessions.find(s => s.id === "demo_chat_1")?.createdAt
+      || [...stamps].sort((a,b) => b[1]-a[1])[0]?.[0];
+    const byId = new Map(fresh.items.map(it => [it.id, it]));
+    state.items = state.items.map(it => {
+      const next = byId.get(it.id);
+      if (!next || it.sampleEdited || (oldStamp && it.updatedAt !== oldStamp)) return it;
+      return {...it, date:next.date, time:next.time, updatedAt:next.updatedAt};
+    });
+    if (!state.sampleDay && !state.items.some(it => it.id === "demo_item_9")) {
+      state.items.push(byId.get("demo_item_9"));
+    }
+    const exams = state.userSettings?.roleConfig?.exams;
+    if (Array.isArray(exams)) for (const exam of exams) {
+      const sample = fresh.userSettings.roleConfig.exams.find(e => e.id === exam.id);
+      const previous = new Date((state.sampleDay || fresh.sampleDay) + "T12:00:00");
+      previous.setDate(previous.getDate() + (exam.id === "demo_exam_1" ? 5 : 7));
+      const wasSeed = !state.sampleDay || exam.startDate === [previous.getFullYear(), pad(previous.getMonth()+1), pad(previous.getDate())].join("-");
+      if (sample && wasSeed && exam.course === sample.course && exam.startDate === exam.endDate) {
+        exam.startDate = sample.startDate;
+        exam.endDate = sample.endDate;
+      }
+    }
+    const thread = state.sessions.find(s => s.id === "demo_chat_1");
+    const reply = thread?.messages?.find(m => m.id === "demo_m_2");
+    if (reply && thread.messages.length === 2) {
+      const example = fresh.sessions[0].messages[1];
+      reply.content = example.content;
+      reply.actions = example.actions;
+    }
+    state.sampleDay = fresh.sampleDay;
+    state.sampleStamp = fresh.sampleStamp;
+    state.dailyAiCache = null;
+    return true;
+  }
+
   function loadStore() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -53,6 +96,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object" && Array.isArray(parsed.items)) {
           if (!Array.isArray(parsed.sessions)) parsed.sessions = [];
+          if (rollSamples(parsed)) saveStore(parsed);
           return parsed;
         }
       }
@@ -72,6 +116,23 @@
 
   let _db = loadStore();
   try { _db.userSettings.lastView = localStorage.getItem("auroraLastView") || _db.userSettings.lastView; } catch (_) {}
+
+  async function advanceDay() {
+    if (document.hidden || _db.sampleDay === todayYmd() || typeof DataStore === "undefined") return;
+    await DataStore.whenWritesSettled();
+    // Another tab may have newer local edits.
+    const yesterday = _db.sampleDay;
+    const latest = loadStore();
+    if (latest.sampleDay === _db.sampleDay) return;
+    _db = latest;
+    await DataStore.syncFromServer();
+    if (CalendarView.selectedDate === yesterday && !CalendarView.editingId && !$("calItemTitle")?.value && !$("calItemContent")?.value) {
+      CalendarView.focusDate(latest.sampleDay);
+    }
+    if (typeof AIEngine !== "undefined") AIEngine.renderDailyCard(true);
+  }
+  document.addEventListener("visibilitychange", advanceDay);
+  setInterval(advanceDay, 30000);
 
   function persist() {
     saveStore(_db);
@@ -667,7 +728,11 @@ ${listTxt}${conflictHint}
       },
       update: async (id, item) => {
         const idx = _db.items.findIndex((x) => x.id === id);
-        if (idx >= 0) _db.items[idx] = { ..._db.items[idx], ...item, id };
+        if (idx >= 0) {
+          const updated = { ..._db.items[idx], ...item, id };
+          if (/^demo_item_/.test(id)) updated.sampleEdited = true;
+          _db.items[idx] = updated;
+        }
         persist();
         return { item: _db.items[idx] || item };
       },
