@@ -1,0 +1,69 @@
+const assert=require('node:assert/strict')
+const { chromium, webkit }=require('playwright')
+const base=process.env.BASE_URL || 'http://127.0.0.1:8000/'
+async function test(engine,width) {
+  const b=await engine.launch({executablePath:engine===chromium ? process.env.CHROMIUM_PATH : engine.executablePath()})
+  try {
+    const p=await b.newPage({viewport:{width,height:870},colorScheme:'light'})
+    const errors=[]
+    p.setDefaultTimeout(4800)
+    p.on('pageerror', e=>errors.push(e.message))
+    p.on('console', msg=>{if(msg.text().includes('INIT ERROR')) errors.push(msg.text())})
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+    await p.goto(base)
+    await p.evaluate(()=>document.fonts.ready)
+    for (const theme of ['light','dark']) {
+      assert(await p.locator('.calendar-'+theme).isVisible())
+      assert(await p.locator('.calendar-'+theme).evaluate(e=>e.naturalWidth>0))
+      await p.click('#siteThemeToggle')
+    }
+    await p.click('.hero-preview')
+    await p.waitForSelector('.cal-day-cell')
+    await p.waitForTimeout(400)
+    await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask'})})
+    for(const theme of ['light','dark','light']) {
+      await p.emulateMedia({colorScheme:theme})
+      await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
+      assert(await p.evaluate(()=>{
+        const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
+        return cells.length>=28 && cells.every(c=>c.width>0&&Math.abs(c.width-c.height)<1) && cells.filter(c=>c.top===cells[0].top).length===7
+      }))
+    }
+    for(const view of ['notes','holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
+      await p.click('.nav-item[data-view="'+view+'"]')
+      await p.waitForSelector('#view-'+view+'.is-active')
+      if(view==='settings') for (const theme of ['dark','light','system']) {
+        await p.locator('#themeSelector [data-theme-choice="'+theme+'"]').click()
+        await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)
+      }
+      if(view==='aurora-ai') {
+        await p.click('#aiHubOpenPrefsBtn')
+        await p.waitForSelector('#aiHubPrefsBody')
+        const draft = p.locator('#aiPersonalInstrInput')
+        await draft.fill('Önce yaklaşan planları göster.')
+        await p.click('#aiHubClosePrefsBtn')
+        await p.click('#aiHubOpenPrefsBtn')
+        assert.equal(await draft.inputValue(),'Önce yaklaşan planları göster.')
+        const times=await p.evaluate(async()=>{
+          let el=document.getElementById('aiHubPrefsBody'),frames=[],prev
+          const range=el.scrollHeight-el.clientHeight
+          if(range<=0)throw new Error('Panel cannot scroll')
+          for(let n=0;n<61;n++){
+            let now=await new Promise(requestAnimationFrame)
+            if(prev)frames.push(now-prev)
+            prev=now
+            el.scrollTop=range*(1-Math.cos(n*Math.PI/15))/2
+          }
+          return frames.sort((a,b)=>a-b).map(Math.round)
+        })
+        console.log(engine.name(),width,'frame median/p95',times[29],times[56])
+        await p.click('#aiHubClosePrefsBtn')
+      }
+      if(view==='home')assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    }
+    assert.deepEqual(errors,[])
+    const tasks = await p.evaluate(()=>window.tasks)
+    console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')
+  } finally {await b.close()}
+}
+;(async()=>{for(const engine of [chromium,webkit])for(const width of [1360,390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})

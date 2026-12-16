@@ -38,8 +38,8 @@ html.demo-app .ai-hub-prefs-backdrop {
   border-bottom: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .demo-bar-left,
