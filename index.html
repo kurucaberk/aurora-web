@@ -8,24 +8,29 @@
     name="description"
     content="Aurora: Takvim, 24 saatlik günlük akış, doğal Türkçe notlar, Türkiye resmi tatil motoru ve Obsidian uyumlu yerel kasa. Ücretsiz, açık kaynak ve çevrimdışı öncelikli."
   />
+  <link rel="canonical" href="https://kurucaberk.github.io/aurora-web/" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Aurora — Kişisel Planlama, Takvim ve Notlar" />
+  <meta property="og:description" content="Türkçe planlarını takvime ekle, çakışan saatleri gör ve notlarını düzenle. Demoyu tarayıcıda dene." />
+  <meta property="og:url" content="https://kurucaberk.github.io/aurora-web/" />
+  <meta property="og:image" content="https://kurucaberk.github.io/aurora-web/site/calendar-light.jpg" />
+  <meta property="og:image:alt" content="Aurora aylık takvimi ve seçilen günün planları" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="aurora-logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+
   <script>
     (function () {
       try {
         var saved = localStorage.getItem("auroraSiteTheme");
-        var isDark = saved ? saved === "dark" : true;
+        var isDark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         if (isDark) document.documentElement.setAttribute("data-theme", "dark");
       } catch (_) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
     })();
   </script>
+  <link rel="stylesheet" href="ui/css/tokens.css" />
   <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
@@ -88,50 +93,11 @@
           </p>
         </div>
 
-        <!-- LIVE UI PREVIEW MOCKUP -->
-        <div class="hero-preview" aria-label="Aurora arayüz önizlemesi">
-          <div class="preview-window">
-            <div class="preview-bar">
-              <span class="p-dot p-r"></span>
-              <span class="p-dot p-y"></span>
-              <span class="p-dot p-g"></span>
-              <span class="preview-title">Aurora — Günlük Akış</span>
-            </div>
-            <div class="preview-body">
-              <div class="preview-ambient">
-                <span class="preview-pill">AI İnceleme</span>
-                <span>14:30 civarında iki plan çakışıyor — tek tıkla en uygun boş saate alabilirsin.</span>
-              </div>
-              <div class="preview-timeline">
-                <div class="pt-row">
-                  <span class="pt-hour">10:00</span>
-                  <div class="pt-block is-sage">
-                    <strong>İstatistik Final Tekrarı</strong>
-                    <span>10:00 – 11:30 • Orta</span>
-                  </div>
-                </div>
-                <div class="pt-row">
-                  <span class="pt-hour">14:00</span>
-                  <div class="pt-block is-crit">
-                    <strong>Proje Sunumu Hazırlığı</strong>
-                    <span>14:00 – 15:30 • Kritik • Çakışma</span>
-                  </div>
-                </div>
-                <div class="pt-row">
-                  <span class="pt-hour">16:00</span>
-                  <div class="pt-block is-accent">
-                    <strong>Önerilen Boş Aralık</strong>
-                    <span>15 dk nefes payıyla otomatik yerleştir</span>
-                  </div>
-                </div>
-              </div>
-              <div class="preview-footer">
-                <span>%68 günlük ilerleme</span>
-                <span class="preview-vault">AuroraKasa • Yerel SQLite + Markdown</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <a class="hero-preview" href="demo/#calendar" aria-label="Takvimi canlı demoda aç">
+          <img class="calendar-light" src="site/calendar-light.jpg" width="1360" height="870" alt="Aurora aylık takvimi ve seçilen günün planları" />
+          <img class="calendar-dark" src="site/calendar-dark.jpg" width="1360" height="870" alt="Aurora aylık takvimi ve seçilen günün planları" />
+          <span>Takvimi demoda aç ↗</span>
+        </a>
       </div>
     </section>
 

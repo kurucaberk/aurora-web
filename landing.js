@@ -16,6 +16,11 @@
   }
 
   function initThemeToggle() {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
+      try { if (localStorage.getItem(THEME_KEY)) return; } catch (_) {}
+      if (event.matches) document.documentElement.dataset.theme = "dark";
+      else document.documentElement.removeAttribute("data-theme");
+    });
     const btn = document.getElementById("siteThemeToggle");
     btn?.addEventListener("click", () => {
       const currentlyDark = document.documentElement.getAttribute("data-theme") === "dark";

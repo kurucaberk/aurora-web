@@ -71,6 +71,7 @@
   }
 
   let _db = loadStore();
+  try { _db.userSettings.lastView = localStorage.getItem("auroraLastView") || _db.userSettings.lastView; } catch (_) {}
 
   function persist() {
     saveStore(_db);
@@ -650,7 +651,8 @@ ${listTxt}${conflictHint}
         clean.hasApiKey = true;
         clean.aiKeyVerified = true;
         _db.userSettings = { ..._db.userSettings, ...clean };
-        persist();
+        // Router already stores lastView separately. Avoid serializing all notes on navigation.
+        if (Object.keys(payload || {}).some(key => key !== "lastView")) persist();
         return { userSettings: { ..._db.userSettings } };
       },
     },
@@ -972,6 +974,7 @@ ${listTxt}${conflictHint}
       saveStore(_db);
       try {
         sessionStorage.removeItem("auroraChatHistory");
+        localStorage.removeItem("auroraLastView");
       } catch (_) {}
       window.location.reload();
     },

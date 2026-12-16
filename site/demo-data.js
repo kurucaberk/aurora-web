@@ -52,7 +52,7 @@
     const userSettings = {
       name: "Misafir",
       role: "student",
-      theme: "dark",
+      theme: "system",
       roleConfig,
       nvidiaApiKey: "",
       hasApiKey: true,
