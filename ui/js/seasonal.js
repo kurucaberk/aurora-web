@@ -146,6 +146,29 @@ const SeasonalAtmosphere = (() => {
     const glow = document.createElement("div");
     glow.id = "seasonalAuroraTopGlow";
     glow.setAttribute("aria-hidden", "true");
+    // Paint each strand once. Only opacity and vertical shape vary over time.
+    for (let i=0; i<3; i++) {
+      const ribbon = document.createElement("canvas");
+      ribbon.width = 420;
+      ribbon.height = 128;
+      const ctx = ribbon.getContext("2d");
+      if (!ctx) break;
+      const rgb = ["57,238,176","97,197,255","170,120,250"][i];
+      const light = ctx.createLinearGradient(0,0,0,108);
+      for (const [stop,alpha] of [[0,0],[.54,.22],[.83,.78],[.88,1],[1,0]]) {
+        light.addColorStop(stop, "rgba("+rgb+","+alpha+")");
+      }
+      ctx.fillStyle = light;
+      for (let x=0;x<420;x++) {
+        const t = x/420;
+        const base = 65 + 22*Math.sin(t*5+i*1.6) + 7*Math.sin(t*12+i);
+        const height = 82 + 18*Math.sin(x*.04+i) + 10*Math.sin(x*.37);
+        ctx.globalAlpha = Math.sin(Math.PI*t)**2 * (.76+.14*Math.sin(x*.8)+.1*Math.sin(x*.26));
+        ctx.setTransform(1,0,-.12,height/108,x,base-height);
+        ctx.fillRect(0,0,1.2,108);
+      }
+      glow.appendChild(ribbon);
+    }
     document.body.prepend(glow);
   }
 
@@ -431,43 +454,11 @@ const SeasonalAtmosphere = (() => {
       ctx.restore();
     }
 
-    function buildLedOverlaySvg(w, h, ledSpecs) {
-      const circles = ledSpecs
-        .map(
-          (l) =>
-            `<circle class="seasonal-led ${l.cls}" cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${l.haloR}" fill="url(#${l.isCool ? "flIce" : "flWarm"})"/>` +
-            `<circle class="seasonal-led ${l.cls}" cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${l.coreR}" fill="#FFFDF2"/>`
-        )
-        .join("");
-      return `
-        <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="flWarm">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
-              <stop offset="25%" stop-color="#FEF08A" stop-opacity="0.86"/>
-              <stop offset="58%" stop-color="#F59E0B" stop-opacity="0.3"/>
-              <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="flIce">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
-              <stop offset="28%" stop-color="#BAE6FD" stop-opacity="0.72"/>
-              <stop offset="60%" stop-color="#8E84D8" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#8E84D8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          ${circles}
-        </svg>
-      `;
-    }
-
     let lastLayoutSig = "";
 
     function renderGarland() {
       const isMobile = Boolean(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
-      const isLite = _isPerfLite();
-      const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      const staticLeds = isLite || reducedMotion;
-      const dpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
 
       const w = isMobile
         ? Math.max(Math.round(sidebar.clientWidth || window.innerWidth || 390), 280)
@@ -476,7 +467,7 @@ const SeasonalAtmosphere = (() => {
         ? 24
         : Math.max(Math.round(sidebar.clientHeight || window.innerHeight || 800), 420);
 
-      const sig = `${isMobile ? "m" : "d"}|${w}|${h}|${staticLeds ? 1 : 0}`;
+      const sig = `${isMobile ? "m" : "d"}|${w}|${h}`;
       if (sig === lastLayoutSig) return;
       lastLayoutSig = sig;
 
@@ -490,7 +481,7 @@ const SeasonalAtmosphere = (() => {
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const ledSpecs = [];
+
 
       if (isMobile) {
         const centerY = 12.5;
@@ -569,11 +560,7 @@ const SeasonalAtmosphere = (() => {
           const ly = cy + (rand(lIdx * 17 + 7) - 0.5) * 7.5;
           const isCool = lIdx % 5 === 4;
           const haloR = isCool ? 5.2 : 6;
-          if (staticLeds) {
-            drawStaticLed(ctx, lx, ly, haloR, 1.35, isCool);
-          } else {
-            ledSpecs.push({ x: lx, y: ly, haloR, coreR: 1.35, isCool, cls: `led-${(lIdx % 5) + 1}` });
-          }
+          drawStaticLed(ctx, lx, ly, haloR, 1.35, isCool);
           lIdx++;
         }
       } else {
@@ -655,20 +642,14 @@ const SeasonalAtmosphere = (() => {
           const ly = y + (rand(lIdx * 17 + 9) - 0.5) * 10;
           const isCool = false;
           const haloR = isCool ? 8.5 : 10.5;
-          if (staticLeds) {
-            drawStaticLed(ctx, lx, ly, haloR, 2.1, isCool);
-          } else {
-            ledSpecs.push({ x: lx, y: ly, haloR, coreR: 2.1, isCool, cls: `led-${(lIdx % 5) + 1}` });
-          }
+          drawStaticLed(ctx, lx, ly, haloR, 2.1, isCool);
           lIdx++;
         }
       }
 
       wrap.innerHTML = "";
       wrap.appendChild(canvas);
-      if (!staticLeds && ledSpecs.length) {
-        wrap.insertAdjacentHTML("beforeend", buildLedOverlaySvg(w, h, ledSpecs));
-      }
+
     }
 
     renderGarland();
@@ -743,14 +724,84 @@ const SeasonalAtmosphere = (() => {
     document.querySelectorAll(".seasonal-snow-cap").forEach((el) => el.remove());
   }
 
-  // Repeating snow textures move on the compositor without a full canvas redraw.
+  function _makeSprite(size, drawFn) {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d");
+    drawFn(g, size / 2);
+    return c;
+  }
+
+  function _buildSprites(rgb) {
+    const soft = _makeSprite(24, (g, mid) => {
+      const grad = g.createRadialGradient(mid, mid, 0, mid, mid, mid);
+      grad.addColorStop(0, `rgba(${rgb}, 0.95)`);
+      grad.addColorStop(0.45, `rgba(${rgb}, 0.42)`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(mid, mid, mid, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    const crystal = _makeSprite(28, (g, mid) => {
+      g.translate(mid, mid);
+      g.strokeStyle = `rgba(${rgb}, 0.92)`;
+      g.lineWidth = 1.25;
+      g.lineCap = "round";
+      for (let i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -10);
+        g.moveTo(0, -5.5);
+        g.lineTo(-2.6, -7.8);
+        g.moveTo(0, -5.5);
+        g.lineTo(2.6, -7.8);
+        g.stroke();
+        g.restore();
+      }
+      g.fillStyle = `rgba(${rgb}, 0.95)`;
+      g.beginPath();
+      g.arc(0, 0, 1.5, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    return { soft, crystal };
+  }
+
+  // Reuse the original soft snow and six-point crystals as tiny cached textures.
   function mountSnowLayers() {
     if (document.getElementById("seasonalStarfield")) return;
     const stars = document.createElement("div");
     stars.id = "seasonalStarfield";
     stars.setAttribute("aria-hidden", "true");
+    const count = Math.min(_isPerfLite() ? 16 : 26, Math.max(8, Math.round(innerWidth/56)));
+    for (let i=0; i<count; i++) {
+      const flake = document.createElement("canvas");
+      const crystal = i%5 === 0;
+      const size = crystal ? 12+Math.random()*4 : 4+Math.random()*6;
+      const duration = 86 + Math.random()*84;
+      flake.width = flake.height = 28;
+      flake.style.cssText = `width:${size}px;height:${size}px;left:${(i+Math.random())*100/count}%;opacity:${.36+Math.random()*.37};--fall:${duration}s;--offset:-${duration*((i*.618+.13)%1)}s;--wind:${Math.random()*42-21}px;--rest:${(i*.618+.13)%1*100}%`;
+      stars.appendChild(flake);
+    }
+    function tint() {
+      const dark = document.documentElement.dataset.theme === "dark";
+      const sprites = _buildSprites(dark ? "229,246,255" : "80,142,186");
+      Array.from(stars.children).forEach((flake,i)=>{
+        const ctx = flake.getContext("2d");
+        ctx.clearRect(0,0,28,28);
+        ctx.drawImage(i%5 === 0 ? sprites.crystal : sprites.soft,0,0,28,28);
+      });
+    }
+    tint();
+    const observer = new MutationObserver(tint);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
     document.body.prepend(stars);
-    _snowCleanup = () => stars.remove();
+    _snowCleanup = () => { observer.disconnect(); stars.remove(); };
   }
 
   function unmountSeasonVisuals() {

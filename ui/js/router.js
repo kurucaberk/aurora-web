@@ -105,39 +105,23 @@ const PerfManager = {
       if (pref === "full") return false;
     } catch (_) {}
 
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return true;
-    }
-    if (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 2) {
-      return true;
-    }
-    if (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2) {
-      return true;
-    }
-
-    // Detect software WebGL renderers to enable lite performance mode
-    try {
-      const c = document.createElement("canvas");
-      const gl = c.getContext("webgl", { failIfMajorPerformanceCaveat: false })
-        || c.getContext("experimental-webgl");
-      if (!gl) return true;
-      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-      let renderer = "";
-      if (dbg) {
-        renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "");
-      }
-      const loseExt = gl.getExtension("WEBGL_lose_context");
-      if (loseExt) loseExt.loseContext();
-      if (/swiftshader|llvmpipe|software|microsoft basic render|mesa offscreen|subzero/i.test(renderer)) {
-        return true;
-      }
-    } catch (_) {
-      return true;
-    }
-    return false;
+    // The demo uses 2D textures. Avoid creating a GPU context just to pick a mode.
+    return true;
   },
 
   init() {
+    let idle;
+    const root = document.documentElement;
+    const pause = () => {
+      if (!idle) root.classList.add("demo-scrolling");
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        root.classList.remove("demo-scrolling");
+        idle = null;
+      }, 180);
+    };
+    document.addEventListener("scroll", pause, {passive:true, capture:true});
+    document.addEventListener("visibilitychange", () => root.classList.toggle("desktop-sleeping",document.hidden));
     this.isLite = this.detectLite();
     document.documentElement.classList.toggle("perf-lite", this.isLite);
     window.AuroraPerf = this;
@@ -303,10 +287,11 @@ const Router = {
     sessionStorage.setItem("activeView", view);
     try { localStorage.setItem("auroraLastView", view); } catch (_) {}
     if (!isInitial) {
-      DataStore.saveLastView(view);
+      // The demo adapter restores this value from auroraLastView on load.
+      DataStore.getUserSettings().lastView = view;
     }
     if (updateHash && window.location.hash !== `#${view}`) {
-      window.location.hash = view;
+      history.pushState(null, "", "#"+view);
     }
 
     // Flush deferred render for target view if marked dirty while hidden

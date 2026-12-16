@@ -43,11 +43,11 @@ async function test(engine,width) {
       const sidebar=document.querySelector('.sidebar').getBoundingClientRect()
       return (innerWidth>768 ? Math.abs(garland.x+garland.width/2-sidebar.right)<2
         : Math.abs(garland.y+garland.height/2-sidebar.top)<2) &&
-        getComputedStyle(document.querySelector('#seasonalStarfield'),'::before').animationName==='winterFall' &&
-        getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).animationName==='skyDrift'
+        getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='crystalFall' &&
+        getComputedStyle(document.querySelector('#seasonalAuroraTopGlow canvas')).animationName==='polarCurtain' && getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).transform==='none'
     }))
     await p.emulateMedia({reducedMotion:'reduce'})
-    await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield'),'::before').animationName==='none')
+    await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask'})})
     for(const theme of ['light','dark','light']) {
