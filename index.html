@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora — Kişisel Planlama, Takvim ve Notlar</title>
+  <meta
+    name="description"
+    content="Aurora: Takvim, 24 saatlik günlük akış, doğal Türkçe notlar, Türkiye resmi tatil motoru ve Obsidian uyumlu yerel kasa. Ücretsiz, açık kaynak ve çevrimdışı öncelikli."
+  />
+  <link rel="icon" type="image/png" href="aurora-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("auroraSiteTheme");
+        var isDark = saved ? saved === "dark" : true;
+        if (isDark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <div class="aurora-glow" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Aurora Ana Sayfa">
+        <img src="aurora-logo.png" alt="Aurora Logo" class="brand-logo" />
+        <span class="brand-text">Aurora</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sayfa içi menü">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#karsilastirma">Demo ve masaüstü</a>
+        <a href="#indir">İndir</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="siteThemeToggle" aria-label="Temayı değiştir" title="Açık / Koyu Tema">
+          <svg class="ic-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93"></path></svg>
+          <svg class="ic-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="demo/">Demoyu Dene</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span id="releaseBadgeText">Açık Kaynak • Çevrimdışı Öncelikli • MIT Lisans</span>
+          </div>
+          <h1>Gününü planla, notlarını yanında tut.</h1>
+          <p class="hero-sub">
+            Aurora, Türkçe yazdığın notları takviminde planlamana yardımcı olur.
+            Masaüstünde notların <strong>AuroraKasa</strong> içinde saklanır. Canlı yapay zekâ özellikleri NVIDIA hizmetine veri gönderir.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="demo/">
+              <span>Demoyu Dene</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" id="heroWinDownload" href="https://github.com/kurucaberk/aurora/releases/latest/download/Aurora.exe" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Windows için indir</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/kurucaberk/aurora" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          </div>
+
+          <p class="hero-meta">
+            Windows ve macOS • Hesap gerekmez • Tarayıcıda ücretsiz dene
+          </p>
+        </div>
+
+        <!-- LIVE UI PREVIEW MOCKUP -->
+        <div class="hero-preview" aria-label="Aurora arayüz önizlemesi">
+          <div class="preview-window">
+            <div class="preview-bar">
+              <span class="p-dot p-r"></span>
+              <span class="p-dot p-y"></span>
+              <span class="p-dot p-g"></span>
+              <span class="preview-title">Aurora — Günlük Akış</span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-ambient">
+                <span class="preview-pill">AI İnceleme</span>
+                <span>14:30 civarında iki plan çakışıyor — tek tıkla en uygun boş saate alabilirsin.</span>
+              </div>
+              <div class="preview-timeline">
+                <div class="pt-row">
+                  <span class="pt-hour">10:00</span>
+                  <div class="pt-block is-sage">
+                    <strong>İstatistik Final Tekrarı</strong>
+                    <span>10:00 – 11:30 • Orta</span>
+                  </div>
+                </div>
+                <div class="pt-row">
+                  <span class="pt-hour">14:00</span>
+                  <div class="pt-block is-crit">
+                    <strong>Proje Sunumu Hazırlığı</strong>
+                    <span>14:00 – 15:30 • Kritik • Çakışma</span>
+                  </div>
+                </div>
+                <div class="pt-row">
+                  <span class="pt-hour">16:00</span>
+                  <div class="pt-block is-accent">
+                    <strong>Önerilen Boş Aralık</strong>
+                    <span>15 dk nefes payıyla otomatik yerleştir</span>
+                  </div>
+                </div>
+              </div>
+              <div class="preview-footer">
+                <span>%68 günlük ilerleme</span>
+                <span class="preview-vault">AuroraKasa • Yerel SQLite + Markdown</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="ozellikler">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Özellikler</span>
+          <h2>Planlama karmaşasını kaldıran 6 temel yetenek</h2>
+          <p>Gereksiz abonelikler ve bulut kilitleri olmadan, gerçekten kullandığın araçlar tek yerde.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="f-icon is-accent" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <h3>24 Saatlik Günlük Akış</h3>
+            <p>Aylık takvim ile 24 saatlik zaman çizelgesi arasında geç. Blokları sürükleyerek yeniden saatle, çakışmaları tek tıkla çöz.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="f-icon is-sage" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+            </div>
+            <h3>Türkçe Doğal Dil Girişi</h3>
+            <p>"Haftaya perşembe 14:30 teslim" veya "Yarın öğlen sunum" yaz; tarih, saat ve önem derecesi otomatik ayrışsın.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="f-icon is-warm" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+            </div>
+            <h3>Resmi Tatil &amp; Köprü İzin Motoru</h3>
+            <p>Türkiye resmi ve dini bayramlarını otomatik hesaplar; sınav haftalarını veya vardiya düzenini gözeterek köprü tatil önerir.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="f-icon is-accent" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"></path></svg>
+            </div>
+            <h3>Birleşik Aurora AI &amp; Görsel Analiz</h3>
+            <p>Uçak/tren bileti veya ders programı ekran görüntüsünü yapıştır; kalkış saatini ve sınav tarihlerini doğrudan takvime aktar.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="f-icon is-sage" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <h3>Obsidian Uyumlu AuroraKasa</h3>
+            <p>Tüm etkinlik ve notların hem SQLite hem de YAML frontmatter'lı <code>.md</code> dosyaları olarak saklanır. <code>.ics</code> ve JSON yedekleme dahildir.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="f-icon is-warm" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            </div>
+            <h3>Masaüstü Kabuğu &amp; Odak Stüdyosu</h3>
+            <p>Pomodoro + çevrimdışı ortam sesleri, Zen modu, Akıllı Çekmece (link/görsel/metin arşivi), sistem tepsisi ve global kısayollar.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO VS DESKTOP -->
+    <section class="section" id="karsilastirma">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">İki Deneyim</span>
+          <h2>Önce tarayıcıda dene, sonra masaüstüne geç</h2>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <div class="compare-head">
+              <h3>Canlı Web Demo</h3>
+              <span class="tag-pill">Sunucusuz • Anında</span>
+            </div>
+            <ul class="check-list">
+              <li>Aylık takvim, 24 saatlik Günlük Akış ve sürükle-bırak saatleme</li>
+              <li>Türkçe doğal dil plan girişi, Notlar ve Resmi Tatil motoru</li>
+              <li>API anahtarı gerektirmeyen hazır örnek AI sohbeti ve incelemeler</li>
+              <li>Tarayıcı içinde <code>localStorage</code> kaydı, <code>.ics</code> ve JSON dışa aktarma</li>
+            </ul>
+            <a class="btn btn-primary btn-full" href="demo/">Demoyu Şimdi Aç</a>
+          </article>
+
+          <article class="compare-card is-featured">
+            <div class="compare-head">
+              <h3>Masaüstü Uygulaması</h3>
+              <span class="tag-pill is-accent">Tam Sürüm • Yerel</span>
+            </div>
+            <ul class="check-list">
+              <li>Obsidian uyumlu <strong>AuroraKasa</strong> (SQLite + çift yönlü Markdown eşitleme)</li>
+              <li>Kendi ücretsiz NVIDIA NIM anahtarınla canlı AI sohbet &amp; 5 görselli Vision AI</li>
+              <li>Akıllı Çekmece, Pomodoro + Ortam Sesleri, Zen Modu ve pano algılayıcı</li>
+              <li>Sistem tepsisi, global kısayollar ve SHA-256 doğrulamalı otomatik güncelleme</li>
+            </ul>
+            <a class="btn btn-secondary btn-full" href="#indir">İndirme Seçeneklerine Git</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section" id="indir">
+      <div class="container">
+        <div class="download-box">
+          <div class="download-copy">
+            <span class="section-kicker">İndir</span>
+            <h2>Aurora'yı cihazına kur</h2>
+            <p id="downloadSubtitle">
+              Windows’ta EXE dosyasını aç. Intel veya Apple Silicon Mac’te DMG dosyasını açıp Aurora’yı Uygulamalar klasörüne sürükle.
+            </p>
+          </div>
+
+          <div class="download-actions">
+            <a class="download-card" id="winDownloadCard" href="https://github.com/kurucaberk/aurora/releases/latest/download/Aurora.exe" target="_blank" rel="noopener noreferrer">
+              <div class="dl-meta">
+                <strong>Windows</strong>
+                <small id="winAssetMeta">Kurulumsuz Aurora.exe (64-bit)</small>
+              </div>
+              <span class="dl-cta">İndir ↓</span>
+            </a>
+
+            <a class="download-card" id="macDownloadCard" href="https://github.com/kurucaberk/aurora/releases/latest/download/Aurora-universal.dmg" target="_blank" rel="noopener noreferrer">
+              <div class="dl-meta">
+                <strong>macOS</strong>
+                <small id="macAssetMeta">Universal .dmg</small>
+              </div>
+              <span class="dl-cta">İndir ↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Aurora — Kişisel Planlama (MIT Lisansı)</span>
+      <div class="footer-links">
+        <a href="demo/">Web Demo</a>
+        <a href="https://github.com/kurucaberk/aurora" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/kurucaberk/aurora/releases/latest/download/SHA256SUMS.txt">SHA-256</a>
+        <a href="https://github.com/kurucaberk/aurora/releases" target="_blank" rel="noopener noreferrer">Sürümler</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="landing.js" defer></script>
+</body>
+</html>
