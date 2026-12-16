@@ -12,12 +12,25 @@ async function test(engine,width) {
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
     await p.goto(base)
     await p.evaluate(()=>document.fonts.ready)
+    const choices=p.locator('.tour-picker button')
+    assert.equal(await choices.count(),5)
+    const panel=p.locator('.tour-panel:not([hidden])')
+    for(const choice of await choices.all()){
+      await choice.click()
+      assert.equal(await panel.count(),1)
+      assert.equal(await panel.getAttribute('id'),await choice.getAttribute('aria-controls'))
+      await panel.locator('.tour-image').click()
+      await p.waitForSelector('#imageViewer[open]')
+      await p.locator('#imageViewer img').evaluate(e=>e.decode())
+      assert.match(await panel.locator('img').getAttribute('src'),/-dark\.jpg$/)
+      await p.click('#imageViewer button')
+    }
+    await choices.first().click()
     for (const theme of ['light','dark']) {
-      assert(await p.locator('.calendar-'+theme).isVisible())
-      assert(await p.locator('.calendar-'+theme).evaluate(e=>e.naturalWidth>0))
+      assert(await panel.locator('img').evaluate(e=>e.naturalWidth>0 && e.src.endsWith('-dark.jpg')))
       await p.click('#siteThemeToggle')
     }
-    await p.click('.hero-preview')
+    await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask'})})

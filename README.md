@@ -2,7 +2,9 @@
 
 [Tanıtım](https://kurucaberk.github.io/aurora-web/) · [Takvimi dene](https://kurucaberk.github.io/aurora-web/demo/#calendar) · [Windows ve macOS](https://github.com/kurucaberk/aurora/releases/latest)
 
-![Aurora aylık takvim ekranı](site/calendar-light.jpg)
+[Ekran turunda](https://kurucaberk.github.io/aurora-web/#ekranlar) takvim, ana sayfa, notlar, tatiller ve Aurora AI görsellerini büyütebilir, ilgili ekranı demoda açabilirsin.
+
+![Aurora aylık takvim ekranı](site/calendar-dark.jpg)
 
 ## Yerel çalıştırma
 
