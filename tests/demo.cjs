@@ -39,6 +39,11 @@ async function test(engine,width) {
       if(view==='aurora-ai') {
         await p.click('#aiHubOpenPrefsBtn')
         await p.waitForSelector('#aiHubPrefsBody')
+        const draft = p.locator('#aiPersonalInstrInput')
+        await draft.fill('Önce yaklaşan planları göster.')
+        await p.click('#aiHubClosePrefsBtn')
+        await p.click('#aiHubOpenPrefsBtn')
+        assert.equal(await draft.inputValue(),'Önce yaklaşan planları göster.')
         const times=await p.evaluate(async()=>{
           let el=document.getElementById('aiHubPrefsBody'),frames=[],prev
           const range=el.scrollHeight-el.clientHeight
