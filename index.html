@@ -68,7 +68,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span id="releaseBadgeText">Aurora <span data-release>v3.0.2</span> · Açık kaynak</span>
+            <span id="releaseBadgeText">Aurora <span data-release>Son sürüm</span> · Açık kaynak</span>
           </div>
           <h1>Gününü planla.<br><em>Kendine zaman ayır.</em></h1>
           <p class="hero-sub">“Yarın 14.00’te proje toplantısı” yaz. Aurora tarih ve saati bulsun, takvimindeki çakışmaları göstersin. Masaüstünde notların ve planların bilgisayarına kaydedilir.</p>
@@ -87,7 +87,7 @@
           </div>
 
           <p class="hero-meta">
-            Windows ve macOS için ücretsiz. Demoyu hesap açmadan dene.
+            Windows 10/11 (64 bit) ve macOS 12+ için ücretsiz. Demoyu hesap açmadan dene.
           </p>
         </div>
 
@@ -282,26 +282,26 @@
           <div class="download-copy">
             <span class="section-kicker">İndir</span>
             <h2>Aurora'yı cihazına kur</h2>
-            <p id="unsignedNotice">Web demosu 3.0.3 önizlemesidir. İndirilebilir 3.0.2 paketlerinde yayıncı imzası bulunmadığı için güvenlik uyarısı görebilirsin.</p>
+            <p id="unsignedNotice">Bu paketlerde doğrulanmış yayıncı imzası ve Apple noter onayı yok. Windows veya macOS uygulamayı engelleyebilir. Yönetilen cihazlarda kurumunun BT birimine danış.</p>
             <a href="https://github.com/kurucaberk/aurora#code-signing-policy">Code signing policy · İmza ve gizlilik</a>
             <p id="downloadSubtitle">
-              Windows’ta EXE dosyasını aç. Intel veya Apple Silicon Mac’te DMG dosyasını açıp Aurora’yı Uygulamalar klasörüne sürükle.
+              Windows’ta Aurora.exe dosyasını aç. Microsoft Edge WebView2 Runtime gerekir. Mac’te DMG dosyasını açıp Aurora’yı Uygulamalar klasörüne sürükle.
             </p>
           </div>
 
           <div class="download-actions">
             <a class="download-card" id="winDownloadCard" href="https://github.com/kurucaberk/aurora/releases/latest/download/Aurora.exe" target="_blank" rel="noopener noreferrer">
               <div class="dl-meta">
-                <strong>Windows</strong>
-                <small id="winAssetMeta">Kurulumsuz Aurora.exe (64-bit)</small>
+                <strong>Windows 10/11</strong>
+                <small id="winAssetMeta">64 bit (x64) · Aurora.exe</small>
               </div>
               <span class="dl-cta">İndir ↓</span>
             </a>
 
             <a class="download-card" id="macDownloadCard" href="https://github.com/kurucaberk/aurora/releases/latest/download/Aurora-universal.dmg" target="_blank" rel="noopener noreferrer">
               <div class="dl-meta">
-                <strong>macOS</strong>
-                <small id="macAssetMeta">Universal .dmg</small>
+                <strong>macOS 12+</strong>
+                <small id="macAssetMeta">Intel ve Apple Silicon · DMG</small>
               </div>
               <span class="dl-cta">İndir ↓</span>
             </a>
@@ -325,6 +325,6 @@
 
   <script src="site/download.js" defer></script>
   <script src="landing.js?v=301" defer></script>
-  <script src="site/release.js?v=303sign" defer></script>
+  <script src="site/release.js?v=303release" defer></script>
 </body>
 </html>

@@ -6,7 +6,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const oldUrl = name => root + "/latest/download/" + name;
   const target = window.auroraDownload === oldUrl(win) ? win : mac;
   if (!version && target !== win) return;
-  const fallback = "v3.0.2";
+  const minimum = "v3.0.2";
+  const lastUnsigned = "v3.0.3";
+  const versionKey = "auroraLastRelease:" + target;
+  if (version) {
+    try {
+      const cached = localStorage.getItem(versionKey);
+      if (/^v\d+\.\d+\.\d+$/.test(cached)) version.textContent = cached;
+    } catch { /* Storage is optional. */ }
+  }
   const compare = (a, b) => a.localeCompare(b, "en", { numeric: true });
   try {
     const response = await fetch("https://api.github.com/repos/kurucaberk/aurora/releases?per_page=10", {
@@ -15,7 +23,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!response.ok) return;
     const releases = (await response.json()).filter(r =>
       r.draft === false && r.prerelease === false && /^v\d+\.\d+\.\d+$/.test(r.tag_name)
-      && compare(r.tag_name, fallback) >= 0 && Array.isArray(r.assets)
+      && compare(r.tag_name, minimum) >= 0 && Array.isArray(r.assets)
       && r.assets.some(a => a.name === "SHA256SUMS.txt")
     ).sort((a, b) => compare(b.tag_name, a.tag_name));
     const tags = {};
@@ -29,22 +37,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (!version || !tags[target]) return;
     version.textContent = tags[target];
+    try { localStorage.setItem(versionKey, tags[target]); } catch { /* Private browsing. */ }
     const checksum = document.querySelector('a[href$="/SHA256SUMS.txt"]');
     if (checksum) checksum.href = root + "/download/" + tags[target] + "/SHA256SUMS.txt";
     const notice = document.getElementById("unsignedNotice");
     if (tags[win] && tags[mac] && tags[win] !== tags[mac]) {
-      document.getElementById("winAssetMeta").textContent = tags[win] + " · Aurora.exe (64-bit)";
-      document.getElementById("macAssetMeta").textContent = tags[mac] + " · Universal DMG";
+      document.getElementById("winAssetMeta").textContent = tags[win] + " · 64 bit (x64) · EXE";
+      document.getElementById("macAssetMeta").textContent = tags[mac] + " · Intel ve Apple Silicon · DMG";
       if (checksum) {
         checksum.href = root;
         checksum.textContent = "Sürümlere göre SHA-256";
       }
     }
     if (notice && tags[win] && tags[mac]) {
-      const legacy = [win, mac].filter(file => tags[file] === fallback);
+      const legacy = [win, mac].filter(file => compare(tags[file], lastUnsigned) <= 0);
       if (!legacy.length) notice.hidden = true;
       if (legacy.length === 1) notice.textContent = (legacy[0] === mac ? "macOS" : "Windows")
-        + " v3.0.2 paketi imzasızdır. Kurulumda güvenlik uyarısı görebilirsin.";
+        + " " + tags[legacy[0]] + " paketi imzasızdır. Kurulumda güvenlik uyarısı görebilirsin.";
     }
   } catch { /* Offline and rate-limited clients retain the common release links. */ }
 });
