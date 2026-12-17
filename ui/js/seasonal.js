@@ -5,7 +5,7 @@
  */
 
 const SeasonalAtmosphere = (() => {
-  const PREVIEW_KEY = "auroraSeasonPreview";
+
 
   const SNOWMAN_QUIPS = [
     "Ho ho! Bugünü birlikte planlayalım mı? ❄️",
@@ -99,14 +99,6 @@ const SeasonalAtmosphere = (() => {
     const m = now.getMonth() + 1;
     const d = now.getDate();
     return (m === 11 && d >= 20) || m === 12 || (m === 1 && d <= 5);
-  }
-
-  function isPreviewEnabled() {
-    try {
-      return sessionStorage.getItem(PREVIEW_KEY) === "1";
-    } catch {
-      return false;
-    }
   }
 
   function _escape(str) {
@@ -457,17 +449,10 @@ const SeasonalAtmosphere = (() => {
     let lastLayoutSig = "";
 
     function renderGarland() {
-      const isMobile = Boolean(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-
-      const w = isMobile
-        ? Math.max(Math.round(sidebar.clientWidth || window.innerWidth || 390), 280)
-        : 56;
-      const h = isMobile
-        ? 24
-        : Math.max(Math.round(sidebar.clientHeight || window.innerHeight || 800), 420);
-
-      const sig = `${isMobile ? "m" : "d"}|${w}|${h}`;
+      const w = Math.max(Math.round(sidebar.clientWidth || innerWidth), 280);
+      const h = 24;
+      const sig = w;
       if (sig === lastLayoutSig) return;
       lastLayoutSig = sig;
 
@@ -483,7 +468,7 @@ const SeasonalAtmosphere = (() => {
 
 
 
-      if (isMobile) {
+      {
         const centerY = 12.5;
         const stepPx = 8;
         const steps = Math.max(Math.floor(w / stepPx), 26);
@@ -563,90 +548,7 @@ const SeasonalAtmosphere = (() => {
           drawStaticLed(ctx, lx, ly, haloR, 1.35, isCool);
           lIdx++;
         }
-      } else {
-        const centerX = 28;
-        const stepPx = 8;
-        const steps = Math.max(Math.floor(h / stepPx), 36);
-        const spinePts = [];
-        const wirePts = [];
-
-        for (let i = 0; i <= steps; i++) {
-          const y = (i / steps) * h;
-          const sway = Math.sin(y / 66) * 3.2 + Math.cos(y / 145) * 1.4;
-          const cx = centerX + sway;
-          spinePts.push([cx, y]);
-          wirePts.push([cx + Math.sin(y / 38 + 0.8) * 9.5, y]);
-        }
-
-        drawPolyline(ctx, spinePts, "rgba(6,14,12,0.52)", 14);
-        drawPolyline(ctx, spinePts, "#11362A", 5.5);
-
-        for (let i = 0; i < steps; i++) {
-          const [cx, cy] = spinePts[i];
-          const r1 = rand(i * 3 + 1);
-          const r2 = rand(i * 3 + 2);
-          const backAngL = Math.PI - (0.35 + r1 * 0.65);
-          const backAngR = 0.35 + r2 * 0.65;
-          drawPineSprig(ctx, cx - 1.5, cy, backAngL, 14 + r1 * 7.5, "#0E3026", "#164A39", false);
-          drawPineSprig(ctx, cx + 1.5, cy + 3, backAngR, 14 + r2 * 7.5, "#0E3026", "#164A39", false);
-        }
-
-        for (let i = 0; i < steps; i++) {
-          const [cx, cy] = spinePts[i];
-          const r2 = rand(i * 3 + 2);
-          const r3 = rand(i * 3 + 3);
-          const midAngL = Math.PI - (0.55 + r2 * 0.55);
-          const midAngR = 0.55 + r3 * 0.55;
-          drawPineSprig(ctx, cx - 0.8, cy + 2, midAngL, 11.5 + r2 * 6, "#174B3A", "#256D55", i % 6 === 0);
-          drawPineSprig(ctx, cx + 0.8, cy + 4, midAngR, 11.5 + r3 * 6, "#174B3A", "#256D55", i % 6 === 3);
-        }
-
-        drawPolyline(ctx, wirePts, "#D4AF37", 0.55, 0.34);
-
-        for (let i = 0; i < steps; i += 2) {
-          const [cx, cy] = spinePts[i];
-          const r1 = rand(i * 3 + 1);
-          const r3 = rand(i * 3 + 3);
-          const side = i % 4 === 0 ? 1 : -1;
-          const frontAng = side > 0 ? (0.8 + r1 * 0.48) : (Math.PI - (0.8 + r1 * 0.48));
-          drawPineSprig(ctx, cx, cy + 1, frontAng, 9 + r3 * 5, "#22654F", "#388C71", i % 8 === 0);
-        }
-
-        const baubleGrads = ["orbRuby", "orbGold", "orbRuby", "orbRuby", "orbGold"];
-        let bIdx = 0;
-        for (let y = 52; y < h - 38; y += 86) {
-          const spineI = Math.min(Math.floor(y / stepPx), spinePts.length - 1);
-          const [cx] = spinePts[spineI];
-          const side = bIdx % 2 === 0 ? 1 : -1;
-          const bx = cx + side * (7.5 + rand(bIdx * 7 + 5) * 4.5);
-          const br = 6.2 + rand(bIdx * 11 + 2) * 1.4;
-          drawBauble(ctx, bx, y, br, baubleGrads[bIdx % baubleGrads.length]);
-          bIdx++;
-        }
-
-        let bowIdx = 0;
-        for (let y = 112; y < h - 75; y += 258) {
-          const spineI = Math.min(Math.floor(y / stepPx), spinePts.length - 1);
-          const [cx] = spinePts[spineI];
-          const tilt = bowIdx % 2 === 0 ? -9 : 8;
-          const bx = cx + (bowIdx % 2 === 0 ? -2.5 : 2.5);
-          drawVelvetBow(ctx, bx, y, tilt, 1.13);
-          bowIdx++;
-        }
-
-        let lIdx = 0;
-        for (let y = 26; y < h - 18; y += 31) {
-          const spineI = Math.min(Math.floor(y / stepPx), spinePts.length - 1);
-          const [cx] = spinePts[spineI];
-          const lx = cx + (rand(lIdx * 13 + 4) - 0.5) * 20;
-          const ly = y + (rand(lIdx * 17 + 9) - 0.5) * 10;
-          const isCool = false;
-          const haloR = isCool ? 8.5 : 10.5;
-          drawStaticLed(ctx, lx, ly, haloR, 2.1, isCool);
-          lIdx++;
-        }
       }
-
       wrap.innerHTML = "";
       wrap.appendChild(canvas);
 
@@ -778,12 +680,12 @@ const SeasonalAtmosphere = (() => {
     const stars = document.createElement("div");
     stars.id = "seasonalStarfield";
     stars.setAttribute("aria-hidden", "true");
-    const count = Math.min(_isPerfLite() ? 16 : 26, Math.max(8, Math.round(innerWidth/56)));
+    const count = Math.min(_isPerfLite() ? 24 : 34, Math.max(12, Math.round(innerWidth/42)));
     for (let i=0; i<count; i++) {
       const flake = document.createElement("canvas");
       const crystal = i%5 === 0;
       const size = crystal ? 12+Math.random()*4 : 4+Math.random()*6;
-      const duration = 86 + Math.random()*84;
+      const duration = 73 + Math.random()*72;
       flake.width = flake.height = 28;
       flake.style.cssText = `width:${size}px;height:${size}px;left:${(i+Math.random())*100/count}%;opacity:${.36+Math.random()*.37};--fall:${duration}s;--offset:-${duration*((i*.618+.13)%1)}s;--wind:${Math.random()*42-21}px;--rest:${(i*.618+.13)%1*100}%`;
       stars.appendChild(flake);
@@ -927,66 +829,37 @@ const SeasonalAtmosphere = (() => {
       document.body.classList.add("season-newyear");
       mountSnowLayers();
       mountSidebarGarland();
-      const activePanel = document.querySelector(".view.is-active");
-      decorateCardsWithSnow(activePanel || document);
-      const deferRest = () => {
-        if (_isActive) decorateCardsWithSnow(document);
-      };
-      if (typeof requestIdleCallback === "function") {
-        requestIdleCallback(deferRest, { timeout: 600 });
-      } else {
-        setTimeout(deferRest, 180);
-      }
+      decorateCardsWithSnow(document.querySelector(".view.is-active"));
       observeDynamicCards();
     } else {
       document.body.classList.remove("season-newyear");
       unmountSeasonVisuals();
     }
     if (typeof AuroraChatWidget !== 'undefined') AuroraChatWidget.mount(_isActive);
-    syncPreviewButton();
-  }
 
-  function syncPreviewButton() {
-    const btn = document.getElementById("seasonalPreviewBtn");
-    if (!btn) return;
-    if (isNewYearSeason(new Date())) {
-      btn.textContent = "Sezon Aktif";
-      btn.disabled = true;
-      btn.classList.add("is-active");
-      return;
-    }
-    const preview = isPreviewEnabled();
-    btn.disabled = false;
-    btn.textContent = preview ? "Önizlemeyi Kapat" : "Önizle";
-    btn.classList.toggle("is-active", preview);
-  }
-
-  function bindPreviewButton() {
-    const btn = document.getElementById("seasonalPreviewBtn");
-    if (!btn || btn.dataset.bound === "1") return;
-    btn.dataset.bound = "1";
-    btn.addEventListener("click", () => {
-      if (isNewYearSeason(new Date())) return;
-      const next = !isPreviewEnabled();
-      try {
-        if (next) sessionStorage.setItem(PREVIEW_KEY, "1");
-        else sessionStorage.removeItem(PREVIEW_KEY);
-      } catch (_) {}
-      applySeasonState(next);
-      if (typeof Toast !== "undefined") {
-        Toast.show(next ? "Kış teması önizlemesi açıldı ❄️" : "Kış teması önizlemesi kapatıldı");
-      }
-    });
   }
 
   function init() {
-    mountAuroraGlow();
-    const active = isNewYearSeason(new Date()) || isPreviewEnabled();
-    applySeasonState(active);
-    bindPreviewButton();
+    applySeasonState(isNewYearSeason());
+    let visited = new WeakSet();
+    window.addEventListener("aurora:viewchange", () => {
+      if (!_isActive) return;
+      requestAnimationFrame(() => {
+        const panel = document.querySelector(".view.is-active");
+        if (panel && !visited.has(panel)) {
+          visited.add(panel);
+          decorateCardsWithSnow(panel);
+        }
+      });
+    });
+    const sync = () => {
+      if (!document.hidden && isNewYearSeason() !== _isActive) { visited = new WeakSet(); applySeasonState(!_isActive); }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(sync, 60000);
   }
 
-  return { init, isNewYearSeason, applySeasonState, decorateCardsWithSnow, getSnowmanSvg, getAuroraStarSvg, get ChatWidget() { return window.AuroraChatWidget; } };
+  return { init, isNewYearSeason, decorateCardsWithSnow, getSnowmanSvg, getAuroraStarSvg, get ChatWidget() { return window.AuroraChatWidget; } };
 })();
 
 document.addEventListener("DOMContentLoaded", () => {

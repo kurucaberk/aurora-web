@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const version = document.querySelector("[data-release]");
   if (!version) return;
-  const fallback = "v3.0.1";
+  const fallback = "v3.0.2";
   version.textContent = fallback;
   try {
     const response = await fetch("https://api.github.com/repos/kurucaberk/aurora/releases/latest", {

@@ -34,7 +34,8 @@
   <link rel="stylesheet" href="../ui/css/timeline.css" />
   <link rel="stylesheet" href="../ui/css/ai-hub.css" />
   <link rel="stylesheet" href="../site/demo-ui.css?v=301" />
-  <link rel="stylesheet" href="../ui/css/studio.css?v=302" />
+  <link rel="stylesheet" href="../ui/css/studio.css?v=310" />
+  <link rel="stylesheet" href="../ui/css/north.css?v=310" />
 </head>
 <body>
   <div class="app-shell">
@@ -45,7 +46,7 @@
         <span class="brand-name">Aurora</span>
       </button>
 
-      <nav class="nav-list" role="tablist" aria-orientation="vertical">
+      <nav class="nav-list" role="tablist" aria-orientation="horizontal">
         <button class="nav-item is-active" data-view="home" role="tab" aria-selected="true" title="Ana Sayfa (Alt+1)">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5 12 3l9 7.5"></path>
@@ -100,6 +101,7 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" id="northAdd" aria-label="Yeni plan" title="Yeni plan"><span>＋</span> Yeni plan</button>
         <button id="cmdPaletteBtn" class="theme-toggle-btn sidebar-search-btn" type="button" aria-label="Hızlı arama ve komutlar" title="Hızlı Arama & Komutlar (Ctrl+K)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"></circle>
@@ -696,11 +698,11 @@
               </div>
             </div>
 
-            <!-- Yılbaşı Teması Bilgi Notu (Otomatik Tarih Aralığı + İsteğe Bağlı Önizleme) -->
+            <!-- Yılbaşı Teması Bilgi Notu (Otomatik Tarih Aralığı) -->
             <div class="settings-season-info" id="seasonalInfoNote">
               <span class="season-info-icon" aria-hidden="true">❄️</span>
               <span class="season-info-text"><strong>Yılbaşı Teması:</strong> 20 Kasım – 5 Ocak tarihleri arasında otomatik olarak aktif olur.</span>
-              <button type="button" class="btn-soft season-preview-btn" id="seasonalPreviewBtn">Önizle</button>
+
             </div>
           </div>
         </div>
@@ -728,24 +730,23 @@
   <script src="../site/demo-data.js" defer></script>
   <script src="../site/demo-adapter.js" defer></script>
   <script src="../ui/api/client.js" defer></script>
-  <script src="../ui/js/utils.js" defer></script>
+  <script src="../ui/js/utils.js?v=310" defer></script>
   <script src="../ui/js/store.js" defer></script>
-  <script src="../ui/js/router.js?v=302" defer></script>
+  <script src="../ui/js/router.js?v=310" defer></script>
   <script src="../ui/js/views/home.js" defer></script>
   <script src="../ui/js/views/notes.js" defer></script>
-  <script src="../ui/js/views/calendar.js" defer></script>
-  <script src="../ui/js/views/calendar-timeline.js" defer></script>
+  <script src="../ui/js/views/calendar.js?v=310" defer></script>
+  <script src="../ui/js/views/calendar-timeline.js?v=310" defer></script>
   <script src="../ui/js/views/settings.js" defer></script>
   <script src="../ui/js/views/vision.js" defer></script>
-  <script src="../ui/js/views/ai-hub.js" defer></script>
-  <script src="../ui/js/bootstrap.js" defer></script>
-  <script src="../ui/js/holidays.js" defer></script>
+  <script src="../ui/js/views/ai-hub.js?v=310" defer></script>
+  <script src="../ui/js/bootstrap.js?v=310" defer></script>
+  <script src="../ui/js/holidays.js?v=310" defer></script>
   <script src="../ui/js/picker.js" defer></script>
   <script src="../ui/js/ai.js" defer></script>
-  <script src="../ui/js/seasonal.js?v=302" defer></script>
+  <script src="../ui/js/seasonal.js?v=310" defer></script>
   <script src="../ui/js/chat-widget.js" defer></script>
   <script src="../site/download.js" defer></script>
-  <script src="../site/demo-ui.js?v=301" defer></script>
-  <script src="../site/release.js" defer></script>
+  <script src="../site/demo-ui.js?v=310" defer></script>
 </body>
 </html>

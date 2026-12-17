@@ -12,10 +12,10 @@ async function test(engine,width) {
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
     await p.goto(base)
     await p.evaluate(()=>document.fonts.ready)
-    assert.equal(await p.locator('[data-release]').innerText(),'v3.0.1')
+    assert.equal(await p.locator('[data-release]').innerText(),'v3.0.2')
     assert(await p.locator('.brand img').evaluate(e=>e.naturalWidth>0 && e.clientWidth>0))
     const choices=p.locator('.tour-picker button')
-    assert.equal(await choices.count(),5)
+    assert.equal(await choices.count(),6)
     const panel=p.locator('.tour-panel:not([hidden])')
     for(const choice of await choices.all()){
       await choice.click()
@@ -36,12 +36,12 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-release]').innerText(),'v3.0.1')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.0')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
       const sidebar=document.querySelector('.sidebar').getBoundingClientRect()
-      return (innerWidth>768 ? Math.abs(garland.x+garland.width/2-sidebar.right)<2
+      return (innerWidth>768 ? Math.abs(garland.y+garland.height/2-sidebar.bottom)<3
         : Math.abs(garland.y+garland.height/2-sidebar.top)<2) &&
         getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='crystalFall' &&
         getComputedStyle(document.querySelector('#seasonalAuroraTopGlow canvas')).animationName==='polarCurtain' && getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).transform==='none'
@@ -49,7 +49,7 @@ async function test(engine,width) {
     await p.emulateMedia({reducedMotion:'reduce'})
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
     await p.emulateMedia({reducedMotion:'no-preference'})
-    await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask'})})
+    await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})
     for(const theme of ['light','dark','light']) {
       await p.emulateMedia({colorScheme:theme})
       await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
@@ -58,7 +58,20 @@ async function test(engine,width) {
         return cells.length>=28 && cells.every(c=>c.width>0&&Math.abs(c.width-c.height)<1) && cells.filter(c=>c.top===cells[0].top).length===7
       }))
     }
-    for(const view of ['notes','holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
+    assert.equal(await p.locator('#seasonalPreviewBtn').count(),0)
+    await p.click('[data-cal-mode="week"]')
+    assert.equal(await p.locator('#northWeek button').count(),7)
+    await p.click('#northWeek button[data-date="2026-12-20"]')
+    await p.click('#calNextBtn')
+    await p.click('#calNextBtn')
+    assert.equal(await p.locator('#northWeek [aria-pressed=true]').getAttribute('data-date'),'2027-01-03')
+    await p.click('#calPrevBtn')
+    await p.click('#calTodayBtn')
+    await p.click('[data-cal-mode="timeline"]')
+    await p.waitForSelector('#calTimelinePane')
+    await p.click('[data-cal-mode="month"]')
+    await p.waitForSelector('.cal-day-cell.is-selected')
+    for(const view of ['notes' ,'holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
       await p.click('.nav-item[data-view="'+view+'"]')
       await p.waitForSelector('#view-'+view+'.is-active')
       if(view==='settings') for (const theme of ['dark','light','system']) {

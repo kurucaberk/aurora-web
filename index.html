@@ -68,7 +68,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span id="releaseBadgeText">Aurora <span data-release>v3.0.1</span> · Açık kaynak</span>
+            <span id="releaseBadgeText">Aurora <span data-release>v3.0.2</span> · Açık kaynak</span>
           </div>
           <h1>Gününü planla.<br><em>Kendine zaman ayır.</em></h1>
           <p class="hero-sub">“Yarın 14.00’te proje toplantısı” yaz. Aurora tarih ve saati bulsun, takvimindeki çakışmaları göstersin. Masaüstünde notların ve planların bilgisayarına kaydedilir.</p>
@@ -96,6 +96,7 @@
     <section id="ekranlar" class="tour container" aria-label="Aurora ekranları">
       <div class="tour-picker" role="group" aria-label="Ekran seç">
         <button type="button" aria-pressed="true" aria-controls="tour-calendar">Takvim</button>
+        <button type="button" aria-pressed="false" aria-controls="tour-week">Hafta</button>
         <button type="button" aria-pressed="false" aria-controls="tour-home">Ana sayfa</button>
         <button type="button" aria-pressed="false" aria-controls="tour-notes">Notlar</button>
         <button type="button" aria-pressed="false" aria-controls="tour-holidays">Tatiller</button>
@@ -109,6 +110,17 @@
         </div>
         <button type="button" class="tour-image" aria-label="Takvim ekranını büyüt">
           <img width="1360" height="870" src="site/calendar-dark.jpg" alt="Aurora koyu temada Takvim ekranı" loading="eager" />
+          <span aria-hidden="true">⤢</span>
+        </button>
+      </article>
+      <article id="tour-week" class="tour-panel" hidden>
+        <div class="tour-caption">
+          <h2>Haftanın boş günlerini bul</h2>
+          <p>Yedi günü yan yana karşılaştır. Bir güne dokunarak derslerini, toplantılarını ve arada kalan boş saatleri gör.</p>
+          <a href="demo/?mode=week#calendar">Demoda aç ↗</a>
+        </div>
+        <button type="button" class="tour-image" aria-label="Haftalık akışı büyüt">
+          <img width="1360" height="870" src="site/week-dark.jpg" alt="Koyu temada haftanın planları ve seçilen günün ayrıntıları" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -311,6 +323,6 @@
 
   <script src="site/download.js" defer></script>
   <script src="landing.js?v=301" defer></script>
-  <script src="site/release.js" defer></script>
+  <script src="site/release.js?v=310" defer></script>
 </body>
 </html>
