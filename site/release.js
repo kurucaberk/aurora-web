@@ -1,18 +1,50 @@
-// Keep the last published version visible when GitHub is offline or rate limited.
+// A Windows-only release deliberately keeps the last universal release as GitHub Latest.
 document.addEventListener("DOMContentLoaded", async () => {
   const version = document.querySelector("[data-release]");
-  if (!version) return;
+  const root = "https://github.com/kurucaberk/aurora/releases";
+  const win = "Aurora.exe", mac = "Aurora-universal.dmg";
+  const oldUrl = name => root + "/latest/download/" + name;
+  const target = window.auroraDownload === oldUrl(win) ? win : mac;
+  if (!version && target !== win) return;
   const fallback = "v3.0.2";
-  version.textContent = fallback;
+  const compare = (a, b) => a.localeCompare(b, "en", { numeric: true });
   try {
-    const response = await fetch("https://api.github.com/repos/kurucaberk/aurora/releases/latest", {
+    const response = await fetch("https://api.github.com/repos/kurucaberk/aurora/releases?per_page=10", {
       headers: { Accept: "application/vnd.github+json" }
     });
     if (!response.ok) return;
-    const { tag_name: tag } = await response.json();
-    if (/^v\d+\.\d+\.\d+$/.test(tag) && tag.localeCompare(fallback, "en", {numeric:true}) > 0) {
-      version.textContent = tag;
-      document.getElementById("unsignedNotice")?.setAttribute("hidden","");
+    const releases = (await response.json()).filter(r =>
+      r.draft === false && r.prerelease === false && /^v\d+\.\d+\.\d+$/.test(r.tag_name)
+      && compare(r.tag_name, fallback) >= 0 && Array.isArray(r.assets)
+      && r.assets.some(a => a.name === "SHA256SUMS.txt")
+    ).sort((a, b) => compare(b.tag_name, a.tag_name));
+    const tags = {};
+    for (const file of [win, mac]) {
+      const tag = releases.find(r => r.assets.some(a => a.name === file))?.tag_name;
+      if (!tag) continue;
+      tags[file] = tag;
+      const url = root + "/download/" + tag + "/" + file;
+      if (window.auroraDownload === oldUrl(file)) window.auroraDownload = url;
+      for (const link of document.links) if (link.href === oldUrl(file)) link.href = url;
     }
-  } catch { /* Retain the bundled version. */ }
+    if (!version || !tags[target]) return;
+    version.textContent = tags[target];
+    const checksum = document.querySelector('a[href$="/SHA256SUMS.txt"]');
+    if (checksum) checksum.href = root + "/download/" + tags[target] + "/SHA256SUMS.txt";
+    const notice = document.getElementById("unsignedNotice");
+    if (tags[win] && tags[mac] && tags[win] !== tags[mac]) {
+      document.getElementById("winAssetMeta").textContent = tags[win] + " · Aurora.exe (64-bit)";
+      document.getElementById("macAssetMeta").textContent = tags[mac] + " · Universal DMG";
+      if (checksum) {
+        checksum.href = root;
+        checksum.textContent = "Sürümlere göre SHA-256";
+      }
+    }
+    if (notice && tags[win] && tags[mac]) {
+      const legacy = [win, mac].filter(file => tags[file] === fallback);
+      if (!legacy.length) notice.hidden = true;
+      if (legacy.length === 1) notice.textContent = (legacy[0] === mac ? "macOS" : "Windows")
+        + " v3.0.2 paketi imzasızdır. Kurulumda güvenlik uyarısı görebilirsin.";
+    }
+  } catch { /* Offline and rate-limited clients retain the common release links. */ }
 });

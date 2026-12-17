@@ -3,7 +3,7 @@
  * Mounts the slim top demo bar and replaces the live API key form with a clean demo notice.
  */
 (() => {
-  const RELEASES_URL = window.auroraDownload || "https://github.com/kurucaberk/aurora/releases/latest";
+  const releaseURL = () => window.auroraDownload || "https://github.com/kurucaberk/aurora/releases/latest";
 
   function resolveLandingHref() {
     const p = window.location.pathname || "";
@@ -26,7 +26,7 @@
       <div class="demo-bar-right">
         <button type="button" class="demo-bar-btn" id="demoResetBtn" title="Örnek verileri başlangıç hâline döndür"><span>Verileri </span>Sıfırla</button>
         <a class="demo-bar-btn" href="${resolveLandingHref()}">Tanıtım</a>
-        <a class="demo-bar-btn is-primary" href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer"><span>Masaüstünü </span>İndir</a>
+        <a class="demo-bar-btn is-primary" href="${releaseURL()}" target="_blank" rel="noopener noreferrer"><span>Masaüstünü </span>İndir</a>
       </div>
     `;
     document.body.prepend(bar);
@@ -59,7 +59,7 @@
           masaüstü uygulamasını indirebilirsin.
         </div>
         <div class="demo-ai-notice-actions">
-          <a class="btn-primary" href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:7px 14px;font-size:12.5px;">Masaüstü Uygulamasını İndir</a>
+          <a class="btn-primary" href="${releaseURL()}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:7px 14px;font-size:12.5px;">Masaüstü Uygulamasını İndir</a>
           <button type="button" class="btn-soft" id="demoOpenAiHubBtn" style="padding:7px 14px;font-size:12.5px;">Örnek AI Sohbetini Aç</button>
         </div>
       </div>
