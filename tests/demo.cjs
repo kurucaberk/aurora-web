@@ -36,7 +36,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.0')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.0.3')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -46,7 +46,15 @@ async function test(engine,width) {
         getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='crystalFall' &&
         getComputedStyle(document.querySelector('#seasonalAuroraTopGlow canvas')).animationName==='polarCurtain' && getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).transform==='none'
     }))
+    assert.equal(await p.locator('#seasonalGarland canvas').count(),3)
+    if(width>768) {
+      assert.equal(await p.locator('.nav-list .nav-item:visible').count(),5)
+      assert.equal(await p.locator('.sidebar-footer .profile-initials').innerText(),'M')
+    } else {
+      assert(await p.locator('.nav-list [data-view=settings]').isVisible())
+    }
     await p.emulateMedia({reducedMotion:'reduce'})
+    assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})

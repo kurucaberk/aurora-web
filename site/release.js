@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { tag_name: tag } = await response.json();
     if (/^v\d+\.\d+\.\d+$/.test(tag) && tag.localeCompare(fallback, "en", {numeric:true}) > 0) {
       version.textContent = tag;
+      document.getElementById("unsignedNotice")?.setAttribute("hidden","");
     }
   } catch { /* Retain the bundled version. */ }
 });
