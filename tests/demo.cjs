@@ -42,6 +42,7 @@ async function test(engine,width) {
       }))
       const scene=await p.locator('.hero').first().evaluate(el=>getComputedStyle(el).backgroundImage)
       assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
+      if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
       await p.click('#siteThemeToggle')
     }
     await p.clock.setFixedTime(new Date(2026,11,16,10))
@@ -91,6 +92,10 @@ async function test(engine,width) {
         const logo = document.querySelector(innerWidth>768?'#sidebarBrandBtn':'.demo-mobile-icon').getBoundingClientRect()
         if(!pendants.width || pendants.right>logo.left)throw Error('Pendants overlap logo')
         if(Math.abs(parseFloat(card.backgroundColor.split(',').pop())-.56)>.01 || !card.backgroundColor.includes('rgba'))throw Error('Glass opacity: '+card.backgroundColor)
+        const gift = document.querySelector('.calendar-layout .winter-perch[data-ornament=gifts]')
+        const panel = document.querySelector('#dayDetailPanel').getBoundingClientRect()
+        const rect = gift.getBoundingClientRect()
+        if (rect.width<25 || Math.abs(rect.bottom-panel.top)>2 || rect.left<panel.left || rect.right>panel.right) throw Error('Gift placement '+JSON.stringify([rect,panel]))
         return [card.backgroundColor.split(',').pop(),card.borderRadius,card.backdropFilter||card.webkitBackdropFilter,card.padding]
       })
       if(glass)assert.deepEqual(state,glass)
@@ -98,7 +103,7 @@ async function test(engine,width) {
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-'+theme+'.png'})
       assert(await p.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
-        return cells.length>=28 && cells.every(c=>c.width>0&&Math.abs(c.width-c.height)<1) && cells.filter(c=>c.top===cells[0].top).length===7
+        return cells.length>=28 && cells.every(c=>c.width>0&&(innerWidth>=1024 ? c.width>c.height && c.height>=42 : Math.abs(c.width-c.height)<1)) && cells.filter(c=>c.top===cells[0].top).length===7
       }))
     }
     assert.equal(await p.locator('#auroraMascotBtn').count(),0)
