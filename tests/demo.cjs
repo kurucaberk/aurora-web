@@ -61,9 +61,27 @@ async function test(engine,width) {
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})
+    let glass
+    await p.evaluate(async()=>{
+      const art = new Image()
+      art.src = new URL('../ui/pendants.svg',location.href).href
+      await art.decode()
+      if(document.querySelector('#seasonalGarland #winterPendants'))throw Error('Pendants attached to garland')
+    })
     for(const theme of ['light','dark','light']) {
       await p.emulateMedia({colorScheme:theme})
       await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
+      await p.waitForFunction(t=>document.querySelector('#seasonalGarland')?.dataset.foliage===(t==='dark'?'pine':'frost'),theme)
+      await p.waitForTimeout(370)
+      const state = await p.evaluate(()=>{
+        const card = getComputedStyle(document.querySelector('.calendar-board'))
+        const pendants = document.querySelector('#winterPendants').getBoundingClientRect()
+        const logo = document.querySelector('#sidebarBrandBtn').getBoundingClientRect()
+        if(innerWidth>768 && (!pendants.width || pendants.right>logo.left))throw Error('Pendants overlap logo')
+        return [card.backgroundColor.split(',').pop(),card.borderRadius,card.backdropFilter||card.webkitBackdropFilter,card.padding]
+      })
+      if(glass)assert.deepEqual(state,glass)
+      glass = state
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-'+theme+'.png'})
       assert(await p.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
