@@ -74,6 +74,8 @@ async function test(engine,width) {
     assert.equal(await p.locator('#seasonalPreviewBtn').count(),0)
     await p.click('[data-cal-mode="week"]')
     assert.equal(await p.locator('#northWeek button').count(),7)
+    assert.equal(await p.locator('#northWeek .week-count').count(),7)
+    if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-week.png'})
     await p.click('#northWeek button[data-date="2026-12-20"]')
     await p.click('#calNextBtn')
     await p.click('#calNextBtn')
@@ -82,6 +84,21 @@ async function test(engine,width) {
     await p.click('#calTodayBtn')
     await p.click('[data-cal-mode="timeline"]')
     await p.waitForSelector('#calTimelinePane')
+    await p.waitForSelector('.day-overview')
+    if(width<769){
+      assert(!await p.locator('#calTlScroll').isVisible())
+      await p.click('.day-expand')
+      await p.waitForSelector('#calTlScroll')
+      await p.click('.day-expand')
+    }
+    await p.waitForTimeout(520)
+    if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-day.png'})
+    await p.evaluate(()=>{
+      const show = textOverride => AmbientAiManager._mountBar('view-calendar','calendar',{textOverride})
+      show('Geçici özet')
+      show('Son özet')
+    })
+    await p.waitForFunction(()=>document.querySelector('#view-calendar .aurora-ambient-text')?.textContent==='Son özet')
     await p.click('[data-cal-mode="month"]')
     await p.waitForSelector('.cal-day-cell.is-selected')
     for(const view of ['notes' ,'holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
