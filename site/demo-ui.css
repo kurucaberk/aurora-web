@@ -167,3 +167,11 @@ html.demo-app .ai-hub-prefs-backdrop {
 @media (max-width: 360px) {
   .demo-bar-btn,.demo-bar-pill { padding:4px; font-size:10px }
 }
+
+@media(max-width:768px){
+  html.demo-app.is-aurora-ai-view .main-content {
+    height:calc(100vh - var(--mobile-bar-height,64px) - env(safe-area-inset-bottom,0px))!important;
+    height:calc(100dvh - var(--mobile-bar-height,64px) - env(safe-area-inset-bottom,0px))!important;
+    min-height:0!important;
+  }
+}

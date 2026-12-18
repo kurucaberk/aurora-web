@@ -369,10 +369,10 @@ html:root:root body #seasonalAuroraTopGlow {
 }
 html:root:root body #seasonalStarfield{inset:0!important;height:100%!important}
 body.season-newyear .seasonal-snow-cap[data-ornament]::after{
- content:"";position:absolute;right:8%;bottom:1px;width:40px;height:24px;pointer-events:none;background:url(../winter.svg) left center / 200% 100% no-repeat
+ content:"";position:absolute;right:calc(50% - 15px);top:6px;width:30px;height:18px;pointer-events:none;background:url(../winter.svg) left center / 200% 100% no-repeat
 }
 body.season-newyear .seasonal-snow-cap[data-ornament=gifts]::after{background-position:right center}
-@media(max-width:768px){body.season-newyear .seasonal-snow-cap[data-ornament]::after{width:30px;height:18px}}
+@media(max-width:768px){body.season-newyear .seasonal-snow-cap[data-ornament]::after{width:24px;height:14px;right:calc(50% - 12px)}}
 @media(prefers-reduced-motion:reduce){html body :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas{animation:none!important}}
 /* Polar morning. The scene is independent of the holiday calendar. */
 html:root:not([data-theme=dark]){
@@ -609,3 +609,11 @@ html body #aiHubMessages .is-user .ai-hub-msg-text{white-space:pre-wrap}
 #aiToneSample{font:450 15px/1.55 system-ui;color:var(--text);padding:12px 15px;background:var(--accent-soft);border-radius:14px;margin:10px 0 0}
 html body #aiToneSelector button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
 @media(max-width:600px){html body #aiHubMessages .ai-hub-msg .ai-hub-bubble{padding:12px 14px;max-width:97%}}
+
+html:root:root:not([data-theme="dark"]) body #view-calendar #calendarGrid .cal-day-cell:not(.is-selected):not(:hover){
+ border-color:rgba(47,93,119,.42)!important
+}
+body.season-newyear .seasonal-snow-cap[data-ornament]{overflow:visible;pointer-events:none}
+body.season-newyear :is(.day-detail-panel,.calendar-board,.plan-bubble,.summary-card,.ai-daily-card,.holiday-card,.note-editor-card):has(> .seasonal-snow-cap[data-ornament]){
+ padding-top:max(22px,1.4rem)!important
+}
