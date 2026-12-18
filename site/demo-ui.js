@@ -20,7 +20,7 @@
     bar.innerHTML = `
       <div class="demo-bar-left">
         <img class="demo-mobile-icon" src="../aurora-logo.png" alt="Aurora" width="24" height="24" />
-        <span class="demo-bar-pill">Demo <span data-demo-version>v3.0.3</span></span>
+        <span class="demo-bar-pill">Demo <span data-demo-version>v3.1.0</span></span>
         <span class="demo-bar-note">Veriler bu tarayıcıda kalır • Örnek AI yanıtları • Kişisel veri girmeyin</span>
       </div>
       <div class="demo-bar-right">
@@ -33,6 +33,7 @@
 
     document.getElementById("demoResetBtn")?.addEventListener("click", () => {
       if (window.AuroraDemo && typeof window.AuroraDemo.reset === "function") {
+        try { localStorage.removeItem("aurora.portrait.v1"); } catch {}
         window.AuroraDemo.reset();
       }
     });

@@ -39,7 +39,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.0.3')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.0')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -64,11 +64,13 @@ async function test(engine,width) {
     for(const theme of ['light','dark','light']) {
       await p.emulateMedia({colorScheme:theme})
       await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
+      if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-'+theme+'.png'})
       assert(await p.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
         return cells.length>=28 && cells.every(c=>c.width>0&&Math.abs(c.width-c.height)<1) && cells.filter(c=>c.top===cells[0].top).length===7
       }))
     }
+    assert.equal(await p.locator('#auroraMascotBtn').count(),0)
     assert.equal(await p.locator('#seasonalPreviewBtn').count(),0)
     await p.click('[data-cal-mode="week"]')
     assert.equal(await p.locator('#northWeek button').count(),7)
@@ -85,6 +87,7 @@ async function test(engine,width) {
     for(const view of ['notes' ,'holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
       await p.click('.nav-item[data-view="'+view+'"]')
       await p.waitForSelector('#view-'+view+'.is-active')
+      if(view==='settings') await p.waitForSelector('#northPortrait')
       if(view==='settings') for (const theme of ['dark','light','system']) {
         await p.locator('#themeSelector [data-theme-choice="'+theme+'"]').click()
         await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)

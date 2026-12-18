@@ -7,7 +7,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const target = window.auroraDownload === oldUrl(win) ? win : mac;
   if (!version && target !== win) return;
   const minimum = "v3.0.2";
-  const lastUnsigned = "v3.0.3";
   const versionKey = "auroraLastRelease:" + target;
   if (version) {
     try {
@@ -40,7 +39,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { localStorage.setItem(versionKey, tags[target]); } catch { /* Private browsing. */ }
     const checksum = document.querySelector('a[href$="/SHA256SUMS.txt"]');
     if (checksum) checksum.href = root + "/download/" + tags[target] + "/SHA256SUMS.txt";
-    const notice = document.getElementById("unsignedNotice");
     if (tags[win] && tags[mac] && tags[win] !== tags[mac]) {
       document.getElementById("winAssetMeta").textContent = tags[win] + " · 64 bit (x64) · EXE";
       document.getElementById("macAssetMeta").textContent = tags[mac] + " · Intel ve Apple Silicon · DMG";
@@ -48,12 +46,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         checksum.href = root;
         checksum.textContent = "Sürümlere göre SHA-256";
       }
-    }
-    if (notice && tags[win] && tags[mac]) {
-      const legacy = [win, mac].filter(file => compare(tags[file], lastUnsigned) <= 0);
-      if (!legacy.length) notice.hidden = true;
-      if (legacy.length === 1) notice.textContent = (legacy[0] === mac ? "macOS" : "Windows")
-        + " " + tags[legacy[0]] + " paketi imzasızdır. Kurulumda güvenlik uyarısı görebilirsin.";
     }
   } catch { /* Offline and rate-limited clients retain the common release links. */ }
 });
