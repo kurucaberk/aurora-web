@@ -575,3 +575,37 @@ html:root body #aiHubPrefsBody .settings-card{--glass-fill:rgba(var(--glass-base
 }
 html.demo-app body #view-calendar #calendarGrid .cal-day-cell:not(.is-selected):not(:hover){background:rgba(var(--glass-base),.35)!important;border-color:var(--glass-edge)!important}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.demo-app:root:root:root body .sidebar{background:var(--surface)!important}}
+
+/* Keep the glass highlight inside the existing hit area. */
+@media (hover:hover) and (pointer:fine) {
+  html body :is(button,.nav-item,[role=button]):not(:disabled):not([aria-disabled=true]):hover {
+    background-image:linear-gradient(160deg,rgba(255,255,255,.19),transparent 54%,rgba(136,219,237,.13));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent),inset 0 1px 1px #ffffff5c,0 3px 10px #04183212;
+  }
+  html body .sidebar .nav-list .nav-item:hover {transform:none!important}
+}
+.portrait-letter{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:650 26px system-ui}
+html body #aiHubMessages .ai-hub-msg .ai-hub-bubble{
+  white-space:normal;max-width:min(66ch,94%);min-width:0;padding:14px 18px;
+  background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border);
+  border-radius:20px 20px 20px 6px;box-shadow:inset 0 1px #ffffff19,0 3px 12px #0718340d
+}
+html body #aiHubMessages .ai-hub-msg.is-user .ai-hub-bubble{
+  background:var(--accent)!important;color:var(--on-accent)!important;border-color:transparent;border-radius:20px 20px 6px
+}
+#aiHubMessages .chat-author{font:650 13px/1.4 system-ui;color:var(--accent);margin-bottom:5px}
+#aiHubMessages .is-user .chat-author{color:inherit}
+html body #aiHubMessages .ai-hub-msg-text,html body #aiHubInput,html body #aiPersonalInstrInput{
+  font:400 16px/1.6 system-ui,sans-serif;letter-spacing:normal;overflow-wrap:anywhere
+}
+html body #aiHubMessages .ai-hub-msg-text{color:inherit!important;white-space:normal}
+html body #aiHubMessages .is-user .ai-hub-msg-text{white-space:pre-wrap}
+#aiHubMessages .ai-hub-msg-text :is(p,ul,ol,li){margin:0;color:inherit;font:inherit}
+#aiHubMessages .ai-hub-msg-text > * + *{margin-top:.58em}
+#aiHubMessages .ai-hub-msg-text :is(ul,ol){padding-inline-start:1.4em;list-style:revert}
+#aiHubMessages .ai-hub-msg-text li+li{margin-top:.25em}
+#aiHubMessages .ai-hub-msg-text .chat-heading{font-weight:700}
+#aiHubMessages code{background:var(--accent-soft);color:var(--text);padding:2px 5px;border-radius:6px}
+#aiToneSample{font:450 15px/1.55 system-ui;color:var(--text);padding:12px 15px;background:var(--accent-soft);border-radius:14px;margin:10px 0 0}
+html body #aiToneSelector button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
+@media(max-width:600px){html body #aiHubMessages .ai-hub-msg .ai-hub-bubble{padding:12px 14px;max-width:97%}}

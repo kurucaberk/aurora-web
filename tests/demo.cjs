@@ -48,7 +48,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.3')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.4')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -139,6 +139,8 @@ async function test(engine,width) {
       if(view==='settings'){
         await p.waitForSelector('#northPortrait')
         assert.equal(await p.locator('#northPortrait input').count(),0)
+        assert.equal(await p.locator('#northPortrait button').first().textContent().then(t=>t.slice(-4)),'Harf')
+        assert.equal(await p.getAttribute('#northPortrait [data-icon=""]','aria-pressed'),'true')
         await p.click('#northPortrait [data-icon=bear]')
         await p.keyboard.press('ArrowLeft')
         await p.keyboard.press('Enter')
@@ -172,7 +174,18 @@ async function test(engine,width) {
           return frames.sort((a,b)=>a-b).map(Math.round)
         })
         console.log(engine.name(),width,'frame median/p95',times[29],times[56])
+        await p.click('[data-ai-tone=balanced]')
+        await p.locator('[data-ai-tone=balanced]').press('ArrowRight')
+        await p.keyboard.press('ArrowRight')
+        assert.equal(await p.getAttribute('[data-ai-tone=motivating]','aria-checked'),'true')
+        await p.click('#aiProfileSaveBtn')
+        await p.waitForFunction(()=>!document.getElementById('aiProfileSaveBtn').disabled && DataStore.getUserSettings().aiTone==='motivating')
         await p.click('#aiHubClosePrefsBtn')
+        await p.fill('#aiHubInput','Yarın için plan <img src=x>')
+        await p.click('#aiHubSendBtn')
+        await p.waitForFunction(()=>!AuroraAiHub.sending && document.querySelector('#aiHubMessages strong'))
+        assert.equal(await p.locator('#aiHubMessages .ai-hub-msg-text img').count(),0)
+        if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-chat.png'})
       }
       if(view==='home')assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     }

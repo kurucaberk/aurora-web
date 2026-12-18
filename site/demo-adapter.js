@@ -878,6 +878,18 @@ ${listTxt}${conflictHint}
       chat: async ({ message = "", sessionId = "", imageDataUrls = [] } = {}) => {
         const imgsCount = Array.isArray(imageDataUrls) ? imageDataUrls.length : 0;
         const result = buildDemoChatReply(message, imgsCount);
+        const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
+        const instructions = foldTr(aiPersonalInstructions || "");
+        if (aiTone === "concise" || /kisa|ozet/.test(instructions)) {
+          result.reply = result.reply.split(/(?<=[.!?])\s+/)[0];
+        } else if (aiTone === "motivating") {
+          result.reply = "**Küçük bir adımla başlayalım!**\n\n" + result.reply;
+        } else if (aiTone === "formal") {
+          result.reply = "**Plan özeti**\n\n" + result.reply.replaceAll("ekleyebilirsin.", "ekleyebilirsiniz.").replaceAll("silebilirsin.", "silebilirsiniz.");
+        }
+        if (/madde|liste/.test(instructions)) {
+          result.reply = result.reply.split(/(?<=[.!?])\s+/).map(line => "- " + line).join("\n");
+        }
         let sessMeta = null;
         if (sessionId) {
           const now = new Date().toISOString();
