@@ -517,8 +517,12 @@ html:root body :is(.perf-lite,.desktop-sleeping),html:root:is(.perf-lite,.deskto
  html:root:root:root body.season-newyear .sidebar{padding-inline-start:max(46px,4.445vw)!important}
 }
 @media(max-width:768px){
- #winterPendants{display:none}
- body.season-newyear :is(.view-title,.greeting-title)::after{content:"";display:inline-block;vertical-align:top;width:25px;height:36px;margin:-7px 0 -4px 9px;background:url(../pendants.svg) center top / contain no-repeat;pointer-events:none}
+ #winterPendants{top:0;left:5px;width:24px;z-index:601}
+ body.season-newyear #auroraDemoBar{padding-inline-start:33px}
+}
+@media(max-width:374px){
+ body.season-newyear #auroraDemoBar .demo-bar-btn,body.season-newyear #auroraDemoBar .demo-bar-pill{padding-inline:4px;font-size:10px}
+ body.season-newyear #auroraDemoBar .demo-bar-left{gap:2px}
 }
 @media(prefers-reduced-motion:no-preference){
  #winterPendants::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 13% 9% at 20% 45%,#fff9,transparent),radial-gradient(ellipse 18% 11% at 48% 59%,#fff9,transparent);animation:lantern 4.8s ease-in-out infinite alternate}

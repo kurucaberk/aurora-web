@@ -76,8 +76,9 @@ async function test(engine,width) {
       const state = await p.evaluate(()=>{
         const card = getComputedStyle(document.querySelector('.calendar-board'))
         const pendants = document.querySelector('#winterPendants').getBoundingClientRect()
-        const logo = document.querySelector('#sidebarBrandBtn').getBoundingClientRect()
-        if(innerWidth>768 && (!pendants.width || pendants.right>logo.left))throw Error('Pendants overlap logo')
+        const logo = document.querySelector(innerWidth>768?'#sidebarBrandBtn':'.demo-mobile-icon').getBoundingClientRect()
+        if(!pendants.width || pendants.right>logo.left)throw Error('Pendants overlap logo')
+        if(!card.backgroundColor.includes('0.78'))throw Error('Glass opacity: '+card.backgroundColor)
         return [card.backgroundColor.split(',').pop(),card.borderRadius,card.backdropFilter||card.webkitBackdropFilter,card.padding]
       })
       if(glass)assert.deepEqual(state,glass)
