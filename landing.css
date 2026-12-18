@@ -588,3 +588,18 @@ html {scroll-padding-top:80px}
 @media(min-width:641px) and (max-width:880px) {
   .site-nav .nav-links {display:none}
 }
+
+/* Daybreak uses the same scene as the live calendar. */
+html:not([data-theme=dark]) .hero {
+ background:linear-gradient(90deg,#f2f9ffe8 0%,#eef8ffbd 34%,#ecf6ff12 76%),url(ui/polar-morning.webp) 55% center / cover no-repeat #e7f2fa;
+ color:#092838
+}
+html:not([data-theme=dark]) .hero h1{color:#092838}
+html:not([data-theme=dark]) .hero em{color:#00675b}
+html:not([data-theme=dark]) .hero :is(.hero-meta,.hero-sub,.btn-ghost){color:#183e56}
+html:not([data-theme=dark]) .hero :is(.btn-secondary,.eyebrow){background:#f8fcffbc;color:#10384c;border-color:#aec8d7}
+html:not([data-theme=dark]) .hero .btn-primary{background:#00675b;color:white}
+html:not([data-theme=dark]) .hero .eyebrow-dot{background:#00836d}
+@media(max-width:760px){
+ html:not([data-theme=dark]) .hero{background:linear-gradient(0deg,#e7f2fa 5%,#e7f2faed 54%,#e7f2fa99 74%,transparent 94%),url(ui/polar-morning.webp) 64% top / auto 67% no-repeat #e7f2fa}
+}

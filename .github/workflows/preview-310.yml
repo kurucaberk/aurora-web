@@ -1,7 +1,7 @@
 name: Aurora browser checks
 on:
   push:
-    branches: ['release/**']
+    branches: ['release/**', 'main']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,19 @@ jobs:
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
           node tests/demo.cjs
+      - name: Verify public Pages files after deployment
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -eu
+          for n in {1..20}; do
+            ok=yes
+            for file in index.html landing.css demo/index.html ui/css/north.css site/demo-ui.js ui/polar-morning.webp; do
+              curl --max-time 15 -fsSL "https://kurucaberk.github.io/aurora-web/$file?v=311b" -o /tmp/live && cmp "$file" /tmp/live || { ok=no; break; }
+            done
+            if [ "$ok" = yes ]; then echo 'Public demo and landing assets verified'; exit 0; fi
+            sleep 10
+          done
+          exit 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

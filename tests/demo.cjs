@@ -33,6 +33,8 @@ async function test(engine,width) {
     await choices.first().click()
     for (const theme of ['light','dark']) {
       assert(await panel.locator('img').evaluate(e=>e.naturalWidth>0 && e.src.endsWith('-dark.jpg')))
+      const scene=await p.locator('.hero').first().evaluate(el=>getComputedStyle(el).backgroundImage)
+      assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
       await p.click('#siteThemeToggle')
     }
     await p.clock.setFixedTime(new Date(2026,11,16,10))
