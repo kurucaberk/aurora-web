@@ -48,7 +48,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.1')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.2')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -140,6 +140,10 @@ async function test(engine,width) {
         await p.waitForSelector('#northPortrait')
         assert.equal(await p.locator('#northPortrait input').count(),0)
         await p.click('#northPortrait [data-icon=bear]')
+        await p.keyboard.press('ArrowLeft')
+        await p.keyboard.press('Enter')
+        assert.equal(await p.getAttribute('#northPortrait [data-icon=fox]','aria-pressed'),'true')
+        if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-profile.png'})
         await p.evaluate(async()=>{const i=new Image();i.src='../ui/portraits.webp';await i.decode();if(i.width!==480)throw Error('Avatar sheet')})
       }
       if(view==='settings') for (const theme of ['dark','light','system']) {
