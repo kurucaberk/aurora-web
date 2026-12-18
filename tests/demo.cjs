@@ -83,7 +83,7 @@ async function test(engine,width) {
         const pendants = document.querySelector('#winterPendants').getBoundingClientRect()
         const logo = document.querySelector(innerWidth>768?'#sidebarBrandBtn':'.demo-mobile-icon').getBoundingClientRect()
         if(!pendants.width || pendants.right>logo.left)throw Error('Pendants overlap logo')
-        if(!card.backgroundColor.includes('0.78'))throw Error('Glass opacity: '+card.backgroundColor)
+        if(Math.abs(parseFloat(card.backgroundColor.split(',').pop())-.64)>.01 || !card.backgroundColor.includes('rgba'))throw Error('Glass opacity: '+card.backgroundColor)
         return [card.backgroundColor.split(',').pop(),card.borderRadius,card.backdropFilter||card.webkitBackdropFilter,card.padding]
       })
       if(glass)assert.deepEqual(state,glass)
@@ -109,6 +109,7 @@ async function test(engine,width) {
     await p.click('[data-cal-mode="timeline"]')
     await p.waitForSelector('#calTimelinePane')
     await p.waitForSelector('.day-overview')
+    assert.equal(await p.locator('.day-scale span').count(),9)
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
       await p.click('.day-expand')
@@ -128,7 +129,12 @@ async function test(engine,width) {
     for(const view of ['notes' ,'holidays','settings','aurora-ai','home','calendar','aurora-ai']) {
       await p.click('.nav-item[data-view="'+view+'"]')
       await p.waitForSelector('#view-'+view+'.is-active')
-      if(view==='settings') await p.waitForSelector('#northPortrait')
+      if(view==='settings'){
+        await p.waitForSelector('#northPortrait')
+        assert.equal(await p.locator('#northPortrait input').count(),0)
+        await p.click('#northPortrait [data-icon=bear]')
+        await p.evaluate(async()=>{const i=new Image();i.src='../ui/portraits.webp';await i.decode();if(i.width!==480)throw Error('Avatar sheet')})
+      }
       if(view==='settings') for (const theme of ['dark','light','system']) {
         await p.locator('#themeSelector [data-theme-choice="'+theme+'"]').click()
         await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)
@@ -136,6 +142,7 @@ async function test(engine,width) {
       if(view==='aurora-ai') {
         await p.click('#aiHubOpenPrefsBtn')
         await p.waitForSelector('#aiHubPrefsBody')
+        assert(await p.locator('#seasonalAuroraTopGlow').isVisible())
         const draft = p.locator('#aiPersonalInstrInput')
         await draft.fill('Önce yaklaşan planları göster.')
         await p.click('#aiHubClosePrefsBtn')
