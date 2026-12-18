@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -25,5 +25,5 @@ jobs:
         if: always()
         with:
           name: Aurora-preview
-          path: '*.png'
+          path: '*-*-*.png'
           retention-days: 5
