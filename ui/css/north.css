@@ -472,7 +472,7 @@ html body .aurora-ambient-text{line-height:1.45;text-wrap:pretty}
 
 /* One optical recipe in both palettes. */
 html:root {
- --glass-opacity: .64;
+ --glass-opacity: .56;
  --glass-base:248,252,255;
  --glass-rim:255,255,255;
  --glass-depth:19,70,99;
@@ -567,3 +567,11 @@ html:root body #aiHubPrefsBackdrop .ai-hub-prefs-drawer{
 html:root body #aiHubPrefsBody,html:root body #aiHubPrefsBody .ai-profile-stack,html:root body #aiHubPrefsBackdrop .ai-hub-prefs-head,html:root body .ai-hub-main{background:transparent!important}
 html:root body #aiHubPrefsBody .settings-card{--glass-fill:rgba(var(--glass-base),.48)}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root body #aiHubPrefsBody .settings-card{--glass-fill:var(--surface)}}
+
+@media(min-width:769px){
+ html.demo-app:root:root:root body .sidebar{inset:calc(var(--top) + 5px) 14px auto;width:auto;border-radius:20px;border:1px solid var(--glass-edge);background-color:rgba(var(--glass-base),.44)!important}
+ html.demo-app #winterPendants{left:18px;top:calc(var(--top) + 5px)}
+ html.demo-app:root body #seasonalAuroraTopGlow{height:78vh;background-size:cover,cover!important}
+}
+html.demo-app body #view-calendar #calendarGrid .cal-day-cell:not(.is-selected):not(:hover){background:rgba(var(--glass-base),.35)!important;border-color:var(--glass-edge)!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.demo-app:root:root:root body .sidebar{background:var(--surface)!important}}

@@ -48,7 +48,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.2')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.3')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -90,7 +90,7 @@ async function test(engine,width) {
         const pendants = document.querySelector('#winterPendants').getBoundingClientRect()
         const logo = document.querySelector(innerWidth>768?'#sidebarBrandBtn':'.demo-mobile-icon').getBoundingClientRect()
         if(!pendants.width || pendants.right>logo.left)throw Error('Pendants overlap logo')
-        if(Math.abs(parseFloat(card.backgroundColor.split(',').pop())-.64)>.01 || !card.backgroundColor.includes('rgba'))throw Error('Glass opacity: '+card.backgroundColor)
+        if(Math.abs(parseFloat(card.backgroundColor.split(',').pop())-.56)>.01 || !card.backgroundColor.includes('rgba'))throw Error('Glass opacity: '+card.backgroundColor)
         return [card.backgroundColor.split(',').pop(),card.borderRadius,card.backdropFilter||card.webkitBackdropFilter,card.padding]
       })
       if(glass)assert.deepEqual(state,glass)

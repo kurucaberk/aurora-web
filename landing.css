@@ -613,3 +613,18 @@ html:not([data-theme=dark]) .hero .eyebrow-dot{background:#00836d}
 @media(max-width:760px){
  html:not([data-theme=dark]) .hero{background:linear-gradient(0deg,#e7f2fa 5%,#e7f2faed 54%,#e7f2fa99 74%,transparent 94%),url(ui/polar-morning.webp) 64% top / auto 67% no-repeat #e7f2fa}
 }
+
+.site-nav{top:10px;margin-inline:auto;width:min(94%,1280px);border-radius:21px;border:1px solid #ffffff4d}
+.nav-inner{width:96%;max-width:none}
+.hero{padding-bottom:134px}
+.hero .hero-sub{font-size:clamp(17px,2vw,23px)}
+.tour-picker h2{font-size:21px;margin:0 auto 0 4px;letter-spacing:-.04em}
+@media(min-width:950px){
+ .tour{padding-top:0;position:relative;margin-top:-96px}
+ .tour-picker{padding:12px 20px;border-radius:20px;align-items:center;background:rgba(245,251,255,.69);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff52;margin-bottom:62px}
+ [data-theme=dark] .tour-picker{background:rgba(8,29,46,.67)}
+ .tour-picker button{padding:9px 12px;font-size:13px;background:transparent;border-color:transparent}
+ .tour-picker button[aria-pressed=true]{color:var(--on-accent);background:var(--accent)}
+}
+@media(max-width:949px){.tour-picker h2{width:100%;margin-bottom:10px}.hero{padding-bottom:60px}.site-nav .nav-links{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root .tour-picker{background:var(--surface)}}
