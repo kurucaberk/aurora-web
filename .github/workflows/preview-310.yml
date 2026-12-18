@@ -1,20 +1,29 @@
-name: Prepare dawn WebP
+name: Aurora browser checks
 on:
   push:
-    branches: ['release/3.1.0']
+    branches: ['release/**']
 permissions:
   contents: read
 jobs:
-  encode:
+  preview:
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y webp
-          cwebp -q 87 -m 6 ui/morning-source.png -o /tmp/dawn.webp
-          wc -c /tmp/dawn.webp
-          base64 -w 3000 /tmp/dawn.webp | sed 's/^/WEBPFILE:/'
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          node tests/demo.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Aurora-preview
+          path: '*-*-*.png'
+          retention-days: 5
