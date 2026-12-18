@@ -10,6 +10,7 @@ async function test(engine,width) {
     p.on('pageerror', e=>errors.push(e.message))
     p.on('console', msg=>{if(msg.text().includes('INIT ERROR')) errors.push(msg.text())})
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+    await p.clock.setFixedTime(new Date(2026,11,16,10))
     await p.goto(base)
     await p.evaluate(()=>document.fonts.ready)
     assert.equal(await p.locator('[data-release]').innerText(),'Son sürüm')
@@ -40,16 +41,16 @@ async function test(engine,width) {
           document.querySelector('.hero-copy').getBoundingClientRect().top>=nav.getBoundingClientRect().bottom &&
           style.backgroundColor.startsWith('rgba') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur')
       }))
+      await p.waitForFunction(()=>document.querySelector('#seasonalGarland')?.dataset.foliage===(document.documentElement.dataset.theme==='dark'?'pine':'frost'))
       const scene=await p.locator('.hero').first().evaluate(el=>getComputedStyle(el).backgroundImage)
       assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
       await p.click('#siteThemeToggle')
     }
-    await p.clock.setFixedTime(new Date(2026,11,16,10))
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.4')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.5')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()

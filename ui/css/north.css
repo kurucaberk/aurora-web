@@ -394,7 +394,9 @@ html:root:root:not([data-theme=dark]) body :is(.view-title,.greeting-title,.view
 }
 
 html:root:root:not([data-theme=dark]) body .sidebar :is(.nav-item,#cmdPaletteBtn,.nav-label){color:#17394a!important}
-html:root:root:not([data-theme=dark]) body .sidebar :is(.nav-item.is-active,.nav-item:hover,#northAdd){background:#9df4df!important;color:#062e31!important}
+html:root:root:not([data-theme=dark]) body .sidebar .nav-item:hover{background:#9df4df;color:#062e31}
+html:root:root:not([data-theme=dark]) body .sidebar :is(.nav-item.is-active,#northAdd){background:var(--accent)!important;color:var(--on-accent)!important}
+html:root:root:not([data-theme=dark]) body .sidebar .nav-item.is-active .nav-label{color:inherit!important}
 html:root:root:not([data-theme=dark]) body .sidebar-footer .nav-item[data-view=settings]{background:#c8e9f4;border-color:#bdd8e8}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  html:root:root body .sidebar{backdrop-filter:blur(13px) saturate(120%)!important;-webkit-backdrop-filter:blur(13px) saturate(120%)!important}
@@ -659,7 +661,7 @@ html:root:root body #view-calendar #calendarGrid .cal-day-cell.is-selected{
  html body #view-calendar .view-container{gap:10px}
  html body #view-calendar .view-title{font-size:30px;letter-spacing:-.045em}
  html body #view-calendar[data-mode=month] .calendar-layout{
-   --board-height:clamp(410px,calc(100dvh - var(--start) - var(--bottom) - 186px),770px);
+   --board-height:clamp(410px,calc(100dvh - var(--start) - var(--bottom) - 186px),min(38vw,615px));
    width:100%;max-width:none;grid-template-columns:minmax(0,1.54fr) minmax(340px,1fr);gap:20px
  }
  html body #view-calendar[data-mode=month] .calendar-board{
