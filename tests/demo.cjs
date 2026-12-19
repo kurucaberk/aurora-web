@@ -23,14 +23,14 @@ async function test(engine,width) {
     await p.emulateMedia({colorScheme:'light'})
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'))
     // Measure immediately, before a color transition could conceal mixed themes.
-    for(const size of width<769?[320,360,390]:[768,950,1024,1920,1360]){
+    for(const size of width<769?[320,360,390]:[768,950,1024,1161,1672,1920,1360]){
       await p.setViewportSize({width:size,height:size===1920?745:870})
       const problems=await p.evaluate(()=>{
         const q=s=>document.querySelector(s), issues=[]
         const rect=s=>q(s).getBoundingClientRect()
         const nav=rect('.site-nav'), bar=rect('.nav-actions'), cta=rect('.nav-actions .btn')
         if(innerWidth<950 && rect('.hero').height<innerHeight/2-1)issues.push('hero too short')
-        if(innerWidth>=950 && (rect('.nav-links a').height<40 || rect('.nav-links').right>bar.left))issues.push('nav hit area')
+        if(innerWidth>=950 && (rect('.nav-links a').height<40 || rect('.nav-links').right>bar.left || rect('.nav-links').left<rect('.brand').right))issues.push('nav hit area')
         if(rect('.brand').right>bar.left || bar.right>nav.right || cta.height>44 || cta.top<nav.top || cta.bottom>nav.bottom)issues.push('header bounds')
         if(document.documentElement.scrollWidth>innerWidth || rect('.nav-inner').width<q('.nav-inner').scrollWidth-1)issues.push('overflow')
         if(Math.abs(rect('.hero .btn-secondary').top-rect('.hero .btn-primary').top)>2)issues.push('split CTA')
@@ -41,12 +41,12 @@ async function test(engine,width) {
           q('#siteThemeToggle').click()
           if(innerWidth>=950){
             const hero=getComputedStyle(q('.hero'))
-            if(!hero.backgroundPosition.endsWith('100%') || rect('.hero').height<innerHeight*.8-1)issues.push('landscape crop '+hero.backgroundPosition)
+            if(!hero.backgroundPosition.endsWith('35%') || rect('.hero').height<Math.min(innerWidth/3,innerHeight*.85)-1)issues.push('landscape crop '+hero.backgroundPosition)
           }
           if(innerWidth===1920){
             const landscape=rect('.hero'), picker=rect('.tour-picker')
             console.log('landscape',landscape.height)
-            if(landscape.height<650 || picker.top<550 || picker.bottom>landscape.bottom || rect('.hero-cta').bottom>=picker.top)issues.push('wide landscape layout '+landscape.height+' '+picker.top)
+            if(landscape.height<632 || picker.top<540 || picker.bottom>landscape.bottom || rect('.hero-cta').bottom>=picker.top)issues.push('wide landscape layout '+landscape.height+' '+picker.top)
           }
           const bg=dark?'rgb(0, 16, 34)':'rgb(231, 242, 250)'
           if(getComputedStyle(document.body).backgroundColor!==bg)issues.push('page palette')
@@ -68,7 +68,8 @@ async function test(engine,width) {
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
     assert.equal(await p.locator('html').getAttribute('data-theme'),null,'Manual theme preserved')
     await p.emulateMedia({colorScheme:'light'})
-    const choices=p.locator('.tour-picker button')
+    assert.equal(await p.locator('.tour-picker button').count(),4)
+    const choices=p.locator('.tour button[aria-controls]')
     assert.equal(await choices.count(),6)
     const panel=p.locator('.tour-panel:not([hidden])')
     for(const choice of await choices.all()){
@@ -141,9 +142,12 @@ async function test(engine,width) {
       const art = new Image()
       art.src = new URL('../ui/pendants.svg',location.href).href
       await art.decode()
-      art.src = new URL('../ui/polar-morning.webp',location.href).href
+      art.src = new URL('../ui/polar-morning.webp?v=fjord1',location.href).href
       await art.decode()
-      if(art.naturalWidth<1920)throw Error('Expected an HD backdrop')
+      if(art.naturalWidth!==2172 || art.naturalHeight!==724)throw Error('Unexpected morning panorama')
+      art.src = new URL('../site/aurora-night.webp?v=fjord1',location.href).href
+      await art.decode()
+      if(art.naturalWidth!==2172 || art.naturalHeight!==724)throw Error('Unexpected night panorama')
       if(document.querySelector('#seasonalGarland #winterPendants'))throw Error('Pendants attached to garland')
     })
     for(const theme of ['light','dark','light']) {
@@ -153,8 +157,18 @@ async function test(engine,width) {
       await p.waitForFunction(()=>!document.documentElement.classList.contains('palette-swap'))
       await p.waitForTimeout(100)
       const state = await p.evaluate(()=>{
+        const sky=getComputedStyle(document.getElementById('seasonalAuroraTopGlow'))
+        const scene=document.documentElement.dataset.theme==='dark'?'aurora-night.webp':'polar-morning.webp'
+        if(!sky.backgroundImage.includes(scene))throw Error('Wrong calendar panorama '+sky.backgroundImage)
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
+        if(innerWidth>=1024){
+          const more=document.querySelector('#calendarGrid .is-today .cal-pill-more')
+          const first=today.querySelector('.cal-pill')
+          if(more && first && more.getBoundingClientRect().bottom>first.getBoundingClientRect().top+1)throw Error('Calendar count overlaps first event')
+          const label=document.querySelector('.nav-list .nav-item.is-active .nav-label')
+          if(label && !document.documentElement.matches('[data-theme=dark]') && getComputedStyle(label).color!=='rgb(255, 255, 255)')throw Error('Active navigation contrast')
+        }
         const chip=document.querySelector('#calendarGrid .cal-day-items .cal-pill')
         if(innerWidth>=1024 && chip && (parseFloat(getComputedStyle(chip).borderRadius)<9 || parseFloat(getComputedStyle(chip).borderLeftWidth)!==0))throw Error('Event pill shape')
         const badge=today.querySelector('.cal-day-num').getBoundingClientRect()
