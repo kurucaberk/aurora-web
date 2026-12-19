@@ -582,7 +582,7 @@ html:not([data-theme=dark]) .site-nav .nav-links a:hover{color:#00675b}
   .hero .btn-ghost {display:none}
 }
 @media(max-width:520px) {
-  .hero {padding:calc(var(--nav-height) + 132px) 0 44px;background-image:linear-gradient(0deg,#001022 3%,#001022cc 60%,transparent 95%),url(site/aurora-night.webp);background-size:cover,auto 67%;background-position:top,83% top}
+  .hero {padding:calc(var(--nav-height) + 132px) 0 44px;background-image:linear-gradient(0deg,#001022 34%,#001022bc 60%,transparent 95%),url(site/aurora-night.webp);background-size:cover,auto 67%;background-position:top,83% top}
   .hero h1 {font-size:clamp(34px,8.8vw,43px)}
   .hero .btn-lg {font-size:13px;padding:12px 14px}
   .hero-meta {font-size:12px}
@@ -608,7 +608,7 @@ html:not([data-theme=dark]) .hero :is(.hero-meta,.hero-sub,.btn-ghost){color:#18
 html:not([data-theme=dark]) .hero .eyebrow{background:#f8fcffbc;color:#10384c;border-color:#aec8d7}
 html:not([data-theme=dark]) .hero .eyebrow-dot{background:#00836d}
 @media(max-width:760px){
- html:not([data-theme=dark]) .hero{background:linear-gradient(0deg,#e7f2fa 5%,#e7f2faed 54%,#e7f2fa99 74%,transparent 94%),url(ui/polar-morning.webp) 64% top / auto 67% no-repeat #e7f2fa}
+ html:not([data-theme=dark]) .hero{background:linear-gradient(0deg,#e7f2fa 34%,#e7f2faed 54%,#e7f2fa99 74%,transparent 94%),url(ui/polar-morning.webp) 64% top / auto 67% no-repeat #e7f2fa}
 }
 
 .site-nav{top:10px;margin-inline:auto;width:min(94%,1280px);border-radius:21px;border:1px solid #ffffff4d}
@@ -699,6 +699,9 @@ html body .hero .btn-secondary{color:var(--fjord);background:var(--mist)}
 @media(max-width:949px){html body .tour-picker button{gap:5px}}
 @media(max-width:640px){
  .hero{padding-bottom:30px}
+ #heroWinDownload .download-platform{display:none}
+ .hero .hero-cta{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-width:330px}
+ html body .hero .hero-cta .btn-lg{padding-inline:6px;gap:6px;font-size:14px;white-space:nowrap}
  .hero .hero-sub{margin:10px 0 19px}
  .tour.container{padding-top:23px}
  .tour .tour-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}

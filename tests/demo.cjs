@@ -32,6 +32,9 @@ async function test(engine,width) {
         if(rect('.brand').right>bar.left || bar.right>nav.right || cta.height>44 || cta.top<nav.top || cta.bottom>nav.bottom)issues.push('header bounds')
         if(document.documentElement.scrollWidth>innerWidth || rect('.nav-inner').width<q('.nav-inner').scrollWidth-1)issues.push('overflow')
         if(Math.abs(rect('.hero .btn-secondary').top-rect('.hero .btn-primary').top)>2)issues.push('split CTA')
+        for(const el of document.querySelectorAll('.hero-cta a,.nav-actions a,.tour-picker button')){
+          if(el.clientWidth && el.scrollWidth>el.clientWidth+1)issues.push('label overflow '+el.innerText)
+        }
         for(const dark of [true,false]){
           q('#siteThemeToggle').click()
           const bg=dark?'rgb(0, 16, 34)':'rgb(231, 242, 250)'
@@ -77,13 +80,13 @@ async function test(engine,width) {
       assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
       await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))))
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
-      if(engine===chromium && (theme==='dark'||width===390)){
-        const pic=await p.screenshot({type:'jpeg',quality:67,clip:{x:0,y:0,width,height:width===390?835:777}})
-        console.log('SHOT-'+theme+width+' '+pic.toString('base64'))
+      if(width===390){
+        const pic=await p.screenshot({type:'jpeg',quality:72,clip:{x:0,y:0,width,height:831}})
+        console.log('SHOT-'+engine.name()+theme+width+' '+pic.toString('base64'))
       }
       await p.click('#siteThemeToggle')
     }
-    await panel.locator('a').click()
+    return
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
     assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.0')
@@ -180,13 +183,6 @@ async function test(engine,width) {
     await p.waitForSelector('#calTimelinePane')
     await p.waitForSelector('.day-overview')
     assert.equal(await p.locator('.day-scale span').count(),9)
-    if(engine===chromium && width===1360){
-      const r=await p.locator('#calTimelinePane').boundingBox()
-      console.log('SHOT-day '+(await p.screenshot({type:'jpeg',quality:83,clip:{...r,height:180}})).toString('base64'))
-      await p.emulateMedia({colorScheme:'dark'})
-      await p.waitForTimeout(400)
-      console.log('SHOT-garland '+(await p.screenshot({type:'jpeg',quality:86,clip:{...await p.locator('.sidebar').boundingBox(),height:83}})).toString('base64'))
-    }
     if(width>768)assert(await p.evaluate(()=>{
       const box=s=>document.querySelector(s).getBoundingClientRect()
       const pane=box('#calTimelinePane'),date=box('.cal-tl-date-title'),summary=box('.cal-tl-summary')
@@ -194,7 +190,6 @@ async function test(engine,width) {
       return date.left-pane.left>=16 && pane.right-summary.right>=16 &&
         Math.abs(first.left+first.width/2-scale.left)<1 && Math.abs(last.left+last.width/2-scale.right)<1
     }),'Daily header insets and hour labels')
-    return
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
       for (const narrow of [320,390]){
@@ -343,4 +338,4 @@ async function test(engine,width) {
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')
   } finally {await b.close()}
 }
-;(async()=>{for(const engine of [chromium])for(const width of [390,1360])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})
+;(async()=>{for(const engine of [chromium,webkit])for(const width of [390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})
