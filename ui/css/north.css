@@ -1067,18 +1067,14 @@ html:root:root[data-theme="dark"] {
   --danger-wash: rgba(225, 45, 86, 0.18);
 }
 
-/* Liquid Glass specular sheen & backdrop refraction on glass panels */
-html:root:root body :is(.calendar-board, .day-detail-panel, .summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble, .quick-input-box) {
-  background-image: var(--glass-sheen);
-  border-color: var(--glass-edge);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+/* Liquid Glass specular sheen on glass panels (preserves background-color 0.56 on .calendar-board) */
+html:root:root body :is(.calendar-board, .day-detail-panel, .summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble) {
+  background-image: var(--glass-sheen) !important;
 }
 
 /* Lighter translucent glass for non-calendar cards in light mode so fjord & sky visibly shine through */
-html:root:root:not([data-theme="dark"]) body :is(.summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble, .quick-input-box) {
-  background-color: rgba(204, 232, 252, 0.38);
+html:root:root:not([data-theme="dark"]) body :is(.summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble) {
+  --glass-fill: rgba(204, 232, 252, 0.36);
 }
 
 /* Top navigation bar — anchored cleanly with #winterPendants & #seasonalGarland */
@@ -1150,36 +1146,14 @@ html:root:root body #view-calendar .calendar-controls .cal-mode-btn {
   border-radius: 999px;
 }
 
-/* Extend desktop calendar board & selected-day panel downward to fill viewport cleanly */
+/* Extend desktop calendar board & selected-day panel downward safely (keeps cell width > height on 5-week months) */
 @media (min-width: 1024px) {
+  html:root:root body #view-calendar {
+    max-width: 1440px;
+  }
+
   html:root:root body #view-calendar[data-mode="month"] .calendar-layout {
-    max-width: min(1320px, calc(100vw - 44px));
-    align-items: stretch;
-  }
-
-  html:root:root body #view-calendar[data-mode="month"] .calendar-board {
-    width: 100%;
-    min-height: calc(100dvh - var(--start) - var(--bottom) - 142px);
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-  }
-
-  html:root:root body #view-calendar[data-mode="month"] #calendarGrid {
-    flex: 1 1 auto;
-    grid-auto-rows: minmax(72px, 1fr);
-  }
-
-  html:root:root body #view-calendar .day-detail-panel {
-    min-height: calc(100dvh - var(--start) - var(--bottom) - 142px);
-    max-height: calc(100dvh - var(--start) - var(--bottom) - 96px);
-  }
-}
-
-@media (min-width: 1240px) {
-  html:root:root body #view-calendar[data-mode="month"] .calendar-board,
-  html:root:root body #view-calendar .day-detail-panel {
-    min-height: calc(100dvh - var(--start) - var(--bottom) - 118px);
+    --board-height: clamp(415px, calc(100dvh - var(--start) - var(--bottom) - 120px), min(40.5vw, 600px));
   }
 }
 
