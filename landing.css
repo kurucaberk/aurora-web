@@ -123,7 +123,7 @@ code {
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: transform 0.14s ease, opacity 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  transition: box-shadow .16s ease, opacity .14s ease;
 }
 
 
@@ -443,7 +443,7 @@ code {
   border-radius: 14px;
   background: var(--bg);
   border: 1.5px solid var(--border);
-  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+  transition: box-shadow .16s ease;
 }
 
 .download-card:hover {
@@ -537,14 +537,12 @@ html {scroll-padding-top:80px}
 html:not([data-theme=dark]) .site-nav {color:#092838;border-color:#ffffff90}
 html:not([data-theme=dark]) .site-nav :is(.nav-links a,.icon-btn){color:#10384c;border-color:#19476138}
 html:not([data-theme=dark]) .site-nav .nav-links a:hover{color:#00675b}
-html:not([data-theme=dark]) .site-nav .btn-primary{background:#00675b;color:white}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
  html:root .site-nav{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 .site-nav .nav-links a {color:#d5e0ed}
 .site-nav .nav-links a:hover {color:#8bf0d3}
 .site-nav .icon-btn {background:transparent;color:#fff;border-color:#ffffff40}
-.site-nav .btn-primary,.hero .btn-primary {background:#a4f6da;color:#08283a}
 .hero {
   background:linear-gradient(90deg,#00102299,transparent 68%),url(site/aurora-night.webp) center /cover no-repeat #05152b;
   padding:calc(var(--nav-height) + clamp(54px,5vw,90px)) 0 clamp(86px,8vw,142px);color:white
@@ -557,7 +555,6 @@ html:not([data-theme=dark]) .site-nav .btn-primary{background:#00675b;color:whit
 .hero em {color:#a4f6da;font-style:normal}
 .hero-sub {max-width:49ch;font-size:clamp(15px,1.2vw,18px);line-height:1.65;color:#ebf1fc}
 .hero-meta {color:#c7d4e6}
-.hero .btn-secondary {color:white;background:#082137b3;border-color:#aaccee66}
 .hero .btn-ghost {color:white}
 .hero .btn-ghost:hover {background:#ffffff18}
 .tour {padding-top:38px}
@@ -608,8 +605,7 @@ html:not([data-theme=dark]) .hero {
 html:not([data-theme=dark]) .hero h1{color:#092838}
 html:not([data-theme=dark]) .hero em{color:#00675b}
 html:not([data-theme=dark]) .hero :is(.hero-meta,.hero-sub,.btn-ghost){color:#183e56}
-html:not([data-theme=dark]) .hero :is(.btn-secondary,.eyebrow){background:#f8fcffbc;color:#10384c;border-color:#aec8d7}
-html:not([data-theme=dark]) .hero .btn-primary{background:#00675b;color:white}
+html:not([data-theme=dark]) .hero .eyebrow{background:#f8fcffbc;color:#10384c;border-color:#aec8d7}
 html:not([data-theme=dark]) .hero .eyebrow-dot{background:#00836d}
 @media(max-width:760px){
  html:not([data-theme=dark]) .hero{background:linear-gradient(0deg,#e7f2fa 5%,#e7f2faed 54%,#e7f2fa99 74%,transparent 94%),url(ui/polar-morning.webp) 64% top / auto 67% no-repeat #e7f2fa}
@@ -640,7 +636,7 @@ html:root[data-theme=dark]{
  --fjord:#f5fbff;--pine:#96f8d7;--pine-text:#002932;--mist:rgba(6,29,46,.76);
  --bg:#001022;--surface:#0e263b;--muted:#c2d6e8;--border:#34546a;--accent-soft:#96f8d71c
 }
-html body :is(a,button,.download-card,.dl-card,.tour-image,.brand img){
+html:root body :is(a,button,.download-card,.tour-image,.brand img){
  transition-property:box-shadow,opacity,filter
 }
 html body .hero .btn-secondary{border-color:var(--border)}
@@ -701,6 +697,18 @@ html body .hero .btn-secondary{color:var(--fjord);background:var(--mist)}
  .tour .tour-picker button{padding:8px clamp(6px,1vw,12px)}
 }
 @media(max-width:949px){html body .tour-picker button{gap:5px}}
+@media(max-width:640px){
+ .hero{padding-bottom:30px}
+ .hero .hero-sub{margin:10px 0 19px}
+ .tour.container{padding-top:23px}
+ .tour .tour-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .tour .tour-picker h2{grid-column:1/-1;margin:0 0 6px}
+ .tour .tour-picker button{justify-content:center;min-width:0;padding-inline:4px;line-height:1.3}
+ .tour .tour-picker svg{flex:none;width:16px;height:16px}
+}
+@media(max-width:359px){
+ .tour .tour-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root body .site-nav,html:root body .tour .tour-picker{background:var(--surface)}}
 
 html body :is(.hero-sub,.tour-caption p,.dl-meta,.nav-links a,.hero-meta){font-weight:530;line-height:1.55}

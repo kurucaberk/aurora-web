@@ -451,7 +451,7 @@ html body #view-calendar #calendarGrid .is-outside{background:transparent!import
  }
  #calTimelinePane .cal-tl-header{padding-inline:10px;line-height:1.45}
  #calTimelinePane .cal-tl-header-right{min-width:0;gap:8px}
- #calTimelinePane .cal-tl-date-title{font-size:15px;overflow-wrap:anywhere}
+ #calTimelinePane .cal-tl-date-title{overflow-wrap:anywhere}
  #calTimelinePane .cal-tl-summary{font-size:12px;font-variant-numeric:tabular-nums}
  #calTimelinePane .cal-tl-allday-strip{padding:8px 10px;flex-wrap:wrap;overflow:visible}
  #calTimelinePane .cal-tl-allday-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}

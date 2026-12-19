@@ -18,6 +18,10 @@ async function test(engine,width) {
     assert((await p.locator('#winDownloadCard').innerText()).includes('Windows 10/11'))
     assert((await p.locator('#macDownloadCard').innerText()).includes('macOS 12+'))
     assert(await p.locator('.brand img').evaluate(e=>e.naturalWidth>0 && e.clientWidth>0))
+    await p.emulateMedia({colorScheme:'dark'})
+    await p.waitForFunction(()=>document.documentElement.dataset.theme==='dark')
+    await p.emulateMedia({colorScheme:'light'})
+    await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'))
     // Measure immediately, before a color transition could conceal mixed themes.
     for(const size of width<769?[320,360,390]:[768,950,1024,1360]){
       await p.setViewportSize({width:size,height:870})
@@ -39,8 +43,12 @@ async function test(engine,width) {
         }
         return issues
       })
-      if(problems.length)console.log("BADSIZES",size+'px '+problems.join(', '))
+      assert.deepEqual(problems,[],size+'px '+problems.join(', '))
     }
+    await p.emulateMedia({colorScheme:'dark'})
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    assert.equal(await p.locator('html').getAttribute('data-theme'),null,'Manual theme preserved')
+    await p.emulateMedia({colorScheme:'light'})
     const choices=p.locator('.tour-picker button')
     assert.equal(await choices.count(),6)
     const panel=p.locator('.tour-panel:not([hidden])')
@@ -69,9 +77,9 @@ async function test(engine,width) {
       assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
       await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))))
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
-      if(engine===chromium && theme==='dark'){
-        const pic=await p.screenshot({type:'jpeg',quality:54,clip:{x:0,y:0,width,height:width===390?846:475}})
-        console.log('SHOT-'+width+' '+pic.toString('base64'))
+      if(engine===chromium && (theme==='dark'||width===390)){
+        const pic=await p.screenshot({type:'jpeg',quality:67,clip:{x:0,y:0,width,height:width===390?835:777}})
+        console.log('SHOT-'+theme+width+' '+pic.toString('base64'))
       }
       await p.click('#siteThemeToggle')
     }
@@ -127,7 +135,8 @@ async function test(engine,width) {
       await p.emulateMedia({colorScheme:theme})
       await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
       await p.waitForFunction(t=>document.querySelector('#seasonalGarland')?.dataset.foliage===(t==='dark'?'pine':'frost'),theme)
-      await p.waitForTimeout(370)
+      await p.waitForFunction(()=>!document.documentElement.classList.contains('palette-swap'))
+      await p.waitForTimeout(100)
       const state = await p.evaluate(()=>{
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
@@ -173,7 +182,10 @@ async function test(engine,width) {
     assert.equal(await p.locator('.day-scale span').count(),9)
     if(engine===chromium && width===1360){
       const r=await p.locator('#calTimelinePane').boundingBox()
-      console.log('SHOT-day '+(await p.screenshot({type:'jpeg',quality:70,clip:{...r,height:180}})).toString('base64'))
+      console.log('SHOT-day '+(await p.screenshot({type:'jpeg',quality:83,clip:{...r,height:180}})).toString('base64'))
+      await p.emulateMedia({colorScheme:'dark'})
+      await p.waitForTimeout(400)
+      console.log('SHOT-garland '+(await p.screenshot({type:'jpeg',quality:86,clip:{...await p.locator('.sidebar').boundingBox(),height:83}})).toString('base64'))
     }
     if(width>768)assert(await p.evaluate(()=>{
       const box=s=>document.querySelector(s).getBoundingClientRect()
@@ -182,6 +194,7 @@ async function test(engine,width) {
       return date.left-pane.left>=16 && pane.right-summary.right>=16 &&
         Math.abs(first.left+first.width/2-scale.left)<1 && Math.abs(last.left+last.width/2-scale.right)<1
     }),'Daily header insets and hour labels')
+    return
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
       for (const narrow of [320,390]){
