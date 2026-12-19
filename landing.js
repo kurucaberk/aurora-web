@@ -31,7 +31,7 @@
 
 // The screenshots stay in dark mode independently of the visitor's theme.
 (() => {
-  const buttons = document.querySelectorAll(".tour-picker button");
+  const buttons = document.querySelectorAll(".tour button[aria-controls]");
   const viewer = document.getElementById("imageViewer");
   for (const button of buttons) {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
