@@ -12,7 +12,14 @@
   if (!asset) return;
   document.querySelectorAll('a[href="#indir"], #heroWinDownload').forEach(link => {
     link.href = window.auroraDownload;
-    if (link.id === "heroWinDownload") link.querySelector("span").textContent = (mac ? "macOS" : "Windows") + " için indir";
+    if (link.id === "heroWinDownload") {
+      const os = mac ? "macOS" : "Windows";
+      const prefix = document.createElement("span");
+      prefix.className = "download-platform";
+      prefix.textContent = os + " için ";
+      link.querySelector("span").replaceChildren(prefix,"İndir");
+      link.setAttribute("aria-label",os+" için İndir");
+    }
     else if (link.classList.contains("btn")) link.textContent = (mac ? "macOS" : "Windows") + " için indir";
   });
   const preferred = document.querySelector(mac ? "#macDownloadCard" : "#winDownloadCard");

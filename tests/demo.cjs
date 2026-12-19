@@ -32,6 +32,9 @@ async function test(engine,width) {
         if(rect('.brand').right>bar.left || bar.right>nav.right || cta.height>44 || cta.top<nav.top || cta.bottom>nav.bottom)issues.push('header bounds')
         if(document.documentElement.scrollWidth>innerWidth || rect('.nav-inner').width<q('.nav-inner').scrollWidth-1)issues.push('overflow')
         if(Math.abs(rect('.hero .btn-secondary').top-rect('.hero .btn-primary').top)>2)issues.push('split CTA')
+        for(const el of document.querySelectorAll('.hero-cta a,.nav-actions a,.tour-picker button')){
+          if(el.clientWidth && el.scrollWidth>el.clientWidth+1)issues.push('label overflow '+el.innerText)
+        }
         for(const dark of [true,false]){
           q('#siteThemeToggle').click()
           const bg=dark?'rgb(0, 16, 34)':'rgb(231, 242, 250)'
