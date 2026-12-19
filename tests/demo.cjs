@@ -102,7 +102,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.2')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.3')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -142,7 +142,7 @@ async function test(engine,width) {
       const art = new Image()
       art.src = new URL('../ui/pendants.svg',location.href).href
       await art.decode()
-      art.src = new URL('../ui/polar-morning.webp?v=fjord1',location.href).href
+      art.src = new URL('../ui/polar-morning.webp?v=323a',location.href).href
       await art.decode()
       if(art.naturalWidth!==2172 || art.naturalHeight!==724)throw Error('Unexpected morning panorama')
       art.src = new URL('../site/aurora-night.webp?v=fjord1',location.href).href

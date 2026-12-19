@@ -378,7 +378,7 @@ html:root:not([data-theme=dark]){
  --shadow-md:0 10px 28px #24547812;--shadow-sm:0 3px 12px #2454780b
 }
 html:root:root:not([data-theme=dark]) body #seasonalAuroraTopGlow {
- background:linear-gradient(100deg,#f1f8ff54,transparent 62%),url(../polar-morning.webp?v=fjord1) 54% 50% / cover no-repeat!important;
+ background:linear-gradient(100deg,#f1f8ff54,transparent 62%),url(../polar-morning.webp?v=323a) 54% 50% / cover no-repeat!important;
  -webkit-mask-image:linear-gradient(#000 38%,#000d 64%,transparent 100%);
  mask-image:linear-gradient(#000 38%,#000d 64%,transparent 100%)
 }
@@ -698,9 +698,9 @@ html[data-theme=dark] #view-calendar[data-mode=month] {
  --chip-holiday:#b2c7d11c;--ink-holiday:#e2eaf2;--dot-holiday:#ffb57e;
  --year-end:#d59622;
 }
-/* The desktop night view uses the sky above the lake. */
+/* Both palettes share one horizon and one crop. */
 html:root:root:root[data-theme=dark] body #seasonalAuroraTopGlow{
- background-size:cover,auto 151%!important;background-position:center,31% top!important;
+ 
  background-image:linear-gradient(110deg,#001225b3 5%,#00122545 56%,#00122510 80%),url(../../site/aurora-night.webp?v=fjord1)!important;
  background-color:#001225!important
 }
