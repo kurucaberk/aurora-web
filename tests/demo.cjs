@@ -50,7 +50,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.6')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.0')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -69,9 +69,14 @@ async function test(engine,width) {
     }
     if(width>768 && await p.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
       const nav=p.locator('.nav-item[data-view=notes]').first()
+      const brand=p.locator('#sidebarBrandBtn')
+      await brand.hover()
+      assert.equal(await brand.getAttribute('data-glint'),null)
+      assert.equal(await brand.evaluate(el=>getComputedStyle(el).boxShadow),'none')
       const before=await nav.boundingBox()
       await nav.hover()
       await p.waitForFunction(()=>document.querySelector('.nav-item[data-view=notes]').hasAttribute('data-glint'))
+      assert.equal(await nav.getAttribute('data-glint'),'pill')
       const after=await nav.boundingBox()
       assert(Math.abs(after.x-before.x)<1 && Math.abs(after.y-before.y)<1)
     }
@@ -96,6 +101,10 @@ async function test(engine,width) {
       await p.waitForFunction(t=>document.querySelector('#seasonalGarland')?.dataset.foliage===(t==='dark'?'pine':'frost'),theme)
       await p.waitForTimeout(370)
       const state = await p.evaluate(()=>{
+        const today=document.querySelector('#calendarGrid .is-today')
+        if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
+        const badge=today.querySelector('.cal-day-num').getBoundingClientRect()
+        if(Math.abs(badge.width-badge.height)>1)throw Error('Date badge should be round')
         const card = getComputedStyle(document.querySelector('.calendar-board'))
         const pendants = document.querySelector('#winterPendants').getBoundingClientRect()
         const logo = document.querySelector(innerWidth>768?'#sidebarBrandBtn':'.demo-mobile-icon').getBoundingClientRect()
@@ -183,6 +192,14 @@ async function test(engine,width) {
         await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)
       }
       if(view==='aurora-ai') {
+        await p.waitForSelector('.ai-hub-shell')
+        const chatBounds=await p.locator('.ai-hub-shell').boundingBox()
+        assert(chatBounds.width <= Math.min(width-16,1141) && chatBounds.x>=8 && chatBounds.height<=801+Number(width<769)*100,'Chat panel must leave a visible margin')
+        if(width>768 && await p.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
+          const toggle=p.locator('#aiHubToggleSbBtn')
+          await toggle.hover()
+          assert.equal(await toggle.getAttribute('data-glint'),'round')
+        }
         if(width<769){
           await p.waitForSelector('#aiHubToggleSbBtn')
           assert.equal(await p.getAttribute('#aiHubToggleSbBtn','aria-expanded'),'false')
@@ -251,6 +268,12 @@ async function test(engine,width) {
           await p.tap('#aiHubToggleSbBtn')
           await p.locator('.ai-hub-session-btn').first().tap()
           await p.waitForSelector('#aiHubSidebar',{state:'hidden'})
+        }
+        if(width>768){
+          const row=p.locator('.ai-hub-session-btn').first()
+          await row.hover()
+          assert.equal(await row.getAttribute('data-glint'),null)
+          assert.equal(await row.evaluate(el=>getComputedStyle(el).backgroundImage),'none')
         }
         assert(!(await p.locator('#aiHubMessages').innerText()).includes('<img src=x>'))
         await p.waitForFunction(()=>!document.querySelector('#aiHubMessages').getAnimations({subtree:true}).some(a=>a.playState==='running' && a.effect.getTiming().iterations!==Infinity))

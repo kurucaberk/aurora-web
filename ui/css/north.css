@@ -604,14 +604,14 @@ html body #aiToneSelector button:focus-visible{outline:3px solid var(--accent)!i
 html:root:root {
  --glass-radius:17px;--glass-base:214,235,251;--glass-rim:255,255,255;
  --text:#062446;--muted:#1d415a;--accent:#006453;--on-accent:#fff;
- --cell:rgba(190,218,240,.34);--line:rgba(49,103,145,.38);
+ --cell:rgba(190,218,240,.34);--line:rgba(34,80,114,.235);
  --danger-ink:#a31e44;--danger-wash:#fa8da92b;--selection:#006453;
  --rail-active:#006453;--rail-ink:#fff;--glass-edge:#ffffffae;
 }
 html:root:root[data-theme=dark]{
  --glass-base:9,35,49;--glass-rim:141,195,218;
  --text:#f4fbff;--muted:#d8eaf5;--accent:#94f6d7;--on-accent:#042728;
- --cell:rgba(3,21,34,.38);--line:rgba(161,211,231,.23);
+ --cell:rgba(3,21,34,.38);--line:rgba(175,222,239,.205);
  --danger-ink:#ff96ad;--danger-wash:#cd345636;--selection:#94f6d7;
  --rail-active:#17625a88;--rail-ink:#a2ffdf;--glass-edge:#a1deff50
 }
@@ -633,13 +633,13 @@ html:root:root body #view-calendar .view-header .view-subtitle{display:none}
 html:root:root body #view-calendar .calendar-controls{--glass-radius:24px;gap:6px;padding:4px 8px}
 html body #view-calendar .calendar-controls .cal-mode-switcher{background:var(--cell);padding:2px}
 html:root:root body #view-calendar #calendarGrid .cal-day-cell:not(.is-selected):not(:hover){
- border-color:var(--line)!important;background:var(--cell)!important
+ border-color:var(--line)!important;background:linear-gradient(150deg,rgba(var(--glass-rim),.085),transparent 58%),var(--cell)!important;box-shadow:inset 0 1px rgba(var(--glass-rim),.17)!important
 }
 html:root:root body #view-calendar #calendarGrid .cal-day-cell.has-critical:not(.is-selected):not(:hover){
- border-color:var(--danger-ink)!important;background:var(--danger-wash)!important
+ border-color:color-mix(in srgb,var(--danger-ink) 58%,var(--line))!important;background:var(--danger-wash)!important
 }
 html:root:root body #view-calendar #calendarGrid .cal-day-cell.is-selected{
- background:color-mix(in srgb,var(--accent) 14%,var(--cell))!important;box-shadow:inset 0 0 0 1px var(--selection),0 0 9px color-mix(in srgb,var(--selection) 30%,transparent)!important
+ background:color-mix(in srgb,var(--accent) 14%,var(--cell))!important;box-shadow:inset 0 0 0 1px var(--selection),0 2px 6px color-mix(in srgb,var(--selection) 12%,transparent)!important
 }
 #calendarGrid .cal-day-items .cal-pill.is-prio-3{background:var(--danger-wash);color:var(--danger-ink)}
 #view-calendar .day-item-card{border:1px solid var(--glass-edge);background:var(--cell);border-radius:12px;padding:11px 13px}
@@ -666,15 +666,15 @@ html:root:root body #view-calendar #calendarGrid .cal-day-cell.is-selected{
  #view-calendar .calendar-weekdays{margin-bottom:6px}
  #view-calendar .calendar-weekdays span{padding:0;color:var(--text)}
  html body #view-calendar[data-mode=month] #calendarGrid{
-   min-height:0;flex:1;grid-template-rows:repeat(var(--weeks,6),minmax(0,1fr));gap:4px
+   min-height:0;flex:1;grid-template-rows:repeat(var(--weeks,6),minmax(0,1fr));gap:6px
  }
  html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell{
-   aspect-ratio:auto!important;width:100%;height:100%;padding:4px 6px;gap:2px;overflow:hidden;border-radius:11px
+   aspect-ratio:auto!important;width:100%;height:100%;padding:4px 6px;gap:2px;overflow:hidden;border-radius:13px
  }
  #calendarGrid .cal-day-items{gap:2px}
  #calendarGrid .cal-day-items .cal-pill{border-radius:8px;line-height:1.22;padding:1px 5px;font-size:11px;flex-shrink:0}
  #calendarGrid .cal-day-num{font-size:13px;line-height:17px}
- #calendarGrid .is-today .cal-day-num{width:21px;height:19px}
+ #calendarGrid .is-today .cal-day-num{width:21px;height:21px}
 }
 @media(min-width:1100px){
  html.demo-app:root:root body .sidebar{
@@ -861,4 +861,48 @@ html body #aiHubInput::placeholder{opacity:1;color:var(--muted)}
 @keyframes polar-fade{from{opacity:.82}to{opacity:1}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
  html:root:root body :is(.settings-card,.ai-hub-shell,.aurora-ambient-bar,.note-card,.summary-card,.holiday-card,.day-detail-panel),html:root body #aiHubPrefsBody .settings-card{--glass-fill:var(--surface)}
+}
+
+/* Monthly grid: the gaps stay uniform across past, current and selected dates. */
+#view-calendar[data-mode=month] .calendar-weekdays{gap:6px}
+#view-calendar[data-mode=month] .calendar-weekdays span{font-weight:650;letter-spacing:.025em}
+#view-calendar[data-mode=month] #calendarGrid .cal-day-cell.is-past:not(.is-outside){opacity:1}
+#calendarGrid .cal-day-cell.is-past:not(.is-selected) .cal-day-num{color:var(--muted)}
+#calendarGrid .cal-day-cell.is-past:not(.is-selected) .cal-day-items{opacity:.74}
+#calendarGrid .cal-day-cell .cal-day-num{box-shadow:none;font-variant-numeric:tabular-nums}
+#view-calendar #calendarGrid .cal-day-cell.is-today .cal-day-num{
+  border-radius:50%;color:var(--on-accent);background:var(--accent);box-shadow:0 1px 3px rgba(var(--glass-depth),.12)
+}
+html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:focus-visible{
+  outline:2px solid var(--accent)!important;outline-offset:1px
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #view-calendar[data-mode=month] #calendarGrid .cal-day-cell{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+}
+@media(max-width:768px){
+ #view-calendar[data-mode=month] .calendar-weekdays{gap:4px}
+ html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell{border-radius:clamp(8px,2.6vw,12px)}
+}
+
+/* Keep chat framed inside the same workspace as the desktop app. */
+@media(min-width:769px){
+ html.demo-app.is-aurora-ai-view body #mainContent{
+   padding:clamp(14px,2.5vh,28px) clamp(20px,4.5vw,80px)!important;
+   box-sizing:border-box;justify-content:center;align-items:center
+ }
+ html.demo-app.is-aurora-ai-view body #view-aurora-ai.is-active{
+   width:min(100%,1140px)!important;max-width:1140px!important;
+   height:min(100%,800px)!important;flex:0 1 auto!important;overflow:visible!important
+ }
+ html.demo-app body #view-aurora-ai .ai-hub-shell{
+   width:100%!important;height:100%!important;max-height:100%;border-radius:22px!important;
+   box-shadow:var(--glass-shadow),0 12px 34px rgba(var(--glass-depth),.12)!important
+ }
+}
+@media(min-width:769px) and (max-width:960px){#aiHubSidebar:not(.is-collapsed){width:206px}}
+@media(max-width:768px){
+ html.demo-app.is-aurora-ai-view body #mainContent{
+   padding:calc(var(--demo-bar-h,0px) + 9px) 10px 10px!important
+ }
+ html.demo-app.is-aurora-ai-view body #view-aurora-ai{max-width:640px}
 }

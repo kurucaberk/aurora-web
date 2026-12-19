@@ -27,8 +27,8 @@ jobs:
           set -eu
           for n in {1..20}; do
             ok=yes
-            for file in index.html landing.css demo/index.html ui/css/north.css ui/css/glass.css ui/js/glass.js ui/js/seasonal.js ui/winter.svg site/demo-ui.js ui/polar-morning.webp ui/portraits.webp; do
-              curl --max-time 15 -fsSL "https://kurucaberk.github.io/aurora-web/$file?v=316c" -o /tmp/live && cmp "$file" /tmp/live || { ok=no; break; }
+            for file in index.html landing.css demo/index.html ui/css/north.css ui/css/views.css ui/css/glass.css ui/js/glass.js ui/js/seasonal.js ui/winter.svg site/demo-ui.js ui/polar-morning.webp ui/portraits.webp; do
+              curl --max-time 15 -fsSL "https://kurucaberk.github.io/aurora-web/$file?v=320a" -o /tmp/live && cmp "$file" /tmp/live || { ok=no; break; }
             done
             if [ "$ok" = yes ]; then echo 'Public demo and landing assets verified'; exit 0; fi
             sleep 10
