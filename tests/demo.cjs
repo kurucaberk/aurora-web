@@ -24,7 +24,7 @@ async function test(engine,width) {
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'))
     // Measure immediately, before a color transition could conceal mixed themes.
     for(const size of width<769?[320,360,390]:[768,950,1024,1920,1360]){
-      await p.setViewportSize({width:size,height:870})
+      await p.setViewportSize({width:size,height:size===1920?745:870})
       const problems=await p.evaluate(()=>{
         const q=s=>document.querySelector(s), issues=[]
         const rect=s=>q(s).getBoundingClientRect()
@@ -41,7 +41,12 @@ async function test(engine,width) {
           q('#siteThemeToggle').click()
           if(innerWidth>=950){
             const hero=getComputedStyle(q('.hero'))
-            if(!hero.backgroundPosition.endsWith('100%') || rect('.hero').height<innerWidth*(dark?793/3966:763/4122)-1)issues.push('landscape crop '+hero.backgroundPosition)
+            if(!hero.backgroundPosition.endsWith('100%') || rect('.hero').height<innerHeight*.8-1)issues.push('landscape crop '+hero.backgroundPosition)
+          }
+          if(innerWidth===1920){
+            const landscape=rect('.hero'), picker=rect('.tour-picker')
+            console.log('landscape',landscape.height)
+            if(landscape.height<650 || picker.top<550 || picker.bottom>landscape.bottom || rect('.hero-cta').bottom>=picker.top)issues.push('wide landscape layout '+landscape.height+' '+picker.top)
           }
           const bg=dark?'rgb(0, 16, 34)':'rgb(231, 242, 250)'
           if(getComputedStyle(document.body).backgroundColor!==bg)issues.push('page palette')
@@ -52,6 +57,11 @@ async function test(engine,width) {
         }
         return issues
       })
+      if(size===1920 && process.env.CI){
+        await p.evaluate(()=>document.querySelector('#siteThemeToggle').click())
+        await p.screenshot({path:engine.name()+'-1920-landscape.png'})
+        await p.evaluate(()=>document.querySelector('#siteThemeToggle').click())
+      }
       assert.deepEqual(problems,[],size+'px '+problems.join(', '))
     }
     await p.emulateMedia({colorScheme:'dark'})

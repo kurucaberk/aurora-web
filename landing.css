@@ -730,18 +730,15 @@ html body .hero{
  display:grid;align-items:center;grid-template-columns:minmax(0,1fr)
 }
 @media(min-width:950px){
- /* Frame the lower half of the full-width landscape, including the lake.
-    Let content enlarge the frame on narrow screens or with enlarged fonts. */
- html body .hero{
-  min-height:calc(100vw * 793 / 3966);
+ /* Give wide displays room for both the sky and the shoreline. */
+ html body .hero,html:not([data-theme=dark]) body .hero{
+  min-height:80vh;
+  min-height:clamp(80svh,34vw,90svh);
   background-position:center,center bottom;
-  padding-block:84px 96px
+  padding-block:100px 116px
  }
- html:not([data-theme=dark]) body .hero{
-  min-height:calc(100vw * 763 / 4122);
-  background-position:center,center bottom
- }
- .hero .hero-copy h1{font-size:clamp(43px,3.1vw,62px)}
+ .hero .hero-copy h1{font-size:clamp(50px,4vw,78px)}
+ .hero .hero-sub{font-size:clamp(19px,1.25vw,24px);margin:14px 0 24px}
  html body .site-nav .nav-links{gap:clamp(4px,1vw,16px)}
  html body .site-nav .nav-links a{
   min-height:40px;padding:7px clamp(9px,1vw,17px);border-radius:999px;
