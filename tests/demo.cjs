@@ -4,7 +4,7 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8000/'
 async function test(engine,width) {
   const b=await engine.launch({executablePath:engine===chromium ? process.env.CHROMIUM_PATH : engine.executablePath()})
   try {
-    const p=await b.newPage({viewport:{width,height:870},colorScheme:'light'})
+    const p=await b.newPage({viewport:{width,height:870},hasTouch:width<769,colorScheme:'light'})
     const errors=[]
     p.setDefaultTimeout(4800)
     p.on('pageerror', e=>errors.push(e.message))
@@ -50,7 +50,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.5')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.1.6')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -127,6 +127,9 @@ async function test(engine,width) {
       assert(!await p.locator('#calTlScroll').isVisible())
       await p.click('.day-expand')
       await p.waitForSelector('#calTlScroll')
+      assert(await p.locator('#calTlScroll').evaluate(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2))
+      assert(await p.locator('#calTimelinePane').evaluate(e=>e.scrollWidth<=e.clientWidth+2))
+      if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hours.png'})
       await p.click('.day-expand')
     }
     await p.waitForTimeout(520)
@@ -144,6 +147,10 @@ async function test(engine,width) {
       await p.waitForSelector('#view-'+view+'.is-active')
       if(view==='settings'){
         await p.waitForSelector('#northPortrait')
+        assert(await p.locator('.settings-container').evaluate(e=>{
+          const a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect()
+          return Math.abs(a.left+a.right-b.left-b.right)<4
+        }))
         assert.equal(await p.locator('#northPortrait input').count(),0)
         assert.equal(await p.locator('#northPortrait button').first().textContent().then(t=>t.slice(-4)),'Harf')
         assert.equal(await p.getAttribute('#northPortrait [data-icon=""]','aria-pressed'),'true')
@@ -159,6 +166,21 @@ async function test(engine,width) {
         await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)
       }
       if(view==='aurora-ai') {
+        if(width<769){
+          await p.waitForSelector('#aiHubToggleSbBtn')
+          assert.equal(await p.getAttribute('#aiHubToggleSbBtn','aria-expanded'),'false')
+          await p.tap('#aiHubToggleSbBtn')
+          await p.tap('#aiHistoryClose')
+          assert(!await p.locator('#aiHubSidebar').isVisible())
+          for(const [w,h] of [[320,568],[390,440],[390,870]]){
+            await p.setViewportSize({width:w,height:h})
+            await p.waitForTimeout(110)
+            assert(await p.locator('#aiHubSendBtn').evaluate(el=>{
+              const r=el.getBoundingClientRect()
+              return r.right<=innerWidth && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+            }), 'Send must be reachable at '+w+'x'+h)
+          }
+        }
         await p.click('#aiHubOpenPrefsBtn')
         await p.waitForSelector('#aiHubPrefsBody')
         assert(await p.locator('#seasonalAuroraTopGlow').isVisible())
@@ -191,6 +213,12 @@ async function test(engine,width) {
         await p.click('#aiHubSendBtn')
         await p.waitForFunction(()=>!AuroraAiHub.sending && document.querySelector('#aiHubMessages strong'))
         assert.equal(await p.locator('#aiHubMessages .ai-hub-msg-text img').count(),0)
+        assert(await p.locator('#aiHubMessages .ai-hub-msg-text').first().evaluate(e=>parseFloat(getComputedStyle(e).lineHeight)>27))
+        if(width<769){
+          await p.tap('#aiHubToggleSbBtn')
+          await p.locator('.ai-hub-session-btn').first().tap()
+          await p.waitForSelector('#aiHubSidebar',{state:'hidden'})
+        }
         if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-chat.png'})
       }
       if(view==='home')assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
