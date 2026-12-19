@@ -1034,7 +1034,7 @@ html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:focus-visi
    AURORA — ARCTIC GLASS SYSTEM POLISH (NO BACKGROUND IMAGE CHANGES)
    ========================================================================== */
 html:root:root {
-  --glass-opacity: 0.68;
+  --glass-opacity: 0.56;
   --glass-base: 236, 246, 255;
   --glass-rim: 255, 255, 255;
   --glass-depth: 10, 40, 70;
@@ -1051,7 +1051,7 @@ html:root:root {
 }
 
 html:root:root[data-theme="dark"] {
-  --glass-opacity: 0.70;
+  --glass-opacity: 0.56;
   --glass-base: 7, 22, 34;
   --glass-rim: 164, 224, 240;
   --glass-depth: 0, 8, 18;
@@ -1065,7 +1065,7 @@ html:root:root[data-theme="dark"] {
   --danger-wash: rgba(225, 45, 86, 0.18);
 }
 
-/* Floating frosted glass pill top bar on desktop (demo & desktop app) */
+/* Floating frosted glass pill top bar & controls on desktop (demo & desktop app) */
 @media (min-width: 769px) {
   html:root:root:root body .sidebar {
     inset: calc(var(--top) + 8px) max(2vw, calc((100vw - 1420px) / 2)) auto !important;
@@ -1077,7 +1077,7 @@ html:root:root[data-theme="dark"] {
     box-shadow: var(--glass-shadow) !important;
     backdrop-filter: blur(22px) saturate(145%) !important;
     -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
-    padding-inline: 22px !important;
+    padding-inline-end: 22px !important;
   }
 
   html:root:root:root body .sidebar .nav-list .nav-item {
@@ -1105,9 +1105,14 @@ html:root:root[data-theme="dark"] {
     padding: 0 18px;
     box-shadow: 0 4px 14px rgba(0, 64, 54, 0.22);
   }
+
+  html:root:root body #view-calendar .calendar-controls {
+    --glass-radius: 999px;
+    padding: 5px 10px;
+  }
 }
 
-/* Capsule AI ambient bar & calendar controls */
+/* Capsule AI ambient bar & calendar mode buttons */
 html:root:root body .aurora-ambient-bar {
   --glass-radius: 999px;
   padding: 8px 16px;
@@ -1119,26 +1124,21 @@ html:root:root body .aurora-ambient-bar {
   }
 }
 
-html:root:root body #view-calendar .calendar-controls {
-  --glass-radius: 999px;
-  padding: 5px 10px;
-}
-
 html:root:root body #view-calendar .calendar-controls .cal-mode-switcher,
 html:root:root body #view-calendar .calendar-controls .cal-mode-btn {
   border-radius: 999px;
 }
 
-/* Crisp frosted month cells & selected day cards */
+/* Crisp frosted month cells & selected day cards (0.56 alpha parity across light/dark) */
 #view-calendar[data-mode="month"] {
-  --month-pane: rgba(236, 246, 255, 0.64);
+  --month-pane: rgba(236, 246, 255, 0.56);
   --day-face: rgba(245, 251, 255, 0.48);
   --day-rule: rgba(28, 76, 112, 0.16);
   --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="dark"] #view-calendar[data-mode="month"] {
-  --month-pane: rgba(6, 21, 33, 0.68);
+  --month-pane: rgba(6, 21, 33, 0.56);
   --day-face: rgba(10, 29, 43, 0.48);
   --day-rule: rgba(148, 206, 228, 0.18);
   --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
