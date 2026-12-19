@@ -6,29 +6,27 @@
   const THEME_KEY = "auroraSiteTheme";
 
 
-  function applyTheme(theme) {
-    const isDark = theme === "dark";
-    if (isDark) document.documentElement.setAttribute("data-theme", "dark");
-    else document.documentElement.removeAttribute("data-theme");
-    try {
-      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-    } catch (_) {}
+  const root = document.documentElement;
+  const btn = document.getElementById("siteThemeToggle");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  let manual = false;
+  try { manual = ["light","dark"].includes(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  function applyTheme(dark) {
+    if (dark) root.dataset.theme = "dark";
+    else root.removeAttribute("data-theme");
+    if (btn) btn.title = dark ? "Açık temaya geç" : "Koyu temaya geç";
+    btn?.setAttribute("aria-label",btn.title);
   }
-
-  function initThemeToggle() {
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
-      try { if (localStorage.getItem(THEME_KEY)) return; } catch (_) {}
-      if (event.matches) document.documentElement.dataset.theme = "dark";
-      else document.documentElement.removeAttribute("data-theme");
-    });
-    const btn = document.getElementById("siteThemeToggle");
-    btn?.addEventListener("click", () => {
-      const currentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
-      applyTheme(currentlyDark ? "light" : "dark");
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", initThemeToggle);
+  applyTheme(manual ? root.dataset.theme === "dark" : system.matches);
+  system.addEventListener("change", event => {
+    if (!manual) applyTheme(event.matches);
+  });
+  btn?.addEventListener("click", () => {
+    manual = true;
+    const dark = root.dataset.theme !== "dark";
+    applyTheme(dark);
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (_) {}
+  });
 })();
 
 // The screenshots stay in dark mode independently of the visitor's theme.

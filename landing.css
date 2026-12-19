@@ -16,7 +16,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  transition: background-color 0.22s ease, color 0.22s ease;
+
 }
 
 a {
@@ -43,7 +43,7 @@ code {
 }
 
 /* Header */
-html { --nav-height:65px; }
+
 .site-nav {
   margin-bottom:calc(-1 * var(--nav-height));
   position: sticky;
@@ -56,7 +56,7 @@ html { --nav-height:65px; }
 }
 
 .nav-inner {
-  height: calc(var(--nav-height) - 1px);
+  height: calc(var(--nav-height) - 2px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,11 +126,12 @@ html { --nav-height:65px; }
   transition: transform 0.14s ease, opacity 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
 }
 
-.btn:hover {
-  
-}
+
 
 .btn-sm {
+  white-space:nowrap;
+  min-height:38px;
+  line-height:1.25;
   padding: 8px 15px;
   font-size: 13px;
 }
@@ -629,8 +630,46 @@ html:not([data-theme=dark]) .hero .eyebrow-dot{background:#00836d}
 @media(max-width:949px){.tour-picker h2{width:100%;margin-bottom:10px}.hero{padding-bottom:60px}.site-nav .nav-links{display:none}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root .tour-picker{background:var(--surface)}}
 
-html{--nav-height:56px;--fjord:#062349;--pine:#006450;--pine-text:white;--mist:rgba(224,243,255,.52)}
-html[data-theme=dark]{--fjord:#f5fbff;--pine:#96f8d7;--pine-text:#002932;--mist:rgba(11,38,54,.58)}
+/* Match the hero, article and controls in the same frame on theme changes. */
+html:root{
+ --nav-height:56px;--fjord:#062349;--pine:#006450;--pine-text:#fff;--mist:rgba(224,243,255,.7);
+ --bg:#e7f2fa;--surface:#f7fbff;--muted:#354f66;--border:#b6d2e4;
+ --text:var(--fjord);--accent:var(--pine);--on-accent:var(--pine-text);--accent-soft:#00887815
+}
+html:root[data-theme=dark]{
+ --fjord:#f5fbff;--pine:#96f8d7;--pine-text:#002932;--mist:rgba(6,29,46,.76);
+ --bg:#001022;--surface:#0e263b;--muted:#c2d6e8;--border:#34546a;--accent-soft:#96f8d71c
+}
+html body :is(a,button,.download-card,.dl-card,.tour-image,.brand img){
+ transition-property:box-shadow,opacity,filter
+}
+html body .hero .btn-secondary{border-color:var(--border)}
+html[data-theme=dark] body .hero .btn-secondary{border-color:#94c5d6a1}
+html body .site-nav .nav-actions{flex-shrink:0}
+html body .site-nav .icon-btn{width:40px;height:40px;flex:none}
+@media(max-width:949px){
+ .site-nav .nav-inner{width:100%;padding-inline:clamp(10px,3vw,20px);gap:6px}
+ .nav-actions{gap:7px}
+ .site-nav .brand{gap:7px}
+ .site-nav .brand-text{font-size:21px}
+ .site-nav .brand img{width:30px;height:30px}
+ .site-nav .btn-sm{gap:5px;padding:0 12px;min-height:40px;font-size:13px}
+ .tour .tour-picker button{min-height:40px}
+}
+@media(max-width:379px){
+ .site-nav .btn-sm svg{display:none}
+ .site-nav .btn-sm{padding:0 9px;font-size:12px}
+ .site-nav .brand-text{font-size:18px}
+ .site-nav .brand{gap:4px}
+ html body .hero .hero-cta{gap:8px}
+ html body .hero .hero-cta .btn-lg{padding-inline:13px}
+}
+@media(max-width:310px){.site-nav .brand-text{display:none}}
+@media(min-width:950px) and (max-width:1110px){
+ .site-nav .nav-inner{padding:0 12px;gap:8px}
+ .site-nav .nav-links{gap:14px;font-size:13px}
+ html body .site-nav .nav-links svg{display:none}
+}
 html body .site-nav{width:min(94%,1428px);top:8px;background:var(--mist);color:var(--fjord);border:1px solid #ffffff61}
 html body .site-nav .nav-links a,html body .tour-picker button{display:inline-flex;gap:9px;align-items:center;color:var(--fjord)}
 html body .site-nav .btn-primary,html body .hero .btn-primary,html body .tour-picker button[aria-pressed=true]{
@@ -657,9 +696,9 @@ html body .hero .btn-secondary{color:var(--fjord);background:var(--mist)}
  .hero .hero-sub{margin:7px 0 16px;line-height:1.3;font-size:19px}
  .hero .hero-cta{margin:0;gap:18px}
  .tour.container{margin-top:-81px}
- html body .tour .tour-picker{width:fit-content;min-width:min(940px,100%);background:var(--mist);color:var(--fjord);border:1px solid #ffffff66;gap:9px;padding:10px 18px;margin-bottom:50px}
+ html body .tour .tour-picker{width:fit-content;max-width:100%;min-width:min(940px,100%);background:var(--mist);color:var(--fjord);border:1px solid #ffffff66;gap:9px;padding:10px 18px;margin-bottom:50px}
  .tour-picker h2{font-size:23px;color:inherit;padding-right:20px}
- .tour .tour-picker button{padding:8px 12px}
+ .tour .tour-picker button{padding:8px clamp(6px,1vw,12px)}
 }
 @media(max-width:949px){html body .tour-picker button{gap:5px}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root body .site-nav,html:root body .tour .tour-picker{background:var(--surface)}}
