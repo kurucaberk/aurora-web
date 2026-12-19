@@ -125,6 +125,15 @@ async function test(engine,width) {
     assert.equal(await p.locator('.day-scale span').count(),9)
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
+      for (const narrow of [320,390]){
+        await p.setViewportSize({width:narrow,height:870})
+        await p.waitForTimeout(150)
+        assert(await p.evaluate(()=>{
+          const rect=id=>document.getElementById(id).getBoundingClientRect()
+          const a=rect('calPrevBtn'), b=rect('calMonthLabel'), c=rect('calNextBtn')
+          return a.left>=0 && a.right<=b.left+1 && b.right<=c.left+1 && c.right<=innerWidth
+        }),'Day navigation at '+narrow)
+      }
       await p.click('.day-expand')
       await p.waitForSelector('#calTlScroll')
       assert(await p.locator('#calTlScroll').evaluate(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2))
@@ -149,7 +158,7 @@ async function test(engine,width) {
         await p.waitForSelector('#northPortrait')
         assert(await p.locator('.settings-container').evaluate(e=>{
           const a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect()
-          return Math.abs(a.left+a.right-b.left-b.right)<4
+          return Math.abs(a.left+a.right-b.left-b.right)<4 && Math.abs(a.left+a.right-innerWidth)<24
         }))
         assert.equal(await p.locator('#northPortrait input').count(),0)
         assert.equal(await p.locator('#northPortrait button').first().textContent().then(t=>t.slice(-4)),'Harf')
