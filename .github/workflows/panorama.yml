@@ -1,0 +1,26 @@
+name: Encode reference panoramas
+on:
+  push:
+    branches: ['art/fjord-sunrise-323']
+permissions:
+  contents: read
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from base64 import b64encode
+          import io
+          for scene in ['day']:
+            out=io.BytesIO()
+            Image.open(scene+'.png').save(out,format='WEBP',quality=93,method=6)
+            b=b64encode(out.getvalue()).decode()
+            for i in range(0,len(b),16000): print('WEBP-'+scene+' '+b[i:i+16000])
+          PY
