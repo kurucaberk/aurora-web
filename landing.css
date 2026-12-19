@@ -127,7 +127,7 @@ html { --nav-height:65px; }
 }
 
 .btn:hover {
-  transform: translateY(-1px);
+  
 }
 
 .btn-sm {
@@ -448,7 +448,7 @@ html { --nav-height:65px; }
 .download-card:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
-  transform: translateY(-1px);
+  
 }
 
 .dl-meta {
@@ -663,3 +663,13 @@ html body .hero .btn-secondary{color:var(--fjord);background:var(--mist)}
 }
 @media(max-width:949px){html body .tour-picker button{gap:5px}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:root body .site-nav,html:root body .tour .tour-picker{background:var(--surface)}}
+
+html body :is(.hero-sub,.tour-caption p,.dl-meta,.nav-links a,.hero-meta){font-weight:530;line-height:1.55}
+html body .hero .hero-sub{color:var(--fjord);text-shadow:0 1px 2px #ffffff7d}
+html[data-theme=dark] body .hero .hero-sub{color:#f3fbff;text-shadow:0 1px 4px #001323}
+@media(prefers-reduced-motion:no-preference){
+ .tour-panel:not([hidden]) .tour-caption{animation:tour-reveal .23s ease-out}
+ .tour-panel:not([hidden]) .tour-image{animation:tour-fade .24s ease-out}
+}
+@keyframes tour-reveal{from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes tour-fade{from{opacity:.82}to{opacity:1}}

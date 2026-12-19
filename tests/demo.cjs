@@ -67,6 +67,14 @@ async function test(engine,width) {
     } else {
       assert(await p.locator('.nav-list [data-view=settings]').isVisible())
     }
+    if(width>768 && await p.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
+      const nav=p.locator('.nav-item[data-view=notes]').first()
+      const before=await nav.boundingBox()
+      await nav.hover()
+      await p.waitForFunction(()=>document.querySelector('.nav-item[data-view=notes]').hasAttribute('data-glint'))
+      const after=await nav.boundingBox()
+      assert(Math.abs(after.x-before.x)<1 && Math.abs(after.y-before.y)<1)
+    }
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
@@ -225,7 +233,16 @@ async function test(engine,width) {
         await p.click('#aiProfileSaveBtn')
         await p.waitForFunction(()=>!document.getElementById('aiProfileSaveBtn').disabled && DataStore.getUserSettings().aiTone==='motivating')
         await p.click('#aiHubClosePrefsBtn')
-        await p.fill('#aiHubInput','Yarın için plan <img src=x>')
+        // Check untrusted text separately so fixtures never enter a saved conversation.
+        assert(await p.evaluate(()=>{
+          const content = 'Yarın için plan <img src=x>'
+          return ['user','assistant'].every(role=>{
+            const container = document.createElement('div')
+            AuroraAiHub.renderReply(container,{role,content})
+            return !container.querySelector('img') && container.textContent===content
+          })
+        }))
+        await p.fill('#aiHubInput','Yarınki planlarımı gözden geçirip boş bir saat önerir misin?')
         await p.click('#aiHubSendBtn')
         await p.waitForFunction(()=>!AuroraAiHub.sending && document.querySelector('#aiHubMessages strong'))
         assert.equal(await p.locator('#aiHubMessages .ai-hub-msg-text img').count(),0)
@@ -235,6 +252,8 @@ async function test(engine,width) {
           await p.locator('.ai-hub-session-btn').first().tap()
           await p.waitForSelector('#aiHubSidebar',{state:'hidden'})
         }
+        assert(!(await p.locator('#aiHubMessages').innerText()).includes('<img src=x>'))
+        await p.waitForFunction(()=>!document.querySelector('#aiHubMessages').getAnimations({subtree:true}).some(a=>a.playState==='running' && a.effect.getTiming().iterations!==Infinity))
         if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-chat.png'})
       }
       if(view==='home')assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
