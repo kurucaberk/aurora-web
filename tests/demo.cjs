@@ -23,13 +23,13 @@ async function test(engine,width) {
     await p.emulateMedia({colorScheme:'light'})
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'))
     // Measure immediately, before a color transition could conceal mixed themes.
-    for(const size of width<769?[320,360,390]:[768,950,1024,1360]){
+    for(const size of width<769?[320,360,390]:[768,950,1024,1920,1360]){
       await p.setViewportSize({width:size,height:870})
       const problems=await p.evaluate(()=>{
         const q=s=>document.querySelector(s), issues=[]
         const rect=s=>q(s).getBoundingClientRect()
         const nav=rect('.site-nav'), bar=rect('.nav-actions'), cta=rect('.nav-actions .btn')
-        if(rect('.hero').height<innerHeight/2-1)issues.push('hero too short')
+        if(innerWidth<950 && rect('.hero').height<innerHeight/2-1)issues.push('hero too short')
         if(innerWidth>=950 && (rect('.nav-links a').height<40 || rect('.nav-links').right>bar.left))issues.push('nav hit area')
         if(rect('.brand').right>bar.left || bar.right>nav.right || cta.height>44 || cta.top<nav.top || cta.bottom>nav.bottom)issues.push('header bounds')
         if(document.documentElement.scrollWidth>innerWidth || rect('.nav-inner').width<q('.nav-inner').scrollWidth-1)issues.push('overflow')
@@ -39,6 +39,10 @@ async function test(engine,width) {
         }
         for(const dark of [true,false]){
           q('#siteThemeToggle').click()
+          if(innerWidth>=950){
+            const hero=getComputedStyle(q('.hero'))
+            if(!hero.backgroundPosition.endsWith('100%') || rect('.hero').height<innerWidth*(dark?793/3966:763/4122)-1)issues.push('landscape crop '+hero.backgroundPosition)
+          }
           const bg=dark?'rgb(0, 16, 34)':'rgb(231, 242, 250)'
           if(getComputedStyle(document.body).backgroundColor!==bg)issues.push('page palette')
           for(const s of ['.hero .btn-primary','.site-nav .btn-primary']){
