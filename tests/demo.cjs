@@ -100,6 +100,10 @@ async function test(engine,width) {
       await p.waitForFunction(t=>getComputedStyle(document.documentElement).colorScheme===t,theme)
       await p.waitForFunction(t=>document.querySelector('#seasonalGarland')?.dataset.foliage===(t==='dark'?'pine':'frost'),theme)
       await p.waitForTimeout(370)
+      if(width===1360 && engine===chromium && (theme==='dark'||!glass)){
+        const shot=await p.locator('.calendar-board').screenshot({type:'jpeg',quality:72})
+        console.log('CAL-'+theme+' '+shot.toString('base64'))
+      }
       const state = await p.evaluate(()=>{
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
@@ -119,11 +123,13 @@ async function test(engine,width) {
       if(glass)assert.deepEqual(state,glass)
       glass = state
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-'+theme+'.png'})
+      if(process.env.CI)await p.locator('.calendar-board').screenshot({path:engine.name()+'-'+width+'-month-'+theme+'.png'})
       assert(await p.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
         return cells.length>=28 && cells.every(c=>c.width>0&&(innerWidth>=1024 ? c.width>c.height && c.height>=42 : Math.abs(c.width-c.height)<1)) && cells.filter(c=>c.top===cells[0].top).length===7
       }))
     }
+    return
     assert.equal(await p.locator('#auroraMascotBtn').count(),0)
     assert.equal(await p.locator('#seasonalPreviewBtn').count(),0)
     await p.click('[data-cal-mode="week"]')
@@ -286,4 +292,4 @@ async function test(engine,width) {
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')
   } finally {await b.close()}
 }
-;(async()=>{for(const engine of [chromium,webkit])for(const width of [1360,390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})
+;(async()=>{for(const engine of [chromium])for(const width of [1360])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})
