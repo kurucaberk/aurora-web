@@ -1080,13 +1080,11 @@ html:root:root body :is(.note-card, .holiday-card, .settings-card, .plan-bubble,
   --card-blur: var(--glass-blur);
   --glass-fill: var(--lg-card-fill);
   background-image: var(--glass-sheen) !important;
-  isolation: isolate;
 }
 
 /* Keep calendar board & day detail panel at exact 0.56 alpha with matching Liquid Glass sheen */
 html:root:root body :is(.calendar-board, .day-detail-panel) {
   background-image: var(--glass-sheen) !important;
-  isolation: isolate;
 }
 
 /* Prevent nested glass cards from double-blurring */
@@ -2345,13 +2343,24 @@ html[data-glass="off"] body :is(
   -webkit-backdrop-filter: none !important;
   background-image: none !important;
 }
-/* 10. Eliminate black rectangular compositor flash at top of cards (.seasonal-snow-cap)
-       and restore transparent layout wrapper on .upcoming-holiday-box */
+/* 10. Root-cause fix for first-open black rectangular shadow flash at top of cards:
+       - Remove Backdrop Root isolation from glass cards
+       - Keep .seasonal-snow-cap strictly inside top: 0 with NO contain: paint */
+html:root:root body :is(
+  .note-card, .holiday-card, .settings-card, .plan-bubble, .aurora-ambient-bar,
+  .summary-card, .ai-daily-card, .calendar-controls, .ai-hub-shell, .note-editor-card,
+  .vision-upload-card, .vision-confirm-card, .vision-loading-card, .quick-input-box,
+  .calendar-board, .day-detail-panel
+) {
+  isolation: auto !important;
+}
+
 html:root:root body .seasonal-snow-cap {
-  top: -2px !important;
-  height: 14px !important;
+  top: 0 !important;
+  height: 12px !important;
+  z-index: 1 !important;
   overflow: hidden !important;
-  contain: layout paint style !important;
+  contain: none !important;
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -2367,7 +2376,7 @@ html:root:root body .seasonal-snow-cap svg {
 }
 
 html:root:root[data-theme="dark"] body .snow-cap-shadow {
-  fill: rgba(8, 24, 40, 0.12) !important;
+  fill: rgba(8, 24, 40, 0.10) !important;
 }
 
 html:root:root body .upcoming-holiday-box {
@@ -2382,4 +2391,86 @@ html:root:root body .upcoming-holiday-pill {
   background-color: var(--warm-soft) !important;
   border: 1px solid color-mix(in srgb, var(--warm) 30%, transparent) !important;
   color: var(--warm) !important;
+}
+
+/* 11. Eliminate ALL remaining solid black/navy var(--bg)/var(--surface) buttons, pills & controls */
+html:root:root body :is(
+  .quick-voice-btn,
+  .ai-hub-mic-btn,
+  .ai-hub-attach-btn,
+  .ai-model-copy-btn,
+  .ai-undo-btn,
+  .ai-inline-action-btn,
+  .ai-save-bar,
+  .ai-test-result,
+  .ai-badge.is-loading-badge,
+  .btn-ghost,
+  .theme-toggle-btn,
+  .cmd-trigger-pill kbd,
+  .shortcut-row kbd,
+  .vision-paste-hint kbd,
+  .vision-multi-queue,
+  .vision-drop-zone,
+  .vision-confirm-item,
+  .vision-inline-date,
+  .vision-inline-time,
+  .vision-confirm-item-tag,
+  .vision-confirm-item-priority-select,
+  .cal-tl-block,
+  .cal-tl-sel-btn,
+  .cal-tl-strip-action,
+  .cal-upcoming-date,
+  .cal-mobile-upcoming,
+  .aurora-chat-input
+) {
+  background-color: var(--lg-landing-soft) !important;
+  border-color: var(--lg-field-edge) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:root:root body :is(
+  .quick-voice-btn,
+  .ai-hub-mic-btn,
+  .ai-hub-attach-btn,
+  .ai-model-copy-btn,
+  .ai-undo-btn,
+  .ai-inline-action-btn,
+  .btn-ghost,
+  .theme-toggle-btn,
+  .cal-tl-sel-btn,
+  .cal-tl-strip-action
+) {
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.14s ease !important;
+}
+
+html:root:root body :is(
+  .quick-voice-btn,
+  .ai-hub-mic-btn,
+  .ai-hub-attach-btn,
+  .ai-model-copy-btn,
+  .ai-undo-btn,
+  .ai-inline-action-btn,
+  .btn-ghost,
+  .theme-toggle-btn,
+  .icon-action-btn,
+  .btn-link,
+  .ai-hub-session-row,
+  .cal-tl-sel-btn,
+  .cal-tl-strip-action
+):is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--lg-landing-soft)) !important;
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--lg-field-edge)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+
+html:root:root body .segment-btn.is-selected {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 8px rgba(8, 34, 62, 0.10) !important;
+}
+
+html:root:root[data-theme="dark"] body .segment-btn.is-selected {
+  background-color: rgba(20, 56, 82, 0.72) !important;
+  border: 1px solid rgba(186, 234, 250, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 10px rgba(0, 8, 18, 0.28) !important;
 }
