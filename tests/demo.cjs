@@ -103,6 +103,8 @@ async function test(engine,width) {
       const state = await p.evaluate(()=>{
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
+        const chip=document.querySelector('#calendarGrid .cal-day-items .cal-pill')
+        if(innerWidth>=1024 && chip && (parseFloat(getComputedStyle(chip).borderRadius)<9 || parseFloat(getComputedStyle(chip).borderLeftWidth)!==0))throw Error('Event pill shape')
         const badge=today.querySelector('.cal-day-num').getBoundingClientRect()
         if(Math.abs(badge.width-badge.height)>1)throw Error('Date badge should be round')
         const card = getComputedStyle(document.querySelector('.calendar-board'))
@@ -119,6 +121,7 @@ async function test(engine,width) {
       if(glass)assert.deepEqual(state,glass)
       glass = state
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-'+theme+'.png'})
+      if(process.env.CI)await p.locator('.calendar-board').screenshot({path:engine.name()+'-'+width+'-month-'+theme+'.png'})
       assert(await p.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.cal-day-cell')).map(e=>e.getBoundingClientRect())
         return cells.length>=28 && cells.every(c=>c.width>0&&(innerWidth>=1024 ? c.width>c.height && c.height>=42 : Math.abs(c.width-c.height)<1)) && cells.filter(c=>c.top===cells[0].top).length===7
@@ -199,6 +202,8 @@ async function test(engine,width) {
           const toggle=p.locator('#aiHubToggleSbBtn')
           await toggle.hover()
           assert.equal(await toggle.getAttribute('data-glint'),'round')
+          assert.equal(await toggle.evaluate(el=>getComputedStyle(el).borderRadius),'50%')
+          assert.equal(await toggle.evaluate(el=>getComputedStyle(el).transform),'none')
         }
         if(width<769){
           await p.waitForSelector('#aiHubToggleSbBtn')
