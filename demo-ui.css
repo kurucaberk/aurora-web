@@ -1,0 +1,188 @@
+/* ==========================================================================
+   AURORA WEB DEMO — TOP BANNER & DEMO SETTINGS OVERLAY
+   ========================================================================== */
+:root {
+  --demo-bar-h: 40px;
+}
+
+html.demo-app .sidebar {
+  top: var(--demo-bar-h);
+}
+
+html.demo-app .main-content {
+  padding-top: calc(var(--demo-bar-h) + 28px);
+}
+
+html.demo-app.is-aurora-ai-view .main-content {
+  padding-top: calc(var(--demo-bar-h) + 12px) !important;
+  height: 100vh !important;
+}
+
+html.demo-app .ai-hub-prefs-backdrop {
+  top: var(--demo-bar-h) !important;
+}
+
+.aurora-demo-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--demo-bar-h);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.demo-bar-left,
+.demo-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.demo-bar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.demo-bar-note {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.demo-bar-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.demo-bar-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .demo-bar-btn.is-primary {
+  color: #1a1b22;
+}
+
+.demo-bar-btn.is-primary:hover {
+  opacity: 0.92;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .demo-bar-btn.is-primary:hover {
+  color: #1a1b22;
+}
+
+.demo-ai-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.demo-ai-notice strong {
+  color: var(--text);
+}
+
+.demo-ai-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+@media (max-width: 768px) {
+  .demo-bar-note {
+    display: none;
+  }
+
+  html.demo-app .sidebar {
+    top: auto;
+  }
+
+  html.demo-app .main-content {
+    padding-top: calc(var(--demo-bar-h) + 16px);
+  }
+}
+.demo-volatile body::after {
+  content: "Tarayıcı kaydedemedi. Bu oturumdaki değişiklikler kaybolabilir.";
+  position:fixed; bottom:12px; left:5%; width:90%; text-align:center; padding:12px 0;
+  color:white; background:#752d22; z-index:999999; border-radius:10px;
+}
+.demo-mobile-icon { display:none }
+@media (max-width: 1099px) {
+  .demo-mobile-icon { display:block }
+}
+@media (max-width:900px) {
+  .demo-bar-btn > span, .demo-bar-note { display:none }
+  .aurora-demo-bar { padding:0 8px; gap:4px }
+  .demo-bar-left,.demo-bar-right { gap:4px }
+  .demo-bar-btn { padding:5px 7px }
+}
+@media (max-width: 360px) {
+  .demo-bar-btn,.demo-bar-pill { padding:4px; font-size:10px }
+}
+
+@media(max-width:768px){
+  html.demo-app.is-aurora-ai-view .main-content {
+    height:calc(100vh - var(--mobile-bar-height,64px) - env(safe-area-inset-bottom,0px))!important;
+    height:calc(100dvh - var(--mobile-bar-height,64px) - env(safe-area-inset-bottom,0px))!important;
+    min-height:0!important;
+  }
+}
+/* Aurora — Harmonized Arctic Glass Demo Bar */
+.aurora-demo-bar {
+  background: rgba(236, 247, 255, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+[data-theme="dark"] .aurora-demo-bar {
+  background: rgba(6, 20, 32, 0.76);
+  border-bottom: 1px solid rgba(162, 224, 240, 0.18);
+}

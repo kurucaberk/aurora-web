@@ -175,3 +175,14 @@ html.demo-app .ai-hub-prefs-backdrop {
     min-height:0!important;
   }
 }
+/* Aurora — Harmonized Arctic Glass Demo Bar */
+.aurora-demo-bar {
+  background: rgba(236, 247, 255, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+[data-theme="dark"] .aurora-demo-bar {
+  background: rgba(6, 20, 32, 0.76);
+  border-bottom: 1px solid rgba(162, 224, 240, 0.18);
+}

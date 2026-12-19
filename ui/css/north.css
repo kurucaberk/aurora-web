@@ -1030,3 +1030,153 @@ html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:focus-visi
  }
  html.demo-app.is-aurora-ai-view body #view-aurora-ai{max-width:640px}
 }
+/* ==========================================================================
+   AURORA — ARCTIC GLASS SYSTEM POLISH (NO BACKGROUND IMAGE CHANGES)
+   ========================================================================== */
+html:root:root {
+  --glass-opacity: 0.68;
+  --glass-base: 236, 246, 255;
+  --glass-rim: 255, 255, 255;
+  --glass-depth: 10, 40, 70;
+  --glass-radius: 20px;
+  --glass-blur: blur(20px) saturate(145%);
+  --glass-edge: rgba(255, 255, 255, 0.84);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 36px rgba(10, 42, 74, 0.12);
+  --cell: rgba(235, 246, 255, 0.58);
+  --line: rgba(28, 76, 112, 0.18);
+  --rail-active: #006453;
+  --rail-ink: #ffffff;
+  --danger-ink: #b91c3c;
+  --danger-wash: rgba(244, 63, 94, 0.12);
+}
+
+html:root:root[data-theme="dark"] {
+  --glass-opacity: 0.70;
+  --glass-base: 7, 22, 34;
+  --glass-rim: 164, 224, 240;
+  --glass-depth: 0, 8, 18;
+  --glass-edge: rgba(162, 224, 240, 0.22);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 16px 40px rgba(0, 7, 16, 0.44);
+  --cell: rgba(6, 22, 35, 0.56);
+  --line: rgba(164, 222, 240, 0.18);
+  --rail-active: rgba(19, 86, 80, 0.72);
+  --rail-ink: #9ff8dc;
+  --danger-ink: #ff7b98;
+  --danger-wash: rgba(225, 45, 86, 0.18);
+}
+
+/* Floating frosted glass pill top bar on desktop (demo & desktop app) */
+@media (min-width: 769px) {
+  html:root:root:root body .sidebar {
+    inset: calc(var(--top) + 8px) max(2vw, calc((100vw - 1420px) / 2)) auto !important;
+    width: auto !important;
+    height: calc(var(--nav) - 12px) !important;
+    border-radius: 999px !important;
+    background: rgba(var(--glass-base), 0.64) !important;
+    border: 1px solid var(--glass-edge) !important;
+    box-shadow: var(--glass-shadow) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    padding-inline: 22px !important;
+  }
+
+  html:root:root:root body .sidebar .nav-list .nav-item {
+    padding: 8px 16px;
+    min-height: 38px;
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  html:root:root:root[data-theme="dark"] body .sidebar .nav-list .nav-item.is-active {
+    background: var(--rail-active);
+    color: var(--rail-ink);
+    box-shadow: inset 0 0 0 1px rgba(124, 246, 212, 0.44), 0 0 18px rgba(96, 244, 200, 0.14);
+  }
+
+  html:root:root:root:not([data-theme="dark"]) body .sidebar .nav-list .nav-item.is-active {
+    background: var(--rail-active) !important;
+    color: var(--rail-ink) !important;
+    box-shadow: 0 4px 14px rgba(0, 100, 83, 0.24);
+  }
+
+  html:root:root body .sidebar #northAdd {
+    border-radius: 999px;
+    height: 38px;
+    padding: 0 18px;
+    box-shadow: 0 4px 14px rgba(0, 64, 54, 0.22);
+  }
+}
+
+/* Capsule AI ambient bar & calendar controls */
+html:root:root body .aurora-ambient-bar {
+  --glass-radius: 999px;
+  padding: 8px 16px;
+}
+
+@media (max-width: 768px) {
+  html:root:root body .aurora-ambient-bar {
+    --glass-radius: 18px;
+  }
+}
+
+html:root:root body #view-calendar .calendar-controls {
+  --glass-radius: 999px;
+  padding: 5px 10px;
+}
+
+html:root:root body #view-calendar .calendar-controls .cal-mode-switcher,
+html:root:root body #view-calendar .calendar-controls .cal-mode-btn {
+  border-radius: 999px;
+}
+
+/* Crisp frosted month cells & selected day cards */
+#view-calendar[data-mode="month"] {
+  --month-pane: rgba(236, 246, 255, 0.64);
+  --day-face: rgba(245, 251, 255, 0.48);
+  --day-rule: rgba(28, 76, 112, 0.16);
+  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme="dark"] #view-calendar[data-mode="month"] {
+  --month-pane: rgba(6, 21, 33, 0.68);
+  --day-face: rgba(10, 29, 43, 0.48);
+  --day-rule: rgba(148, 206, 228, 0.18);
+  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+#view-calendar .day-item-card {
+  background: var(--cell);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.14);
+}
+
+#view-calendar .day-item-card.prio-3,
+#view-calendar .day-item-card.redline {
+  border-inline-start: 4px solid var(--danger-ink);
+}
+
+#view-calendar .day-item-card.prio-2 {
+  border-inline-start: 4px solid #e59c1e;
+}
+
+#view-calendar .day-item-card.prio-1 {
+  border-inline-start: 4px solid #3596e8;
+}
+
+#view-calendar .conflict-banner,
+#view-calendar .day-conflict-alert {
+  background: var(--danger-wash);
+  border: 1px solid color-mix(in srgb, var(--danger-ink) 45%, transparent);
+  border-radius: 14px;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:root:root:root body .sidebar,
+  html:root:root body :is(.calendar-board, .day-detail-panel, .aurora-ambient-bar, .calendar-controls) {
+    background: var(--surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
