@@ -2482,27 +2482,29 @@ html:root:root body #aiHubClosePrefsBtn {
   transform: none !important;
   transition: none !important;
 }
-/* 13. Lightly translucent AI Kişiselleştirme drawer (zero nested backdrop-filter) */
+/* 13. Frosted AI Kişiselleştirme drawer (only ambient aurora color & light glow through, zero nested blur) */
 html:root:root body #aiHubPrefsBackdrop {
-  background: rgba(6, 18, 32, 0.34) !important;
-}
-
-html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-drawer {
-  background: linear-gradient(160deg, rgba(244, 250, 255, 0.84) 0%, rgba(230, 243, 252, 0.80) 100%) !important;
+  background: rgba(5, 16, 28, 0.36) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
+html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-drawer {
+  background: linear-gradient(160deg, rgba(242, 249, 255, 0.84) 0%, rgba(228, 242, 252, 0.80) 100%) !important;
+  backdrop-filter: blur(28px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+}
+
 html:root:root[data-theme="dark"] body #aiHubPrefsBackdrop .ai-hub-prefs-drawer {
-  background: linear-gradient(160deg, rgba(11, 30, 48, 0.82) 0%, rgba(8, 22, 36, 0.78) 100%) !important;
+  background: linear-gradient(160deg, rgba(10, 27, 44, 0.84) 0%, rgba(7, 20, 34, 0.82) 100%) !important;
 }
 
 html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-head {
-  background: rgba(255, 255, 255, 0.42) !important;
+  background: rgba(255, 255, 255, 0.44) !important;
 }
 
 html:root:root[data-theme="dark"] body #aiHubPrefsBackdrop .ai-hub-prefs-head {
-  background: rgba(14, 38, 58, 0.46) !important;
+  background: rgba(14, 38, 58, 0.48) !important;
 }
 
 html:root:root body #aiHubPrefsBody,
@@ -2514,22 +2516,72 @@ html:root:root body .prefs-open #aiHubPrefsBody .ai-profile-stack {
 }
 
 html:root:root body #aiHubPrefsBody .settings-card {
-  background: rgba(255, 255, 255, 0.56) !important;
+  background: rgba(255, 255, 255, 0.60) !important;
   border: 1px solid rgba(20, 72, 114, 0.14) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 html:root:root[data-theme="dark"] body #aiHubPrefsBody .settings-card {
-  background: rgba(14, 36, 56, 0.56) !important;
+  background: rgba(14, 36, 56, 0.58) !important;
   border: 1px solid rgba(186, 234, 250, 0.16) !important;
 }
 
-/* 14. Stabilize GPU backdrop-filter compositing on tab switch:
-       - Keep sky canvas continuous during view switch (avoids 0ms + 160ms double-recomposite flash)
-       - Match landing page crisp blur radius (14px) for faster 1-frame GPU tile allocation */
+/* 13b. Frosted color-and-light glass for .role-badge & suggestion/starter chips (overrides legacy dark 0.80 rule) */
+html:root:root:not([data-theme="dark"]) body :is(
+  .role-badge,
+  .suggestion-chips .chip,
+  .ai-hub-starter-chip,
+  .ai-preset-chip,
+  .aurora-chat-starter-chip
+) {
+  background-color: rgba(238, 247, 255, 0.62) !important;
+  background-image: linear-gradient(140deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 48%, rgba(255, 255, 255, 0.28) 100%) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+}
+
+html:root:root[data-theme="dark"] body :is(
+  .role-badge,
+  .suggestion-chips .chip,
+  .ai-hub-starter-chip,
+  .ai-preset-chip,
+  .aurora-chat-starter-chip
+) {
+  background-color: rgba(10, 28, 44, 0.46) !important;
+  background-image: linear-gradient(140deg, rgba(210, 246, 255, 0.15) 0%, rgba(12, 34, 52, 0.04) 46%, rgba(120, 244, 214, 0.10) 100%) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+}
+
+html[data-glass="off"] body #aiHubPrefsBackdrop .ai-hub-prefs-drawer,
+html[data-glass="off"] body :is(.role-badge, .suggestion-chips .chip, .ai-hub-starter-chip, .ai-preset-chip, .aurora-chat-starter-chip) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (prefers-contrast: more) {
+  html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-drawer,
+  html:root:root body :is(.role-badge, .suggestion-chips .chip, .ai-hub-starter-chip, .ai-preset-chip, .aurora-chat-starter-chip) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* 14. Eliminate GPU backdrop-filter black-rectangle flashes on tab switch, scroll, & drawer open:
+       Keep fixed sky canvases & garland animations running whenever visible (only pause when
+       .desktop-sleeping / document.hidden), and pin fixed sky layers to stable GPU textures. */
 html:root:root {
   --glass-blur: blur(14px) saturate(155%);
 }
 
-html.is-switching-view :is(#seasonalStarfield, #seasonalAuroraTopGlow) canvas {
+html:root:root:not(.desktop-sleeping) :is(#seasonalStarfield, #seasonalAuroraTopGlow),
+html:root:root:not(.desktop-sleeping) :is(#seasonalStarfield, #seasonalAuroraTopGlow) canvas,
+html:root:root:not(.desktop-sleeping) #seasonalGarland .starlight {
   animation-play-state: running !important;
+}
+
+html:root:root body :is(#seasonalAuroraTopGlow, #seasonalStarfield) {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
