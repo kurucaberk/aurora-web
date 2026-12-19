@@ -94,6 +94,7 @@ async function test(engine,width) {
       }))
       await p.waitForFunction(()=>document.querySelector('#seasonalGarland')?.dataset.foliage===(document.documentElement.dataset.theme==='dark'?'pine':'frost'))
       const scene=await p.locator('.hero').first().evaluate(el=>getComputedStyle(el).backgroundImage)
+      assert(scene.includes("rgba(0, 0, 0, 0.06)"), "Missing landing panorama shade")
       assert(scene.includes(theme==='light'?'polar-morning.webp':'aurora-night.webp'))
       await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))))
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
@@ -159,6 +160,7 @@ async function test(engine,width) {
       const state = await p.evaluate(()=>{
         const sky=getComputedStyle(document.getElementById('seasonalAuroraTopGlow'))
         const scene=document.documentElement.dataset.theme==='dark'?'aurora-night.webp':'polar-morning.webp'
+        if(!sky.backgroundImage.includes("rgba(0, 0, 0, 0.06)"))throw Error("Missing calendar panorama shade")
         if(!sky.backgroundImage.includes(scene))throw Error('Wrong calendar panorama '+sky.backgroundImage)
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
