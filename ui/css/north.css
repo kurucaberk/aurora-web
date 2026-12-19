@@ -1031,20 +1031,24 @@ html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:focus-visi
  html.demo-app.is-aurora-ai-view body #view-aurora-ai{max-width:640px}
 }
 /* ==========================================================================
-   AURORA — ARCTIC LIQUID GLASS SYSTEM POLISH (NO BACKGROUND IMAGE CHANGES)
+   AURORA — UNIFIED LIQUID GLASS DESIGN SYSTEM (APP & WEB DEMO)
    ========================================================================== */
 html:root:root {
   --glass-opacity: 0.56;
-  --glass-base: 196, 226, 250;
+  --glass-base: 222, 238, 252;
   --glass-rim: 255, 255, 255;
-  --glass-depth: 10, 42, 74;
-  --glass-radius: 20px;
-  --glass-blur: blur(22px) saturate(185%);
-  --glass-edge: rgba(255, 255, 255, 0.82);
-  --glass-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.90), inset 0 -1px 1px rgba(14, 72, 118, 0.12), 0 16px 40px rgba(8, 42, 76, 0.14);
-  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(162, 212, 248, 0.16) 100%);
-  --cell: rgba(255, 255, 255, 0.26);
-  --line: rgba(24, 76, 118, 0.18);
+  --glass-depth: 8, 34, 62;
+  --glass-radius: 22px;
+  --glass-blur: blur(20px) saturate(170%);
+  --glass-edge: rgba(255, 255, 255, 0.74);
+  --glass-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 1px 0 1px rgba(255, 255, 255, 0.52), inset 0 -1.5px 2px rgba(14, 54, 94, 0.12), 0 14px 36px rgba(8, 34, 62, 0.13), 0 2px 8px rgba(8, 34, 62, 0.05);
+  --glass-sheen: linear-gradient(140deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.10) 38%, rgba(255, 255, 255, 0.04) 68%, rgba(255, 255, 255, 0.22) 100%);
+  --lg-card-fill: rgba(226, 240, 252, 0.50);
+  --lg-pill-fill: rgba(232, 244, 255, 0.54);
+  --lg-drawer-fill: rgba(232, 244, 255, 0.76);
+  --lg-inner-card: rgba(255, 255, 255, 0.44);
+  --cell: rgba(255, 255, 255, 0.30);
+  --line: rgba(22, 68, 108, 0.16);
   --rail-active: #006453;
   --rail-ink: #ffffff;
   --danger-ink: #b91c3c;
@@ -1053,13 +1057,17 @@ html:root:root {
 
 html:root:root[data-theme="dark"] {
   --glass-opacity: 0.56;
-  --glass-base: 7, 24, 38;
-  --glass-rim: 164, 224, 240;
-  --glass-depth: 0, 8, 18;
-  --glass-edge: rgba(162, 224, 240, 0.24);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 8, 18, 0.32), 0 16px 40px rgba(0, 7, 16, 0.44);
-  --glass-sheen: linear-gradient(135deg, rgba(190, 240, 255, 0.11) 0%, rgba(10, 32, 48, 0.03) 48%, rgba(114, 244, 210, 0.07) 100%);
-  --cell: rgba(6, 22, 35, 0.42);
+  --glass-base: 9, 24, 38;
+  --glass-rim: 186, 234, 250;
+  --glass-depth: 0, 6, 16;
+  --glass-edge: rgba(186, 234, 250, 0.24);
+  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 1px 0 1px rgba(170, 230, 248, 0.12), inset 0 -1.5px 2px rgba(0, 6, 14, 0.42), 0 16px 40px rgba(0, 6, 16, 0.46);
+  --glass-sheen: linear-gradient(140deg, rgba(210, 244, 255, 0.13) 0%, rgba(12, 34, 52, 0.03) 45%, rgba(120, 244, 214, 0.08) 100%);
+  --lg-card-fill: rgba(9, 24, 38, 0.52);
+  --lg-pill-fill: rgba(11, 30, 46, 0.54);
+  --lg-drawer-fill: rgba(9, 24, 38, 0.80);
+  --lg-inner-card: rgba(14, 36, 54, 0.52);
+  --cell: rgba(14, 36, 54, 0.36);
   --line: rgba(164, 222, 240, 0.18);
   --rail-active: rgba(19, 86, 80, 0.72);
   --rail-ink: #9ff8dc;
@@ -1067,34 +1075,76 @@ html:root:root[data-theme="dark"] {
   --danger-wash: rgba(225, 45, 86, 0.18);
 }
 
-/* Liquid Glass specular sheen on glass panels (preserves background-color 0.56 on .calendar-board) */
-html:root:root body :is(.calendar-board, .day-detail-panel, .summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble) {
+/* 1. Restore uniform Liquid Glass blur & translucency across ALL top-level cards (fixes unblurred Notes/Holidays) */
+html:root:root body :is(.note-card, .holiday-card, .settings-card, .plan-bubble, .aurora-ambient-bar, .summary-card, .ai-daily-card, .calendar-controls, .ai-hub-shell, .note-editor-card, .vision-upload-card, .vision-confirm-card, .vision-loading-card, .quick-input-box) {
+  --card-blur: var(--glass-blur);
+  --glass-fill: var(--lg-card-fill);
   background-image: var(--glass-sheen) !important;
+  isolation: isolate;
 }
 
-/* Lighter translucent glass for non-calendar cards in light mode so fjord & sky visibly shine through */
-html:root:root:not([data-theme="dark"]) body :is(.summary-card, .ai-daily-card, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .settings-card, .plan-bubble) {
-  --glass-fill: rgba(204, 232, 252, 0.36);
+/* Keep calendar board & day detail panel at exact 0.56 alpha with matching Liquid Glass sheen */
+html:root:root body :is(.calendar-board, .day-detail-panel) {
+  background-image: var(--glass-sheen) !important;
+  isolation: isolate;
 }
 
-/* Top navigation bar — anchored cleanly with #winterPendants & #seasonalGarland */
+/* Prevent nested glass cards from double-blurring */
+html:root:root body :is(.calendar-board, .day-detail-panel, .summary-card, .ai-daily-card, .ai-hub-shell, .ai-hub-prefs-drawer, .settings-card) :is(.settings-card, .plan-bubble, .note-card, .holiday-card) {
+  --card-blur: none;
+}
+
+/* 2. Eliminate .ai-daily-card transparent-to-opaque flash on open/load (and keep smooth blur even in perf-lite) */
+html:root:root body .ai-daily-card,
+html:root:root body .summary-card,
+html:root:root body .note-card,
+html:root:root body .holiday-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+html.demo-app.perf-lite :is(.view-header, .sidebar, .calendar-board, .day-detail-panel, .ai-daily-card, .summary-card, .note-card, .holiday-card, .ai-hub-shell) {
+  -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+  backdrop-filter: blur(16px) saturate(155%) !important;
+}
+
+/* 3. Unified Liquid Glass filter pills, search inputs & selects (Notes, Holidays, Home) */
+html:root:root body :is(.filter-pill, .ai-preset-chip, .ai-hub-prefs-btn, .ai-hub-starter-chip, .notes-search-wrap, .search-input, .sort-select, .holiday-summary-bar) {
+  background-color: var(--lg-pill-fill);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.65), 0 4px 14px rgba(var(--glass-depth), 0.08);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+html:root:root:not([data-theme="dark"]) body .filter-pill.is-active {
+  background-color: var(--rail-active) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+html:root:root[data-theme="dark"] body .filter-pill.is-active {
+  background-color: var(--rail-active) !important;
+  background-image: none !important;
+  color: var(--rail-ink) !important;
+  border-color: rgba(124, 246, 212, 0.44) !important;
+}
+
+/* 4. Top navigation bar — anchored cleanly with #winterPendants & #seasonalGarland */
 @media (min-width: 769px) {
   html:root:root:root body .sidebar {
     inset: calc(var(--top) + 6px) 14px auto !important;
     width: auto !important;
     height: var(--nav) !important;
     border-radius: 24px !important;
-    background-color: rgba(var(--glass-base), 0.38) !important;
+    background-color: var(--lg-card-fill) !important;
     background-image: var(--glass-sheen) !important;
     border: 1px solid var(--glass-edge) !important;
     box-shadow: var(--glass-shadow) !important;
-    backdrop-filter: blur(24px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
     padding-inline-end: 20px !important;
-  }
-
-  html:root:root:root[data-theme="dark"] body .sidebar {
-    background-color: rgba(var(--glass-base), 0.46) !important;
   }
 
   html:root:root:root body .sidebar .nav-list .nav-item {
@@ -1129,7 +1179,74 @@ html:root:root:not([data-theme="dark"]) body :is(.summary-card, .ai-daily-card, 
   }
 }
 
-/* Capsule AI ambient bar & calendar mode buttons */
+/* 5. AI Chat Sidebar & Kişiselleştirme Drawer (harmonized Liquid Glass, zero clipping, clean legibility) */
+html:root:root body .ai-hub-sidebar {
+  background-color: rgba(var(--glass-base), 0.34) !important;
+  border-inline-end: 1px solid var(--glass-edge) !important;
+}
+
+@media (max-width: 768px) {
+  html:root:root body #aiHubSidebar {
+    background-color: var(--lg-drawer-fill) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  }
+}
+
+html:root:root body #aiHubPrefsBackdrop {
+  background: rgba(6, 22, 38, 0.30) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-drawer {
+  background-color: var(--lg-drawer-fill) !important;
+  background-image: var(--glass-sheen) !important;
+  border: 1px solid var(--glass-edge) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--glass-shadow), -16px 0 44px rgba(var(--glass-depth), 0.24) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+html:root:root body #aiHubPrefsBackdrop .ai-hub-prefs-head {
+  flex: 0 0 auto !important;
+  background-color: rgba(var(--glass-base), 0.28) !important;
+  border-bottom: 1px solid var(--glass-edge) !important;
+  padding: 16px 20px !important;
+}
+
+html:root:root body #aiHubPrefsBody {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 18px 20px 32px !important;
+}
+
+html:root:root body #aiHubPrefsBody .settings-card {
+  --glass-fill: var(--lg-inner-card);
+  background: var(--lg-inner-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--glass-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.55) !important;
+  padding: 16px !important;
+}
+
+html:root:root body #aiHubPrefsBody .ai-tone-card {
+  background: rgba(var(--glass-rim), 0.38);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+html:root:root[data-theme="dark"] body #aiHubPrefsBody .ai-tone-card {
+  background: rgba(18, 44, 66, 0.56);
+}
+
+/* 6. Capsule AI ambient bar & calendar controls */
 html:root:root body .aurora-ambient-bar {
   --glass-radius: 999px;
   padding: 8px 16px;
@@ -1146,7 +1263,7 @@ html:root:root body #view-calendar .calendar-controls .cal-mode-btn {
   border-radius: 999px;
 }
 
-/* Extend desktop calendar board & selected-day panel downward safely (keeps cell width > height on 5-week months) */
+/* 7. Extend desktop calendar board & selected-day panel downward safely (5-week width > height preserved) */
 @media (min-width: 1024px) {
   html:root:root body #view-calendar {
     max-width: 1440px;
@@ -1157,19 +1274,19 @@ html:root:root body #view-calendar .calendar-controls .cal-mode-btn {
   }
 }
 
-/* Crisp frosted month cells & selected day cards (0.56 alpha parity across light/dark) */
+/* 8. Crisp frosted month cells & selected day cards (0.56 alpha parity across light/dark) */
 #view-calendar[data-mode="month"] {
-  --month-pane: rgba(196, 226, 250, 0.56);
-  --day-face: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(186, 222, 248, 0.16));
-  --day-rule: rgba(24, 78, 122, 0.18);
-  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  --month-pane: rgba(222, 238, 252, 0.56);
+  --day-face: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(212, 234, 252, 0.18));
+  --day-rule: rgba(24, 74, 114, 0.16);
+  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="dark"] #view-calendar[data-mode="month"] {
-  --month-pane: rgba(6, 22, 36, 0.56);
-  --day-face: linear-gradient(145deg, rgba(12, 34, 52, 0.42), rgba(6, 22, 36, 0.24));
-  --day-rule: rgba(148, 206, 228, 0.18);
-  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --month-pane: rgba(9, 24, 38, 0.56);
+  --day-face: linear-gradient(145deg, rgba(14, 36, 54, 0.38), rgba(8, 22, 36, 0.22));
+  --day-rule: rgba(154, 212, 232, 0.18);
+  --day-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 #view-calendar .day-item-card {
@@ -1177,7 +1294,7 @@ html[data-theme="dark"] #view-calendar[data-mode="month"] {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px 14px;
-  box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.34);
+  box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.38);
 }
 
 #view-calendar .day-item-card.prio-3,
@@ -1202,7 +1319,7 @@ html[data-theme="dark"] #view-calendar[data-mode="month"] {
 
 @media (prefers-contrast: more) {
   html:root:root:root body .sidebar,
-  html:root:root body :is(.calendar-board, .day-detail-panel, .aurora-ambient-bar, .calendar-controls) {
+  html:root:root body :is(.calendar-board, .day-detail-panel, .aurora-ambient-bar, .calendar-controls, .note-card, .holiday-card, .ai-daily-card, .summary-card, .ai-hub-shell) {
     background: var(--surface) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;

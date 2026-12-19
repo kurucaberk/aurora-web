@@ -792,42 +792,34 @@ html body .site-nav #siteThemeToggle{border:0;box-shadow:none}
  html body .tour .tour-picker{margin-left:-26px}
 }
 /* ==========================================================================
-   AURORA — ARCTIC LIQUID GLASS DESIGN POLISH (NO BACKGROUND IMAGE CHANGES)
+   AURORA — UNIFIED LIQUID GLASS DESIGN SYSTEM (LANDING)
    ========================================================================== */
 html:root {
-  --glass-nav-bg: rgba(206, 234, 252, 0.36);
-  --glass-nav-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.14) 48%, rgba(174, 218, 250, 0.24) 100%);
-  --glass-nav-border: rgba(255, 255, 255, 0.86);
-  --glass-nav-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(14, 68, 114, 0.12), 0 12px 32px rgba(8, 38, 68, 0.12);
-  --glass-card-bg: rgba(214, 238, 254, 0.44);
-  --glass-card-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(176, 220, 250, 0.18) 100%);
-  --glass-card-border: rgba(255, 255, 255, 0.82);
-  --glass-card-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.88), inset 0 -1px 1px rgba(14, 68, 114, 0.10), 0 12px 30px rgba(10, 42, 74, 0.10);
-  --glass-btn-bg: rgba(212, 236, 252, 0.38);
-  --glass-btn-border: rgba(255, 255, 255, 0.72);
+  --lg-surface: rgba(226, 240, 252, 0.50);
+  --lg-surface-soft: rgba(232, 244, 255, 0.44);
+  --lg-sheen: linear-gradient(140deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0.04) 68%, rgba(255, 255, 255, 0.24) 100%);
+  --lg-border: rgba(255, 255, 255, 0.76);
+  --lg-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 1px 0 1px rgba(255, 255, 255, 0.54), inset 0 -1.5px 2px rgba(14, 54, 94, 0.12), 0 14px 36px rgba(8, 34, 62, 0.13), 0 2px 8px rgba(8, 34, 62, 0.05);
+  --lg-blur: blur(20px) saturate(170%);
 }
 
 html:root[data-theme="dark"] {
-  --glass-nav-bg: rgba(7, 22, 36, 0.52);
-  --glass-nav-sheen: linear-gradient(135deg, rgba(190, 240, 255, 0.14) 0%, rgba(12, 36, 54, 0.05) 50%, rgba(120, 244, 210, 0.08) 100%);
-  --glass-nav-border: rgba(162, 226, 240, 0.26);
-  --glass-nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 36px rgba(0, 8, 18, 0.44);
-  --glass-card-bg: rgba(8, 25, 40, 0.62);
-  --glass-card-sheen: linear-gradient(135deg, rgba(186, 236, 252, 0.11) 0%, rgba(10, 30, 46, 0.04) 50%, rgba(110, 240, 206, 0.06) 100%);
-  --glass-card-border: rgba(152, 218, 236, 0.24);
-  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 36px rgba(0, 8, 18, 0.36);
-  --glass-btn-bg: rgba(9, 28, 44, 0.50);
-  --glass-btn-border: rgba(168, 226, 240, 0.36);
+  --lg-surface: rgba(9, 24, 38, 0.52);
+  --lg-surface-soft: rgba(9, 24, 38, 0.46);
+  --lg-sheen: linear-gradient(140deg, rgba(210, 244, 255, 0.14) 0%, rgba(12, 34, 52, 0.04) 46%, rgba(120, 244, 214, 0.08) 100%);
+  --lg-border: rgba(186, 234, 250, 0.24);
+  --lg-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 1px 0 1px rgba(170, 230, 248, 0.12), inset 0 -1.5px 2px rgba(0, 6, 14, 0.42), 0 16px 40px rgba(0, 6, 16, 0.46);
+  --lg-blur: blur(20px) saturate(170%);
 }
 
 html body .site-nav {
   border-radius: 999px;
-  background-color: var(--glass-nav-bg);
-  background-image: var(--glass-nav-sheen);
-  border: 1px solid var(--glass-nav-border);
-  box-shadow: var(--glass-nav-shadow);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  background-color: var(--lg-surface);
+  background-image: var(--lg-sheen);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
 }
 
 html body .site-nav .brand img {
@@ -845,23 +837,23 @@ html[data-theme="dark"] body .hero .btn-primary {
 }
 
 html body .hero .btn-secondary {
-  background-color: var(--glass-btn-bg);
-  background-image: var(--glass-nav-sheen);
-  border: 1px solid var(--glass-btn-border);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background-color: var(--lg-surface-soft);
+  background-image: var(--lg-sheen);
+  border: 1px solid var(--lg-border);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.56), 0 6px 18px rgba(8, 34, 62, 0.10);
 }
 
 @media (min-width: 950px) {
   html body .tour .tour-picker {
-    border-radius: 24px;
-    background-color: var(--glass-nav-bg);
-    background-image: var(--glass-nav-sheen);
-    border: 1px solid var(--glass-nav-border);
-    box-shadow: var(--glass-nav-shadow);
-    backdrop-filter: blur(22px) saturate(185%);
-    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border-radius: 26px;
+    background-color: var(--lg-surface);
+    background-image: var(--lg-sheen);
+    border: 1px solid var(--lg-border);
+    box-shadow: var(--lg-shadow);
+    backdrop-filter: var(--lg-blur);
+    -webkit-backdrop-filter: var(--lg-blur);
   }
 
   html[data-theme="dark"] body .tour .tour-picker button[aria-pressed="true"] {
@@ -873,26 +865,26 @@ html body .hero .btn-secondary {
 }
 
 html body :is(.feature-card, .compare-card, .download-box) {
-  background-color: var(--glass-card-bg);
-  background-image: var(--glass-card-sheen);
-  border: 1px solid var(--glass-card-border);
-  box-shadow: var(--glass-card-shadow);
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  background-color: var(--lg-surface);
+  background-image: var(--lg-sheen);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
 }
 
 html body .compare-card.is-featured {
-  border-color: color-mix(in srgb, var(--pine) 48%, var(--glass-card-border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pine) 22%, transparent), var(--glass-card-shadow);
+  border-color: color-mix(in srgb, var(--pine) 48%, var(--lg-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pine) 22%, transparent), var(--lg-shadow);
 }
 
 html body .download-card {
-  background: var(--glass-btn-bg);
-  border-color: var(--glass-card-border);
+  background-color: var(--lg-surface-soft);
+  border: 1px solid var(--lg-border);
 }
 
 html body .tour-image {
-  border: 1px solid var(--glass-card-border);
+  border: 1px solid var(--lg-border);
   border-radius: 20px;
 }
 

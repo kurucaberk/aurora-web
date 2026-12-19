@@ -175,16 +175,16 @@ html.demo-app .ai-hub-prefs-backdrop {
     min-height:0!important;
   }
 }
-/* Aurora — Harmonized Arctic Liquid Glass Demo Bar */
+/* Aurora — Unified Liquid Glass Demo Bar */
 .aurora-demo-bar {
-  background-color: rgba(204, 232, 252, 0.46);
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  background-color: rgba(226, 240, 252, 0.50);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.14));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
 }
 [data-theme="dark"] .aurora-demo-bar {
-  background-color: rgba(6, 20, 32, 0.62);
-  background-image: linear-gradient(90deg, rgba(160, 226, 244, 0.08), rgba(6, 20, 32, 0.04));
-  border-bottom: 1px solid rgba(162, 224, 240, 0.18);
+  background-color: rgba(9, 24, 38, 0.56);
+  background-image: linear-gradient(90deg, rgba(186, 234, 250, 0.10), rgba(9, 24, 38, 0.04));
+  border-bottom: 1px solid rgba(186, 234, 250, 0.22);
 }
