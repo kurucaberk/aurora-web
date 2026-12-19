@@ -29,6 +29,8 @@ async function test(engine,width) {
         const q=s=>document.querySelector(s), issues=[]
         const rect=s=>q(s).getBoundingClientRect()
         const nav=rect('.site-nav'), bar=rect('.nav-actions'), cta=rect('.nav-actions .btn')
+        if(rect('.hero').height<innerHeight/2-1)issues.push('hero too short')
+        if(innerWidth>=950 && (rect('.nav-links a').height<40 || rect('.nav-links').right>bar.left))issues.push('nav hit area')
         if(rect('.brand').right>bar.left || bar.right>nav.right || cta.height>44 || cta.top<nav.top || cta.bottom>nav.bottom)issues.push('header bounds')
         if(document.documentElement.scrollWidth>innerWidth || rect('.nav-inner').width<q('.nav-inner').scrollWidth-1)issues.push('overflow')
         if(Math.abs(rect('.hero .btn-secondary').top-rect('.hero .btn-primary').top)>2)issues.push('split CTA')
@@ -85,7 +87,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.1')
+    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.2')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
