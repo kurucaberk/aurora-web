@@ -183,11 +183,18 @@ async function test(engine,width) {
           assert(!await p.locator('#aiHubSidebar').isVisible())
           for(const [w,h] of [[320,568],[390,440],[390,870]]){
             await p.setViewportSize({width:w,height:h})
-            await p.waitForTimeout(110)
-            assert(await p.locator('#aiHubSendBtn').evaluate(el=>{
-              const r=el.getBoundingClientRect()
+            await p.waitForFunction(() => {
+              const el=document.getElementById('aiHubSendBtn'), r=el.getBoundingClientRect()
               return r.right<=innerWidth && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
-            }), 'Send must be reachable at '+w+'x'+h)
+            },null,{timeout:2400}).catch(async error=>{
+              const details=await p.evaluate(()=>{
+                const el=document.getElementById('aiHubSendBtn'), r=el.getBoundingClientRect()
+                return [innerWidth,innerHeight,visualViewport.height,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,80),
+                  ...['#mainContent','#aiHubStage','#aiHubSendBtn','.sidebar'].map(s=>[s,document.querySelector(s).getBoundingClientRect().toJSON()])]
+              })
+              console.log('Button bounds',JSON.stringify(details))
+              throw error
+            })
           }
         }
         await p.click('#aiHubOpenPrefsBtn')

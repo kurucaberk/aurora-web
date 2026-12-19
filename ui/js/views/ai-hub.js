@@ -913,6 +913,7 @@ const AuroraAiHub = {
         });
       };
       viewport.addEventListener("resize", resize, {passive:true});
+      window.addEventListener("resize", resize, {passive:true});
       resize();
     }
     $("aiHubOpenPrefsBtn")?.addEventListener("click", () => this.openSettingsDrawer());
