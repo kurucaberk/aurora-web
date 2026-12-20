@@ -251,6 +251,17 @@ async function test(engine,width) {
         return cells.length>=28 && cells.every(c=>c.width>0&&(innerWidth>=1024 ? c.width>c.height && c.height>=42 : Math.abs(c.width-c.height)<1)) && cells.filter(c=>c.top===cells[0].top).length===7
       }))
     }
+    if(width>768) {
+      const days=p.locator('#calendarGrid .cal-day-cell:not(.has-critical):not(.is-selected):not(.is-outside)')
+      for (const index of [1,2,3,4,5,6,2]) {
+        const day=days.nth(index)
+        await day.hover()
+        assert(await day.evaluate(el=>{
+          const css=getComputedStyle(el)
+          return !el.hasAttribute('data-glint') && css.transitionDuration.split(',').every(t=>parseFloat(t)===0)
+        }), 'A day must respond without a trailing transition')
+      }
+    }
     assert.equal(await p.locator('#auroraMascotBtn').count(),0)
     assert.equal(await p.locator('#seasonalPreviewBtn').count(),0)
     await p.click('[data-cal-mode="week"]')
@@ -469,7 +480,38 @@ async function test(engine,width) {
         await p.waitForFunction(()=>!document.querySelector('#aiHubMessages').getAnimations({subtree:true}).some(a=>a.playState==='running' && a.effect.getTiming().iterations!==Infinity))
         if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-chat.png'})
       }
-      if(view==='home')assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      if(view==='home'){
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+        const plan=p.locator('#quickPlanInput')
+        await plan.click()
+        await p.keyboard.type('test')
+        assert(await plan.evaluate(el=>el===document.activeElement && getComputedStyle(el).outlineStyle==='none'))
+        await plan.fill('')
+        await p.keyboard.press('Tab')
+        assert(await p.evaluate(()=>!document.documentElement.hasAttribute('data-pointer-focus')))
+        await plan.focus()
+        assert(await plan.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'),'Keyboard focus stays visible')
+        await p.evaluate(async()=>{
+          const dialog=document.getElementById('cmdDialog')
+          const overlay=document.getElementById('cmdOverlay')
+          const sample=()=>{
+            const css=getComputedStyle(dialog)
+            const filter=css.backdropFilter || css.webkitBackdropFilter || ''
+            if(!filter.includes('blur(') || !css.backgroundColor.startsWith('rgba('))throw Error('Missing search glass '+filter+' '+css.backgroundColor)
+            if([overlay,dialog].some(el=>getComputedStyle(el).opacity!=='1'||el.getAnimations().length))throw Error('Unstable search overlay')
+            return [css.backgroundColor,css.backgroundImage,filter].join('|')
+          }
+          document.getElementById('homeCmdTriggerBtn').click()
+          if(document.activeElement.id!=='cmdInput')throw Error('Search input not immediately ready')
+          const first=sample()
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+          if(first!==sample())throw Error('Search changed on paint')
+        })
+        await p.fill('#cmdInput','Takvim')
+        assert(await p.locator('#cmdList .cmd-item').count()>0)
+        await p.keyboard.press('Escape')
+        await p.locator('#cmdOverlay').waitFor({state:'hidden'})
+      }
     }
     assert.deepEqual(errors,[])
     const tasks = await p.evaluate(()=>window.tasks)

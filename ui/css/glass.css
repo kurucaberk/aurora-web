@@ -20,6 +20,12 @@ html body :is(.site-nav .icon-btn, .f-icon, .tour-image span, #imageViewer butto
   html.demo-app body #view-calendar :is(.calendar-board,.day-detail-panel) { --glass-radius:var(--aurora-panel); }
   html.demo-app body #view-calendar .calendar-layout { scroll-margin-top:calc(var(--demo-bar-h) + 12px); }
 }
+/* A pointer click should not leave a keyboard ring on text fields or tabs.
+   Layered !important outranks the view-specific focus outlines. */
+@layer pointer-focus {
+  html[data-pointer-focus] :focus { outline: none !important; }
+}
+
 /* Follow the control's own silhouette. Never move the hit area. */
 html body :is(button,a[href],[role=button],[role=tab],.cal-day-cell,summary):focus-visible{
   outline:2px solid var(--accent,currentColor)!important;outline-offset:3px
@@ -45,7 +51,7 @@ html body #aiHubSessionList .ai-hub-session-row{
  :is(.sidebar-brand,.site-nav .brand) img{transition:filter .2s ease}
  :is(.sidebar-brand,.site-nav .brand):hover img{filter:drop-shadow(0 0 5px #5fdad380)}
  html body :is(.nav-item,.nav-links a,.btn,.icon-btn,.tb-tool-btn,.tb-win-btn,.icon-action-btn,.download-card,.ai-hub-session-row,.ai-hub-session-del,.cal-mode-btn,.btn-ghost,.btn-soft,.btn-primary){
-   transition:box-shadow .18s ease,background-color .18s ease,color .15s ease,border-color .18s ease,opacity .15s ease
+   transition:box-shadow 80ms ease-out,background-color 90ms ease-out,color 90ms ease-out,border-color 80ms ease-out,opacity 90ms ease-out
  }
  html body [data-glint]:hover{transform:none!important;
 
@@ -66,9 +72,9 @@ html body :is(.btn,.nav-item,.cal-mode-btn,.icon-action-btn,.tb-tool-btn,#aiHubT
 }
 @media(hover:hover) and (pointer:fine){
  html body :is(#aiHubToggleSbBtn,#aiHubSendBtn,#cmdPaletteBtn,#aiHubAttachBtn,.ai-hub-session-del,.aurora-ambient-refresh){
-  transition:box-shadow .16s ease-out,background-color .16s ease-out,opacity .15s ease
+  transition:box-shadow 80ms ease-out,background-color 90ms ease-out,opacity 90ms ease-out
  }
- html body [data-glint="round"]:hover{border-radius:50%;box-shadow:inset 0 0 0 1px #88ddce80,inset 0 0 12px #83edd447,0 0 0 3px #73d8c71c}
+ html body [data-glint="round"]:hover{box-shadow:inset 0 0 0 1px #88ddce80,inset 0 0 12px #83edd447,0 0 0 3px #73d8c71c}
 }
 @media(prefers-reduced-motion:reduce){
  html body :is(button,a,[role=button],[role=tab],.cal-day-cell,.view,.view-container,.ai-hub-msg,.ai-hub-prefs-drawer,.ai-hub-session-row,.sidebar-brand img,.site-nav .brand img){transition:none!important;animation:none!important}

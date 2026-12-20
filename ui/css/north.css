@@ -166,7 +166,7 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
   #seasonalAuroraTopGlow canvas:nth-child(3) {animation-duration:71s;animation-delay:-14s}
   #seasonalStarfield canvas {top:0;animation:crystalFall var(--fall) linear var(--offset) infinite}
 }
-html:is(.is-switching-view,.is-aurora-ai-view,.prefs-open,.desktop-sleeping) :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas {animation-play-state:paused}
+html:is(.is-aurora-ai-view,.prefs-open,.desktop-sleeping) :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas {animation-play-state:paused}
 html:root:root body #seasonalAuroraTopGlow {opacity:1!important;background:linear-gradient(90deg,#021327bd,transparent 82%),url(../../site/aurora-night.webp?v=fjord1) center 45% /cover!important;mask-image:linear-gradient(black 27%,transparent);-webkit-mask-image:linear-gradient(black 27%,transparent)}
 html:root body #seasonalAuroraTopGlow canvas {opacity:.36}
 #northWeek .week-short {display:none}
@@ -294,7 +294,7 @@ html:root body .sidebar #seasonalGarland canvas {position:absolute;inset:0}
  html:root body #seasonalAuroraTopGlow canvas:nth-child(3){animation-duration:19s;animation-delay:-5s}
 }
 @keyframes lantern {0%{opacity:.15}48%{opacity:.89}75%{opacity:.48}100%{opacity:1}}
-html:is(.desktop-sleeping,.prefs-open,.is-switching-view) #seasonalGarland .starlight{animation-play-state:paused}
+html:is(.desktop-sleeping,.prefs-open) #seasonalGarland .starlight{animation-play-state:paused}
 @media(min-width:769px){
  html:root body .sidebar-footer .nav-item[data-view=settings] {display:flex;justify-content:center;align-items:center;gap:0}
  html:root body .sidebar-footer .profile-initials {width:100%;text-align:center}
@@ -316,14 +316,21 @@ html:root body :is(button,a,[role=tab],input,textarea,select,[tabindex]):focus-v
  outline:3px solid var(--accent)!important;outline-offset:3px
 }
 @supports selector(:focus-visible){
- html:root body :is(button,a,[role=tab],[tabindex]):focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+ html:root body :is(button,a,[role=tab],[tabindex]):focus:not(:focus-visible){outline:none!important}
 }
-html:root body :is(.tb-pomo-popover,.tb-opacity-popover,.aurora-titlebar,.cmd-dialog,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal){
+html:root body :is(.tb-pomo-popover,.tb-opacity-popover,.aurora-titlebar,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal){
  background:var(--surface)!important;color:var(--text);border-color:var(--border);box-shadow:var(--shadow-md);backdrop-filter:none!important
 }
-html:root body #cmdOverlay{background:#08233c4a!important;backdrop-filter:none!important}
-@supports(background:color-mix(in srgb,red,transparent)){
- html:root body #cmdDialog{background:color-mix(in srgb,var(--surface) 95%,transparent)!important}
+/* Neither the dimmer nor its glass child may animate opacity. That would
+   isolate the backdrop until the last frame and change the perceived tint. */
+html:root body #cmdOverlay {
+  background: #08233c4a !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#cmdOverlay #cmdDialog {
+  color: var(--text);
+  transition: none;
 }
 html:root body :is(.tb-tool-btn,.tb-win-btn,.tb-nav-btn,.drawer-title,.tb-pomo-display,.drawer-tab-btn,.tb-ambient-btn,.tb-pomo-preset,.tb-pomo-task-select,.drawer-search-input){color:var(--text);border-color:var(--border)}
 html:root body :is(.tb-tool-btn,.tb-nav-btn,.drawer-tab-btn,.tb-pomo-preset,.tb-ambient-btn):is(:hover,.is-active){background:var(--accent-soft);color:var(--accent)}
@@ -515,7 +522,7 @@ html:root body :is(.note-card,.holiday-card,.settings-card,.plan-bubble,.aurora-
 html:root body :is(#calTimelinePane,.calendar-board,.day-detail-panel,.summary-card,.settings-card,.ai-daily-card,.ai-hub-shell,.note-card,.note-editor-card,.holiday-card,.vision-upload-card,.vision-confirm-card,.vision-loading-card,.aurora-ambient-bar,.calendar-controls,.plan-bubble,.tb-pomo-popover,.tb-opacity-popover,#cmdDialog,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal) :is(#calTimelinePane,.calendar-board,.day-detail-panel,.summary-card,.settings-card,.ai-daily-card,.ai-hub-shell,.note-card,.note-editor-card,.holiday-card,.vision-upload-card,.vision-confirm-card,.vision-loading-card,.aurora-ambient-bar,.calendar-controls,.plan-bubble,.tb-pomo-popover,.tb-opacity-popover,#cmdDialog,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal){--card-blur:none}
 html:root.perf-lite{--glass-blur:blur(8px) saturate(125%)}
 @media(prefers-reduced-motion:no-preference){
- html:root:root body :is(#calTimelinePane,.calendar-board,.day-detail-panel,.summary-card,.settings-card,.ai-daily-card,.ai-hub-shell,.note-card,.note-editor-card,.holiday-card,.vision-upload-card,.vision-confirm-card,.vision-loading-card,.aurora-ambient-bar,.calendar-controls,.plan-bubble,.tb-pomo-popover,.tb-opacity-popover,#cmdDialog,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal),html:root:root:root body .sidebar{
+ html:root:root body :is(#calTimelinePane,.calendar-board,.day-detail-panel,.summary-card,.settings-card,.ai-daily-card,.ai-hub-shell,.note-card,.note-editor-card,.holiday-card,.vision-upload-card,.vision-confirm-card,.vision-loading-card,.aurora-ambient-bar,.calendar-controls,.plan-bubble,.tb-pomo-popover,.tb-opacity-popover,.picker-panel,.dropdown-menu,.context-menu,.desktop-update-modal),html:root:root:root body .sidebar{
   transition:background-color .28s var(--glass-ease),border-color .28s var(--glass-ease),opacity .2s var(--glass-ease),transform .24s var(--glass-ease)
  }
  html:root body .view.is-active>.view-container{animation:none}
@@ -713,8 +720,8 @@ html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell {
 body.season-newyear #view-calendar[data-mode=month] #calendarGrid .cal-day-cell[data-date$="-12-31"]:not(.has-critical){--month-stroke:var(--year-end)}
 @media(hover:hover){
  #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:hover:not(.is-selected):not(.has-critical):not(:active){
-  --month-rim:inset 0 0 0 1px color-mix(in srgb,var(--day-selected) 48%,transparent);
-  --month-stroke:color-mix(in srgb,var(--day-selected) 42%,var(--day-rule))
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--day-selected) 48%,transparent)!important;
+  border-color:color-mix(in srgb,var(--day-selected) 42%,var(--day-rule))!important;
  }
 }
 #view-calendar[data-mode=month] #calendarGrid .cal-day-cell.is-selected{
@@ -1003,9 +1010,8 @@ html body #aiHubInput::placeholder{opacity:1;color:var(--muted)}
 html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell:focus-visible{
   outline:2px solid var(--accent)!important;outline-offset:1px
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- #view-calendar[data-mode=month] #calendarGrid .cal-day-cell{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
-}
+/* Day hover is immediate, including when moving rapidly across a row. */
+#view-calendar #calendarGrid .cal-day-cell { transition: none !important; }
 @media(max-width:768px){
  #view-calendar[data-mode=month] .calendar-weekdays{gap:4px}
  html body #view-calendar[data-mode=month] #calendarGrid .cal-day-cell{border-radius:clamp(8px,2.6vw,12px)}
@@ -1641,11 +1647,6 @@ html:root:root body :is(.note-editor-card, .note-card, .holiday-card, .summary-c
   transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
-html.is-switching-view :is(.note-editor-card, .note-card, .holiday-card, .summary-card, .settings-card, .calendar-board, .day-detail-panel, .ai-daily-card, .plan-bubble, .ai-hub-shell) {
-  animation: none !important;
-  transition: none !important;
-  opacity: 1 !important;
-}
 /* ==========================================================================
    AURORA — FULL AUDIT POLISH v3 (CHECKS, NO SOLID BLACK, CHAT ALIGN/FONT, HEADER PARITY)
    ========================================================================== */
@@ -1753,7 +1754,7 @@ html:root:root body :is(
   box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.18);
 }
 
-html:root:root body :is(.field-input, .text-input, #dayDetailPanel select, #dayDetailPanel input, #dayDetailPanel textarea):focus {
+html:root:root:where(:not([data-pointer-focus])) body :is(.field-input, .text-input, #dayDetailPanel select, #dayDetailPanel input, #dayDetailPanel textarea):focus {
   background-color: var(--lg-field-hover) !important;
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
@@ -1989,11 +1990,6 @@ html:root:root body .view.is-active > .view-container {
   will-change: auto !important;
 }
 
-html.is-switching-view body .view {
-  transform: none !important;
-  filter: none !important;
-  will-change: auto !important;
-}
 
 /* 3. Clean full-green hover & checked fill on .note-check-btn (no pale fill or white top bar) */
 html:root:root body .note-check-btn {
@@ -2474,7 +2470,7 @@ html:root:root:not(.desktop-sleeping) #seasonalGarland .starlight {
 html:root:root {
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
-  --dur-base: 220ms;
+  --dur-base: 95ms;
   --dur-view: 240ms;
 }
 
@@ -2530,7 +2526,7 @@ html:root:root[data-theme="dark"] body .search-box .search-input {
   -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
 }
 
-html:root:root body .search-box .search-input:focus {
+html:root:root:where(:not([data-pointer-focus])) body .search-box .search-input:focus {
   border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent), var(--lg-hover-glow) !important;
   outline: none !important;
@@ -2550,7 +2546,7 @@ html[data-glass="off"] body .search-box .search-input {
 
 @media (prefers-reduced-motion: no-preference) {
   /* Smooth scrolling inside view scrollers (keep html & #aiHubPrefsBody auto for deterministic tests) */
-  html:root:root body :is(.main-content, .view, #aiHubStage, #calTlScroll, .notes-list, .day-detail-panel) {
+  html:root:root body :is(#aiHubStage, #calTlScroll, .notes-list, .day-detail-panel) {
     scroll-behavior: smooth;
   }
 
@@ -2560,7 +2556,7 @@ html[data-glass="off"] body .search-box .search-input {
 
   /* Targeted smooth transitions on interactive controls (even in perf-lite, without wildcard overhead) */
   html:root:root:is(.demo-app.perf-lite, :root) body :is(
-    button:not(#aiHubClosePrefsBtn),
+    button:not(#aiHubClosePrefsBtn, .cal-day-cell),
     .nav-item,
     .chip,
     .role-badge,
@@ -2589,7 +2585,6 @@ html[data-glass="off"] body .search-box .search-input {
 
   /* Glass cards & cells: smooth border/glow only (never transform/filter -> zero blur glitch) */
   html:root:root:is(.demo-app.perf-lite, :root) body :is(
-    .cal-day-cell,
     .note-card,
     .holiday-card,
     .summary-card,
@@ -2639,29 +2634,6 @@ html[data-glass="off"] body .search-box .search-input {
     transform: none !important;
   }
 
-  /* Smooth luminous hover lift on small interactive controls */
-  html:root:root body :is(
-    .btn-primary,
-    .quick-send-btn,
-    .ai-hub-send-btn,
-    .ai-hub-new-btn,
-    .suggestion-chips .chip,
-    .ai-hub-starter-chip,
-    .ai-preset-chip,
-    .aurora-chat-starter-chip,
-    .filter-pill:not(.is-active),
-    .notes-sort-trigger,
-    .view-header .btn-ghost,
-    .view-header .btn-soft,
-    .cmd-trigger-pill,
-    .ai-hub-prefs-btn,
-    .quick-voice-btn,
-    .ai-hub-attach-btn,
-    .theme-toggle-btn
-  ):is(:hover, :focus-visible) {
-    transform: translateY(-1px);
-  }
-
   /* Tactile smooth click press (:active) */
   html:root:root body :is(
     .btn-primary,
@@ -2685,14 +2657,8 @@ html[data-glass="off"] body .search-box .search-input {
     .icon-action-btn:not(#aiHubClosePrefsBtn),
     .sidebar .nav-item
   ):active {
-    transform: scale(0.97) !important;
-    transition-duration: 95ms !important;
-  }
-
-  /* Smooth hover illumination on calendar day cells & tone cards */
-  html:root:root body .cal-day-cell:hover {
-    border-color: color-mix(in srgb, var(--accent) 44%, var(--glass-edge)) !important;
-    box-shadow: inset 0 1px 0 rgba(var(--glass-rim), 0.7), 0 4px 16px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+    transform: none !important;
+    transition-duration: 55ms !important;
   }
 
   html:root:root body .ai-tone-card:hover {
@@ -2701,12 +2667,10 @@ html[data-glass="off"] body .search-box .search-input {
   }
 
   /* Smooth open animations (backwards fill-mode = zero persistent GPU backdrop root) */
-  html:root:root body #cmdOverlay:not(.is-hidden),
   html:root:root body .modal-backdrop:not(.is-hidden) {
     animation: auroraBackdropFade 180ms var(--ease-smooth) backwards;
   }
 
-  html:root:root body #cmdOverlay:not(.is-hidden) #cmdDialog,
   html:root:root body .modal-backdrop:not(.is-hidden) :is(.modal-card, .dialog-card, .modal-box) {
     animation: auroraPopIn 220ms var(--ease-smooth) backwards;
   }
@@ -2722,14 +2686,6 @@ html[data-glass="off"] body .search-box .search-input {
   }
 
 
-
-  /* During the 160ms tab switch, suppress all view-child animations & transitions so glass pills/cards
-     render in their exact final translucent state on frame 1 (zero opaque->translucent snap or stutter) */
-  html:root:root.is-switching-view body .view,
-  html:root:root.is-switching-view body .view * {
-    animation: none !important;
-    transition: none !important;
-  }
 
   /* Preserve CI-required invariants */
   html:root:root body #sidebarBrandBtn,

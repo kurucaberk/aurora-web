@@ -72,8 +72,6 @@ const ThemeManager = {
 
 const PerfManager = {
   isLite: false,
-  isSwitchingView: false,
-  _switchTimer: null,
 
   detectLite() {
     try {
@@ -136,16 +134,6 @@ const PerfManager = {
     this.isLite = this.detectLite();
     document.documentElement.classList.toggle("perf-lite", this.isLite);
     window.dispatchEvent(new CustomEvent("aurora:perfchange", { detail: { isLite: this.isLite, mode } }));
-  },
-
-  beginViewSwitch(durationMs = 160) {
-    this.isSwitchingView = true;
-    document.documentElement.classList.add("is-switching-view");
-    clearTimeout(this._switchTimer);
-    this._switchTimer = setTimeout(() => {
-      this.isSwitchingView = false;
-      document.documentElement.classList.remove("is-switching-view");
-    }, durationMs);
   },
 };
 
@@ -266,25 +254,23 @@ const Router = {
     if (!panel) return;
     if (this.currentView === view && !isInitial) return;
 
-    if (!isInitial) {
-      PerfManager.beginViewSwitch(160);
-    }
-
     if (this.currentView === "aurora-ai" && AuroraAiHub.settingsOpen) AuroraAiHub.closeSettingsDrawer();
     const mainEl = document.querySelector(".main-content");
     if (!isInitial) {
-      if (mainEl) mainEl.scrollTop = 0;
+      mainEl?.scrollTo({ top: 0, behavior: "instant" });
       window.scrollTo({top:0,behavior:"instant"});
     }
     this.currentView = view;
     document.documentElement.classList.toggle("is-aurora-ai-view", view === "aurora-ai");
     window.dispatchEvent(new Event("aurora:viewchange"));
-    panels.forEach((p) => p.classList.toggle("is-active", p === panel));
+    for (const p of panels) {
+      if (p.classList.contains("is-active") !== (p === panel)) p.classList.toggle("is-active", p === panel);
+    }
     navButtons.forEach((b) => {
       const active = b.dataset.view === view;
+      const attr = b.getAttribute("role") === "tab" ? "aria-selected" : "aria-pressed";
       b.classList.toggle("is-active", active);
-      if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", String(active));
-      else b.setAttribute("aria-pressed", String(active));
+      if (b.getAttribute(attr) !== String(active)) b.setAttribute(attr, String(active));
     });
     sessionStorage.setItem("activeView", view);
     try { localStorage.setItem("auroraLastView", view); } catch (_) {}
@@ -299,22 +285,8 @@ const Router = {
     // Flush deferred render for target view if marked dirty while hidden
     if (!isInitial) {
       const refreshClock = view === "home" && !ViewScheduler.dirty.home;
-      // Let the tab selection paint before laying out a cold month and its form.
-      // flush() checks the active view again if the user navigates away meanwhile.
-      if (view === "calendar" && ViewScheduler.dirty.calendar &&
-          CalendarView.viewMode === "month" && !$("calendarGrid")?.firstElementChild) {
-        const details = $("dayDetailPanel");
-        details?.classList.add("awaiting-grid");
-        requestAnimationFrame(() => setTimeout(() => {
-          try {
-            ViewScheduler.flush(view);
-          } finally {
-            requestAnimationFrame(() => requestAnimationFrame(() => details?.classList.remove("awaiting-grid")));
-          }
-        }, 0));
-      } else {
-        ViewScheduler.flush(view);
-      }
+      // Render once before the next paint, including the first month and its details.
+      ViewScheduler.flush(view);
       if (refreshClock) ClockManager.render(true);
       if (view === "home") DailyAiActionEnhancer.scheduleSync();
       if (view === "notes") NotesView.resumeBatches();
@@ -495,6 +467,8 @@ const CommandPalette = {
     const overlay = $("cmdOverlay");
     const input = $("cmdInput");
     if (!overlay || !input) return;
+    if (this.isOpen) return;
+    this.returnFocus = document.activeElement;
     this.isOpen = true;
     this.selectedIndex = 0;
     overlay.classList.remove("is-hidden");
@@ -510,7 +484,7 @@ const CommandPalette = {
         })
         .catch(() => {});
     }
-    requestAnimationFrame(() => input.focus());
+    input.focus({ preventScroll: true });
   },
 
   close() {
@@ -518,6 +492,8 @@ const CommandPalette = {
     if (!overlay) return;
     this.isOpen = false;
     overlay.classList.add("is-hidden");
+    if (this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
+    this.returnFocus = null;
   },
 
   _buildCommands() {
@@ -543,12 +519,24 @@ const CommandPalette = {
     const q = DateTimeParser.normalize((input?.value || "").trim());
     const commands = this._buildCommands();
 
-    const itemEntries = DataStore.getAllItems().map((it) => ({
+    // Only build display labels and handlers for results the palette can show.
+    const takeMatches = (records, searchable) => {
+      if (!q) return records.slice(0, 4);
+      const matches = [];
+      for (const record of records) {
+        if (!DateTimeParser.normalize(searchable(record)).includes(q)) continue;
+        matches.push(record);
+        if (matches.length === 6) break;
+      }
+      return matches;
+    };
+    const itemEntries = takeMatches(DataStore.getAllItems(),
+      it => `${it.title} ${it.content} ${it.tags.join(" ")} ${it.date}`
+    ).map((it) => ({
       kind: it.type === "event" ? "Etkinlik" : "Not",
       title: it.title,
       meta: it.date ? `${DateUtils.formatFriendlyTurkish(it.date)}${it.time ? " • " + it.time : ""}` : "Tarihsiz",
       completed: Boolean(it.completed),
-      searchHay: DateTimeParser.normalize(`${it.title} ${it.content} ${it.tags.join(" ")} ${it.date}`),
       run: () => {
         if (it.date) {
           CalendarView.focusDate(it.date);
@@ -562,7 +550,9 @@ const CommandPalette = {
 
     const drawerRaw = Array.isArray(window.__AURORA_DRAWER_ITEMS__) ? window.__AURORA_DRAWER_ITEMS__ : [];
     const drawerCatMap = { text: "Çekmece • Metin", link: "Çekmece • Link", image: "Çekmece • Görsel" };
-    const drawerEntries = drawerRaw.map((drw) => {
+    const drawerEntries = takeMatches(drawerRaw, drw =>
+      `${drw.title || ""} ${drw.content || ""} ${drw.note || ""} ${drw.url || ""} ${drw.platform || ""} ${drw.createdDate || ""} cekmece`
+    ).map((drw) => {
       let metaStr = "";
       if (drw.createdAt) {
         const dt = new Date(drw.createdAt);
@@ -582,9 +572,6 @@ const CommandPalette = {
         title: drw.title || (drw.content ? String(drw.content).slice(0, 64) : "Çekmece Kaydı"),
         meta: metaStr,
         completed: false,
-        searchHay: DateTimeParser.normalize(
-          `${drw.title || ""} ${drw.content || ""} ${drw.note || ""} ${drw.url || ""} ${drw.platform || ""} ${drw.createdDate || ""} cekmece`
-        ),
         run: () => {
           if (window.AuroraDesktop && typeof window.AuroraDesktop.openDrawerItem === "function") {
             window.AuroraDesktop.openDrawerItem(drw.id);
@@ -597,20 +584,14 @@ const CommandPalette = {
       };
     });
 
-    let results = [];
-    if (!q) {
-      results = [...commands.slice(0, 5), ...itemEntries.slice(0, 4), ...drawerEntries.slice(0, 4)];
-    } else {
-      const matchedItems = itemEntries.filter((x) => x.searchHay.includes(q)).slice(0, 6);
-      const matchedDrawer = drawerEntries.filter((x) => x.searchHay.includes(q)).slice(0, 6);
-      const matchedCmds = commands.filter((c) => DateTimeParser.normalize(`${c.title} ${c.kind} ${c.meta}`).includes(q));
-      results = [...matchedItems, ...matchedDrawer, ...matchedCmds];
-    }
-
+    const results = q
+      ? [...itemEntries, ...drawerEntries,
+          ...commands.filter(c => DateTimeParser.normalize(`${c.title} ${c.kind} ${c.meta}`).includes(q))]
+      : [...commands.slice(0, 5), ...itemEntries, ...drawerEntries];
     this.currentResults = results;
     if (this.selectedIndex >= results.length) this.selectedIndex = 0;
 
-    listEl.innerHTML = "";
+    const rows = document.createDocumentFragment();
     if (!results.length) {
       listEl.innerHTML = `<div class="cmd-empty">Eşleşen kayıt veya komut bulunamadı.</div>`;
       return;
@@ -628,6 +609,7 @@ const CommandPalette = {
         <span class="cmd-item-meta">${escapeHtml(entry.meta)}</span>
       `;
       btn.addEventListener("mouseenter", () => {
+        if (this.selectedIndex === idx) return;
         this.selectedIndex = idx;
         this.highlightSelection();
       });
@@ -635,16 +617,16 @@ const CommandPalette = {
         this.close();
         entry.run();
       });
-      listEl.appendChild(btn);
+      rows.appendChild(btn);
     });
+    listEl.replaceChildren(rows);
   },
 
   highlightSelection() {
     const listEl = $("cmdList");
     if (!listEl) return;
-    listEl.querySelectorAll(".cmd-item").forEach((el, idx) => {
-      el.classList.toggle("is-selected", idx === this.selectedIndex);
-    });
+    listEl.querySelector(".cmd-item.is-selected")?.classList.remove("is-selected");
+    listEl.children[this.selectedIndex]?.classList.add("is-selected");
   },
 };
 
