@@ -4,6 +4,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 40px);
   background: var(--bg);
 }
 
@@ -15,7 +16,7 @@ body {
   font-size: 15.5px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 
 }
 
@@ -563,6 +564,7 @@ html:not([data-theme=dark]) .site-nav .nav-links a:hover{color:#00675b}
 .tour-picker button {border:1px solid var(--border);border-radius:99px;padding:9px 19px;font-size:14px;font-weight:700;background:var(--surface);color:var(--text)}
 .tour-picker button[aria-pressed=true] {background:var(--text);color:var(--bg)}
 .tour-picker button:hover {border-color:var(--accent)}
+.tour-picker button svg {flex:none}
 .tour-panel:not([hidden]) {display:grid;grid-template-columns:1fr 2.4fr;align-items:center;gap:4%}
 .tour-caption h2 {font-size:clamp(27px,2.6vw,40px);line-height:1.12;letter-spacing:-.048em;margin:0}
 .tour-caption p {font-size:16px;color:var(--muted);line-height:1.7}
@@ -576,14 +578,14 @@ html:not([data-theme=dark]) .site-nav .nav-links a:hover{color:#00675b}
   .hero {background-image:var(--scene-shade),linear-gradient(90deg,#001022ef,#00102277 78%),url(site/aurora-night.webp?v=fjord1);background-position:65% center}
   .hero-copy {max-width:500px}
   .tour-panel:not([hidden]) {grid-template-columns:1fr;gap:20px}
-  .tour-picker {gap:5px;margin-bottom:20px}
+  .tour-picker {gap:12px;margin-bottom:36px}
   .tour-picker button {font-size:12px;padding:7px 11px}
   .tour-caption p {margin:10px 0}
   .hero .btn-ghost {display:none}
 }
 @media(max-width:520px) {
   .hero {padding:calc(var(--nav-height) + 132px) 0 44px;background-image:var(--scene-shade),linear-gradient(0deg,#001022 34%,#001022bc 60%,transparent 95%),url(site/aurora-night.webp?v=fjord1);background-size:cover,cover,auto 67%;background-position:top,top,83% top}
-  .hero h1 {font-size:clamp(34px,8.8vw,43px)}
+  .hero h1 {font-size:clamp(38px,10.6vw,52px)}
   .hero .btn-lg {font-size:13px;padding:12px 14px}
   .hero-meta {font-size:12px}
 }
@@ -652,7 +654,7 @@ html body .site-nav .icon-btn{width:40px;height:40px;flex:none}
  .site-nav .brand{gap:7px}
  .site-nav .brand-text{font-size:21px}
  .site-nav .brand img{width:30px;height:30px}
- .site-nav .btn-sm{gap:5px;padding:0 12px;min-height:40px;font-size:13px}
+ .site-nav .btn-sm{gap:5px;padding:0 12px;min-height:42px;font-size:13px}
  .tour .tour-picker button{min-height:40px}
 }
 @media(max-width:379px){
@@ -706,9 +708,9 @@ html body .hero .btn-secondary{color:var(--fjord);background:var(--mist)}
  .hero .hero-cta{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-width:330px}
  html body .hero .hero-cta .btn-lg{padding-inline:6px;gap:6px;font-size:14px;white-space:nowrap}
  .hero .hero-sub{margin:10px 0 19px}
- .tour.container{padding-top:23px}
- .tour .tour-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .tour .tour-picker h2{grid-column:1/-1;margin:0 0 6px}
+ .tour.container{padding-top:32px}
+ .tour .tour-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tour .tour-picker h2{grid-column:1/-1;margin:0 0 10px}
  .tour .tour-picker button{justify-content:center;min-width:0;padding-inline:4px;line-height:1.3}
  .tour .tour-picker svg{flex:none;width:16px;height:16px}
 }
@@ -757,10 +759,6 @@ html body .hero{
  .hero .hero-sub{margin:8px 0 16px}
 }
 
-.tour-extra{display:inline-flex;gap:8px;margin:0 0 20px 12px;vertical-align:middle}
-.tour-extra button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);padding:8px 15px;border-radius:99px;cursor:pointer}
-.tour-extra button:is(:hover,[aria-pressed=true]){background:var(--accent);color:var(--on-accent)}
-@media(max-width:640px){.tour-extra{display:flex;margin:0 0 20px}.tour-extra button{min-height:42px;flex:1}}
 @media(min-width:950px){
  .site-nav .nav-inner{padding-inline:clamp(14px,1.6vw,29px)}
  html body .site-nav .icon-btn{border-color:transparent}
@@ -771,18 +769,20 @@ html body .hero{
  html body .hero .btn-secondary{min-width:122px}
  #heroWinDownload .download-platform{display:none}
  html body .tour .tour-picker{
-  width:min(940px,100%);min-width:0;justify-content:space-between;gap:4px;
-  padding:10px 22px 10px 34px;min-height:60px;margin-bottom:42px
+  width:min(1120px,100%);min-width:0;justify-content:space-between;gap:6px;
+  padding:10px 16px 10px 26px;min-height:64px;margin-bottom:60px
  }
  .tour .tour-picker h2{font-size:clamp(21px,1.55vw,26px);padding:0;margin:0;letter-spacing:-.045em}
- html body .tour .tour-picker button{padding:8px 17px;gap:12px;font-size:15px;line-height:20px}
+ html body .tour .tour-picker button{padding:9px clamp(7px,1vw,16px);gap:8px;font-size:14px;line-height:20px;white-space:nowrap}
+ html body .tour .tour-picker h2{flex:none}
+ html body .tour .tour-picker{flex-wrap:nowrap}
 }
 @media(min-width:950px) and (max-width:1160px){
  .site-nav .nav-actions{gap:7px}
  .site-nav .nav-links a{gap:4px}
 }
 
-.tour>.eyebrow{vertical-align:middle;margin:0 0 20px}
+.download-copy .eyebrow{margin:0 0 16px}
 html body .site-nav #siteThemeToggle{border:0;box-shadow:none}
 @media(min-width:1161px){
  .site-nav .nav-inner{display:grid;grid-template-columns:1fr auto 1fr}
@@ -790,7 +790,7 @@ html body .site-nav #siteThemeToggle{border:0;box-shadow:none}
  .site-nav .nav-actions{justify-self:end}
 }
 @media(min-width:950px){
- html body .tour .tour-picker{margin-left:-26px}
+ html body .tour .tour-picker{margin-left:0}
 }
 /* ==========================================================================
    AURORA — UNIFIED LIQUID GLASS DESIGN SYSTEM (LANDING)
@@ -814,7 +814,7 @@ html:root[data-theme="dark"] {
 }
 
 html body .site-nav {
-  border-radius: 999px;
+  border-radius: var(--aurora-pill);
   background-color: var(--lg-surface);
   background-image: var(--lg-sheen);
   border: 1px solid var(--lg-border);
@@ -848,7 +848,7 @@ html body .hero .btn-secondary {
 
 @media (min-width: 950px) {
   html body .tour .tour-picker {
-    border-radius: 26px;
+    border-radius: var(--aurora-pill);
     background-color: var(--lg-surface);
     background-image: var(--lg-sheen);
     border: 1px solid var(--lg-border);
@@ -890,9 +890,72 @@ html body .tour-image {
 }
 
 @media (max-width: 949px) {
-  html body .site-nav {
-    border-radius: 22px;
+  html:root { --nav-height:64px }
+  html body .site-nav {border-radius:var(--aurora-pill);top:12px}
+  .site-nav .nav-inner {padding-inline:clamp(12px,4vw,24px) 10px}
+  html body .site-nav #siteThemeToggle {width:44px; height:44px}
+  .site-nav .nav-actions {gap:6px}
+  html body .hero {padding-block:clamp(154px,23svh,226px) 36px}
+  html:root body .hero .hero-copy h1 {line-height:1.06;letter-spacing:-.045em}
+  .hero .hero-copy .hero-sub {margin:16px 0 24px;line-height:1.5;text-wrap:pretty}
+  .hero .hero-copy .hero-cta {gap:12px;max-width:380px;margin-bottom:20px}
+  html body .hero .hero-cta .btn-lg {min-height:50px}
+  .hero .hero-copy .hero-meta {font-size:13px;line-height:1.7;text-wrap:pretty;max-width:42ch}
+  html body .tour .tour-picker {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px; margin:0 0 40px;
   }
+  html body .tour .tour-picker h2 {grid-column:1/-1; margin:0 0 10px;font-size:25px;line-height:1.2}
+  html body .tour .tour-picker button {
+    padding:10px 6px; justify-content:center; gap:8px;
+    min-width:0; min-height:48px; font-size:14px; line-height:1.35;
+    background:var(--lg-surface-soft); border:1px solid var(--border);
+  }
+  html body .tour .tour-picker button[aria-pressed=true] {
+    background:var(--pine);color:var(--pine-text);border-color:var(--pine);
+    box-shadow:0 4px 14px color-mix(in srgb,var(--pine) 14%,transparent)
+  }
+  html body .tour .tour-picker button svg {width:18px;height:18px;flex:none}
+  .tour-panel:not([hidden]) {grid-template-columns:minmax(0,1fr);gap:24px}
+  .container:not(.nav-inner) {padding-inline:var(--aurora-gutter)}
+  .tour-caption p {margin-block:14px 18px}
+  .section {padding-block:44px}
+  .compare-head {flex-wrap:wrap;row-gap:12px}
+  .footer-links {flex-wrap:wrap;gap:4px 20px}
+  .footer-links a {display:inline-flex;align-items:center;min-height:44px}
+}
+@media (max-width:640px) {
+  html body .tour .tour-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tour.container {padding-top:28px}
+  .compare-head {align-items:flex-start;flex-direction:column}
+  .feature-card, .compare-card, .download-box {padding:clamp(18px,5.6vw,26px)}
+  .download-card {padding:16px 14px;gap:10px}
+  .download-box {grid-template-columns:minmax(0,1fr);gap:26px}
+  .download-copy h2 {font-size:25px}
+  .compare-card .btn {white-space:normal;text-align:center;line-height:1.5}
+  .hero .hero-copy .hero-cta {max-width:100%}
+  html body .hero {align-items:end; padding-block:clamp(200px,28svh,304px) 40px}
+  html body .hero,html:not([data-theme=dark]) body .hero {
+    background-size:cover,cover,auto clamp(248px,36svh,386px);
+    background-position:center,center,80% top;
+  }
+  html[data-theme=dark] body .hero {
+    background-image:var(--scene-shade),linear-gradient(0deg,#001022 42%,#001022e0 54%,transparent 81%),url(site/aurora-night.webp?v=fjord1);
+    background-color:#001022;
+  }
+}
+@media(max-width:359px) {
+  .site-nav .nav-actions {gap:2px}
+  html body .tour .tour-picker button {font-size:13px; gap:6px}
+  .hero .hero-copy .hero-cta {gap:10px}
+}
+@media(min-width:950px) and (max-width:1080px){
+  html body .tour .tour-picker {gap:3px;padding-inline:18px 10px}
+  html body .tour .tour-picker button {gap:6px;font-size:13px;padding-inline:7px}
+}
+@media(min-width:641px) and (max-width:920px) {
+  .features-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+
 }
 
 @media (prefers-contrast: more) {
@@ -901,4 +964,39 @@ html body .tour-image {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+/* Distinct sections, shared radii and a consistent text rhythm. */
+html body :is(.feature-card,.compare-card,.download-box,.tour-image,#imageViewer) {
+  border-radius:var(--aurora-panel);
+}
+html body .download-card {border-radius:var(--aurora-inner)}
+.tour-panel > *, .download-box > *, .dl-meta {min-width:0}
+.tour-panel .tour-image {width:100%;line-height:0}
+.tour-caption h2,.section-head h2,.download-copy h2 {text-wrap:balance;line-height:1.2}
+.tour-caption p,.feature-card p,.download-copy p,.check-list li {line-height:1.7;text-wrap:pretty}
+.tour-caption a {
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;
+  background:var(--accent-soft);color:var(--pine);font-size:14px
+}
+.features-grid,.compare-grid {gap:24px}
+.feature-card {gap:12px}
+.feature-card h3 {font-size:18px;line-height:1.35}
+.feature-card p,.check-list li {font-size:15px}
+.compare-card {gap:24px}
+.check-list {gap:14px}
+.download-copy p {margin:14px 0 0}
+.download-copy a {display:inline-flex;align-items:center;min-height:44px;color:var(--pine);font-weight:650;font-size:14px}
+.download-copy #downloadSubtitle {margin-top:6px}
+.download-actions {gap:16px}
+.download-card .dl-meta {gap:6px}
+.dl-meta small {line-height:1.6}
+html body #imageViewer button,.tour-image span {display:grid;place-items:center;width:44px;height:44px;padding:0;line-height:1}
+@media(hover:hover) {
+  .tour-caption a:hover,html body .tour .tour-picker button:hover,html body .download-card:hover {
+    box-shadow:inset 0 0 0 1px var(--pine)
+  }
+}
+@media(prefers-contrast:more) {
+  html body .tour .tour-picker button:not([aria-pressed=true]) {background:var(--surface);border-color:currentColor}
 }

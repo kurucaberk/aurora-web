@@ -23,7 +23,7 @@ async function test(engine,width) {
     await p.emulateMedia({colorScheme:'light'})
     await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'))
     // Measure immediately, before a color transition could conceal mixed themes.
-    for(const size of width<769?[320,360,390]:[768,950,1024,1161,1672,1920,1360]){
+    for(const size of width<769?[320,360,375,412,430,390]:[768,950,1024,1161,1672,1920,1360]){
       await p.setViewportSize({width:size,height:size===1920?745:870})
       const problems=await p.evaluate(()=>{
         const q=s=>document.querySelector(s), issues=[]
@@ -37,6 +37,14 @@ async function test(engine,width) {
         for(const el of document.querySelectorAll('.hero-cta a,.nav-actions a,.tour-picker button')){
           if(el.clientWidth && el.scrollWidth>el.clientWidth+1)issues.push('label overflow '+el.innerText)
         }
+        const choices=[...document.querySelectorAll('.tour-picker button')]
+        if(innerWidth<=640){
+          const cells=choices.map(b=>b.getBoundingClientRect())
+          if(cells.some(c=>c.height<46 || c.left<14 || c.right>innerWidth-14)
+            || cells[1].left-cells[0].right<10 || cells[2].top-cells[0].bottom<10)issues.push('tour spacing')
+          if(rect('.hero h1').top-nav.bottom<90 || rect('.hero-sub').top-rect('.hero h1').bottom<12)issues.push('hero spacing')
+        }
+        if(choices.some(b=>b.getBoundingClientRect().right>rect('.tour-picker').right+1))issues.push('tour edge')
         for(const dark of [true,false]){
           q('#siteThemeToggle').click()
           if(innerWidth>=950){
@@ -68,7 +76,7 @@ async function test(engine,width) {
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
     assert.equal(await p.locator('html').getAttribute('data-theme'),null,'Manual theme preserved')
     await p.emulateMedia({colorScheme:'light'})
-    assert.equal(await p.locator('.tour-picker button').count(),4)
+    assert.equal(await p.locator('.tour-picker button').count(),6)
     const choices=p.locator('.tour button[aria-controls]')
     assert.equal(await choices.count(),6)
     const panel=p.locator('.tour-panel:not([hidden])')
@@ -103,7 +111,7 @@ async function test(engine,width) {
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
     await p.waitForTimeout(400)
-    assert.equal(await p.locator('#auroraDemoBar [data-demo-version]').innerText(),'v3.2.3')
+    assert.equal(await p.locator('#auroraDemoBar .demo-bar-pill').innerText(),'Demo')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{
       const garland=document.querySelector('#seasonalGarland').getBoundingClientRect()
@@ -220,19 +228,37 @@ async function test(engine,width) {
     }),'Daily header insets and hour labels')
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
-      for (const narrow of [320,390]){
+      for (const narrow of [320,360,375,393,428,390]){
         await p.setViewportSize({width:narrow,height:870})
         await p.waitForTimeout(150)
         assert(await p.evaluate(()=>{
           const rect=id=>document.getElementById(id).getBoundingClientRect()
           const a=rect('calPrevBtn'), b=rect('calMonthLabel'), c=rect('calNextBtn')
+          const m=rect('calModeSwitcher'), t=rect('calTodayBtn'), bar=rect('auroraDemoBar')
+          const fits=el=>el.scrollWidth<=el.clientWidth+1
+          const label=document.querySelector('#view-calendar .aurora-ambient-text')
+          const refresh=document.querySelector('#view-calendar .aurora-ambient-refresh')
+          if(label && refresh && label.getBoundingClientRect().top<refresh.getBoundingClientRect().bottom-2)return false
+          const buttons=[...document.querySelectorAll('#calModeSwitcher button,#calTodayBtn,#auroraDemoBar .demo-bar-btn')]
           return a.left>=0 && a.right<=b.left+1 && b.right<=c.left+1 && c.right<=innerWidth
+            && Math.abs(t.right-c.right)<1 && m.right+6<=t.left && t.width>=70 && t.height>=44
+            && buttons.every(fits) && fits(document.querySelector('#auroraDemoBar')) && bar.width<=innerWidth
         }),'Day navigation at '+narrow)
       }
       await p.click('.day-expand')
       await p.waitForSelector('#calTlScroll')
       assert(await p.locator('#calTlScroll').evaluate(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2))
       assert(await p.locator('#calTimelinePane').evaluate(e=>e.scrollWidth<=e.clientWidth+2))
+      assert(await p.evaluate(()=>{
+        const labels=document.querySelectorAll('#calTlCanvas .cal-tl-hour-row span')
+        const lines=document.querySelectorAll('#calTlTrack .cal-tl-gridline')
+        const bounds=document.querySelector('#calTlScroll').getBoundingClientRect()
+        return labels.length===24 && [...labels].every((el,i)=>{
+          const r=el.getBoundingClientRect(),line=lines[i].getBoundingClientRect()
+          return Math.abs(r.top+r.height/2-line.top)<1 && r.left>=bounds.left &&
+            r.right<=line.left-6 && r.top>=bounds.top && r.bottom<=bounds.bottom
+        })
+      }),'Hour labels centred on guides, including midnight')
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hours.png'})
       await p.click('.day-expand')
     }

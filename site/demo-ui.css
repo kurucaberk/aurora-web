@@ -74,7 +74,7 @@ html.demo-app .ai-hub-prefs-backdrop {
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: var(--aurora-pill);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
@@ -164,8 +164,29 @@ html.demo-app .ai-hub-prefs-backdrop {
   .demo-bar-left,.demo-bar-right { gap:4px }
   .demo-bar-btn { padding:5px 7px }
 }
-@media (max-width: 360px) {
-  .demo-bar-btn,.demo-bar-pill { padding:4px; font-size:10px }
+.demo-bar-pill [data-demo-version]:empty {display:none}
+@media (max-width:768px) {
+  html.demo-app {--demo-bar-h:52px}
+  #auroraDemoBar {
+    padding-inline:clamp(10px,3vw,18px);
+    background-color:rgba(var(--glass-base),.88);
+    color:var(--text);
+  }
+  #auroraDemoBar .demo-bar-right {gap:6px; flex:none}
+  #auroraDemoBar .demo-bar-left {gap:6px}
+  #auroraDemoBar .demo-bar-btn {
+    justify-content:center;
+    min-height:38px; padding-inline:clamp(9px,2.7vw,16px); font-size:12px;
+  }
+  #auroraDemoBar .demo-bar-pill {font-size:12px; padding:4px 7px}
+  #auroraDemoBar .demo-mobile-icon {width:23px; height:23px}
+}
+@media(max-width:419px) {
+  #auroraDemoBar [data-demo-version] {display:none}
+}
+@media(max-width:359px) {
+  #auroraDemoBar .demo-mobile-icon {display:none}
+  #auroraDemoBar .demo-bar-btn {padding-inline:8px}
 }
 
 @media(max-width:768px){

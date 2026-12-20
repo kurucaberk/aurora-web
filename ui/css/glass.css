@@ -1,3 +1,25 @@
+/* Shared silhouettes for the landing page and the interactive demo. */
+:root {
+  --aurora-pill: 999px;
+  --aurora-panel: 24px;
+  --aurora-inner: 16px;
+  --aurora-gutter: clamp(18px, 5.6vw, 32px);
+}
+html body :is(.demo-bar-btn, .demo-bar-pill, .tour-picker button, .tour-caption a, .site-nav .btn, .hero-cta .btn, .tag-pill, .eyebrow) {
+  border-radius: var(--aurora-pill);
+}
+html body :is(.site-nav .icon-btn, .f-icon, .tour-image span, #imageViewer button) {
+  border-radius: 50%;
+}
+@media (max-width:768px) {
+  html.demo-app body #mainContent {
+    scroll-padding-block: calc(var(--demo-bar-h) + 14px) calc(var(--mobile-bar-height, 68px) + 18px);
+  }
+  html.demo-app body #view-calendar .view-header-row { margin-bottom: 0; }
+  html.demo-app body #view-calendar .aurora-ambient-bar { --glass-radius:var(--aurora-panel); }
+  html.demo-app body #view-calendar :is(.calendar-board,.day-detail-panel) { --glass-radius:var(--aurora-panel); }
+  html.demo-app body #view-calendar .calendar-layout { scroll-margin-top:calc(var(--demo-bar-h) + 12px); }
+}
 /* Follow the control's own silhouette. Never move the hit area. */
 html body :is(button,a[href],[role=button],[role=tab],.cal-day-cell,summary):focus-visible{
   outline:2px solid var(--accent,currentColor)!important;outline-offset:3px

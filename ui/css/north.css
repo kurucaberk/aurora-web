@@ -542,10 +542,6 @@ html:root.perf-lite{--glass-blur:blur(8px) saturate(125%)}
  #winterPendants{top:0;left:5px;width:24px;z-index:601}
  body.season-newyear #auroraDemoBar{padding-inline-start:33px}
 }
-@media(max-width:374px){
- body.season-newyear #auroraDemoBar .demo-bar-btn,body.season-newyear #auroraDemoBar .demo-bar-pill{padding-inline:4px;font-size:10px}
- body.season-newyear #auroraDemoBar .demo-bar-left{gap:2px}
-}
 @media(prefers-reduced-motion:no-preference){
  #winterPendants::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 13% 9% at 20% 45%,#fff9,transparent),radial-gradient(ellipse 18% 11% at 48% 59%,#fff9,transparent);animation:lantern 4.8s ease-in-out infinite alternate}
 }
@@ -890,18 +886,62 @@ html body #aiHubMessages .ai-hub-msg-text{font-size:16px;line-height:1.78;letter
  #calTimelinePane .cal-tl-header{align-items:flex-start;gap:8px}
  #calTimelinePane :is(.cal-tl-header-right,.cal-tl-summary,.cal-tl-allday-chips,.cal-tl-allday-chip){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
  #calTimelinePane .cal-tl-allday-strip{flex-wrap:wrap;overflow-x:visible}
- #calTimelinePane .day-rail:not(.empty){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
- #calTimelinePane .day-pin{display:grid;grid-template-columns:5px auto minmax(0,1fr);align-items:baseline;gap:9px;padding:12px;line-height:1.48;color:var(--text)}
+ #calTimelinePane .day-rail:not(.empty){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #calTimelinePane .day-pin{display:grid;grid-template-columns:5px auto minmax(0,1fr);align-items:baseline;gap:10px;padding:14px 12px;line-height:1.48;color:var(--text)}
  #calTimelinePane .day-pin time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
  #calTimelinePane .day-pin span{display:block;min-width:0;overflow-wrap:anywhere}
  #calTimelinePane .day-pin span+span{margin-top:6px}
  #calTimelinePane .day-empty{display:block;margin:8px 0;color:var(--muted);font-size:14px}
- #calTimelinePane .day-expand{justify-content:center;width:100%;font-weight:600}
+ #calTimelinePane .day-expand{justify-content:center;width:100%;font-weight:600;border-radius:var(--aurora-pill);margin-top:14px;min-height:46px}
+ #view-calendar .view-header-row {gap:16px}
+ #view-calendar .view-container {min-width:0;gap:16px}
+ #view-calendar .calendar-layout {min-width:0;gap:22px}
+ #calTimelinePane :is(.day-pin,.cal-tl-allday-strip,#calTlScroll) {border-radius:var(--aurora-inner)}
+ #calTimelinePane :is(.cal-tl-summary,.cal-tl-strip-action) {border-radius:var(--aurora-pill)}
  #calTimelinePane .day-expand::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
  #calTimelinePane .day-expand[aria-expanded=true]::after{transform:rotate(225deg)}
  #calTimelinePane .day-scale{display:none}
- #calTimelinePane #calTlScroll{max-height:none;height:auto;overflow:visible;padding:10px 5px 17px}
- #calTimelinePane #calTlCanvas{grid-template-columns:43px minmax(0,1fr)}
+ /* One vertical scroll surface. Each label shares its origin with the
+    corresponding gridline, even when Safari enlarges text. */
+ #calTimelinePane #calTlScroll {
+   max-height:none; height:auto; overflow:visible;
+   padding:16px 8px 12px; background:transparent;
+   border:1px solid var(--glass-edge);
+ }
+ #calTimelinePane #calTlCanvas {grid-template-columns:54px minmax(0,1fr)}
+ #calTimelinePane .cal-tl-hour-row {
+   position:relative; transform:none;
+   color:var(--text); background:none; opacity:1;
+   font-size:12px; line-height:1.25; font-weight:650;
+ }
+ #calTimelinePane .cal-tl-hour-row span {
+   position:absolute; right:10px; top:0; transform:translateY(-50%);
+   white-space:nowrap; letter-spacing:0;
+ }
+ #calTimelinePane .cal-tl-hour-row.is-past-hour {color:var(--muted)}
+ #calTimelinePane #calTlTrack {border-left:0}
+ #calTimelinePane .cal-tl-gridline {
+   background:color-mix(in srgb,var(--text) 20%,transparent);
+   opacity:1; border-radius:1px;
+ }
+ #calTimelinePane .cal-tl-past-shade {background:none}
+ #calTimelinePane .cal-tl-hour-row:not(.is-past-hour)::after {
+   content:""; position:absolute; right:-2px; top:-2px;
+   width:5px; height:5px; border-radius:50%; background:var(--accent);
+ }
+ #calTimelinePane .cal-tl-header {padding:2px 0 8px}
+ #calTimelinePane .day-overview {padding:4px 0 10px}
+ #calTimelinePane .cal-tl-allday-strip {padding:6px 8px; gap:6px}
+ #calTimelinePane .cal-tl-allday-chip {overflow-wrap:anywhere; white-space:normal}
+ #calTimelinePane .cal-tl-strip-action {min-height:36px}
+ #calTimelinePane .day-pin::before {width:5px; align-self:center}
+ #calTimelinePane .day-pin time {white-space:nowrap}
+ #calTimelinePane .day-pin:active, #calTimelinePane .day-expand:active {background:var(--accent-soft)}
+ @media(max-width:380px) {
+   #calTimelinePane .cal-tl-allday-strip {display:grid;grid-template-columns:1fr auto}
+   #calTimelinePane .cal-tl-allday-chips {grid-column:1/-1;grid-row:2}
+   #calTimelinePane .cal-tl-strip-action {grid-column:2;grid-row:1}
+ }
  #calTlScroll .cal-tl-block{padding:2px 4px;gap:0;touch-action:pan-y pinch-zoom}
  #calTlScroll .cal-tl-block-head{min-width:0;overflow:hidden}
  #calTlScroll .cal-tl-block-head>:not(.cal-tl-block-time){display:none}
@@ -916,22 +956,7 @@ html body #view-aurora-ai{margin-inline:auto;max-width:1220px;min-width:0}
 #aiHubPrefsBody textarea{max-width:100%}
 #calTimelinePane .cal-tl-hour-hit:focus-visible .cal-tl-hour-ghost{opacity:1;transform:none}
 @media(max-width:768px){
- html body #view-calendar[data-mode=timeline] .calendar-controls{
-   display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
-   grid-template-areas:"previous date next" "mode mode today";gap:6px;
-   padding:6px 10px 6px 6px;border-radius:18px!important
- }
- #view-calendar[data-mode=timeline] #calMonthLabel{
-   grid-area:date;white-space:normal;overflow-wrap:anywhere;
-   min-width:0;width:auto;font-size:14px;line-height:1.4;text-align:center
- }
- #view-calendar[data-mode=timeline] #calPrevBtn{grid-area:previous}
- #view-calendar[data-mode=timeline] #calNextBtn{grid-area:next}
- #view-calendar[data-mode=timeline] :is(#calPrevBtn,#calNextBtn){width:44px;height:44px}
- #view-calendar[data-mode=timeline] #calModeSwitcher{grid-area:mode;width:100%;min-width:0}
- #view-calendar[data-mode=timeline] #calModeSwitcher button{padding:4px;min-width:0;min-height:40px}
- #view-calendar[data-mode=timeline] #calTodayBtn{grid-area:today;padding:0;min-height:44px;justify-self:center;width:50px}
- #calTimelinePane .cal-tl-date-title{display:none}
+ html body #calTimelinePane .cal-tl-date-title{display:none}
  #calTimelinePane .cal-tl-header-right{width:100%;justify-content:flex-start}
  #calTimelinePane .cal-tl-summary{font-size:13px;line-height:1.5}
  #calTimelinePane .cal-tl-hour-ghost{opacity:1;transform:none;padding:6px}
@@ -1251,6 +1276,36 @@ html:root:root body .aurora-ambient-bar {
 @media (max-width: 768px) {
   html:root:root body .aurora-ambient-bar {
     --glass-radius: 18px;
+    position: relative;
+    padding: 11px 14px 15px;
+    margin-bottom: 0;
+    min-width: 0;
+  }
+  .aurora-ambient-bar .aurora-ambient-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: start;
+  }
+  .aurora-ambient-bar .aurora-ambient-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    margin-inline-end: 38px;
+    font-size: 12px;
+  }
+  .aurora-ambient-bar .aurora-ambient-text {
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .aurora-ambient-bar .aurora-ambient-refresh {
+    position: absolute;
+    inset: 1px 4px auto auto;
+    width: 44px;
+    height: 44px;
+    color: var(--text);
   }
 }
 
@@ -1408,21 +1463,56 @@ html:root:root body #view-calendar #calTodayBtn {
 }
 
 @media (max-width: 768px) {
+  /* A centred date above a separate mode/Today row, in all three views.
+     The last two tracks together fit Bugün without shifting the date. */
   html:root:root body #view-calendar .calendar-controls {
-    gap: 6px !important;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) clamp(24px, 7vw, 36px) 44px;
+    grid-template-areas: "prev date date next" "mode mode today today";
+    gap: 8px !important;
+    min-width: 0;
+    width: 100%;
   }
+  #calPrevBtn { grid-area: prev }
+  #calNextBtn { grid-area: next }
   html:root:root body #view-calendar .calendar-controls :is(#calPrevBtn, #calNextBtn) {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+    width: 44px;
+    height: 44px;
   }
   html:root:root body #view-calendar .calendar-controls #calMonthLabel {
-    padding: 5px 10px;
+    grid-area: date;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    text-wrap: balance;
+    padding: 5px 8px;
+    font-size: clamp(13px, 3.55vw, 15px);
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  html:root:root body #view-calendar #calModeSwitcher {
+    grid-area: mode;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+    width: 100%;
+  }
+  html:root:root body #view-calendar #calModeSwitcher .cal-mode-btn {
+    min-width: 0;
+    min-height: 38px;
     font-size: 13px;
+    padding: 4px 2px;
   }
   html:root:root body #view-calendar #calTodayBtn {
-    padding: 6px 12px !important;
-    font-size: 12.5px;
+    grid-area: today;
+    min-height: 46px;
+    min-width: 0;
+    width: 100%;
+    padding: 6px 4px !important;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }
 

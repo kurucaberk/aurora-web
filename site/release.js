@@ -1,6 +1,6 @@
 // A Windows-only release deliberately keeps the last universal release as GitHub Latest.
 document.addEventListener("DOMContentLoaded", async () => {
-  const version = document.querySelector("[data-release]");
+  const version = document.querySelector("[data-release], [data-demo-version]");
   const root = "https://github.com/kurucaberk/aurora/releases";
   const win = "Aurora.exe", mac = "Aurora-universal.dmg";
   const oldUrl = name => root + "/latest/download/" + name;
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { localStorage.setItem(versionKey, tags[target]); } catch { /* Private browsing. */ }
     const checksum = document.querySelector('a[href$="/SHA256SUMS.txt"]');
     if (checksum) checksum.href = root + "/download/" + tags[target] + "/SHA256SUMS.txt";
-    if (tags[win] && tags[mac] && tags[win] !== tags[mac]) {
+    if (checksum && tags[win] && tags[mac] && tags[win] !== tags[mac]) {
       document.getElementById("winAssetMeta").textContent = tags[win] + " · 64 bit (x64) · EXE";
       document.getElementById("macAssetMeta").textContent = tags[mac] + " · Intel ve Apple Silicon · DMG";
       if (checksum) {
