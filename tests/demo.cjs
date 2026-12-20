@@ -141,6 +141,28 @@ async function test(engine,width) {
       const after=await nav.boundingBox()
       assert(Math.abs(after.x-before.x)<1 && Math.abs(after.y-before.y)<1)
     }
+    // Simulate hiding a tab even when the CI browser has a single visible page.
+    await p.evaluate(async()=>{
+      const layers=['#seasonalStarfield canvas','#seasonalAuroraTopGlow canvas','#seasonalGarland .starlight']
+        .map(selector=>document.querySelector(selector))
+      const animations=layers.map(node=>node.getAnimations()[0])
+      await Promise.all(animations.map(a=>a.ready))
+      const before=animations.map(a=>a.currentTime)
+      const visibility=hidden=>{
+        Object.defineProperty(document,'hidden',{value:hidden,configurable:true})
+        document.dispatchEvent(new Event('visibilitychange'))
+      }
+      visibility(true)
+      if(layers.some(el=>getComputedStyle(el).animationPlayState!=='paused'))throw Error('Hidden animation still running')
+      window.dispatchEvent(new Event('resize'))
+      await new Promise(r=>setTimeout(r,250))
+      visibility(false)
+      delete document.hidden
+      if(animations.some((a,i)=>!layers[i].isConnected || Math.abs(a.currentTime-before[i])>50 ||
+        getComputedStyle(layers[i]).animationPlayState!=='running'))throw Error('Effect skipped or restarted on resume')
+      await new Promise(r=>setTimeout(r,150))
+      if(animations.some((a,i)=>a.currentTime<=before[i]))throw Error('Effect stayed paused')
+    })
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
@@ -226,6 +248,20 @@ async function test(engine,width) {
       return date.left-pane.left>=16 && pane.right-summary.right>=16 &&
         Math.abs(first.left+first.width/2-scale.left)<1 && Math.abs(last.left+last.width/2-scale.right)<1
     }),'Daily header insets and hour labels')
+    for(const [hour,minute,near] of [[17,53,true],[18,0,true],[18,11,false],[10,0,false]]){
+      await p.clock.setFixedTime(new Date(2026,11,16,hour,minute))
+      assert(await p.evaluate(({hour,minute,near})=>{
+        CalendarView.tickNowLine()
+        const line=document.getElementById('calTlNowLine')
+        const guide=document.querySelectorAll('.cal-tl-gridline')[18]
+        const rows=document.querySelectorAll('.cal-tl-hour-row')
+        return Math.abs(parseFloat(line.style.top)-(hour+minute/60)*52)<0.01 &&
+          guide.classList.contains('is-near-now')===near &&
+          rows[18].classList.contains('is-near-now')===near &&
+          getComputedStyle(rows[17]).backgroundColor==='rgba(0, 0, 0, 0)' &&
+          getComputedStyle(rows[17]).transform==='none'
+      },{hour,minute,near}), 'Time indicator near '+hour+':'+minute)
+    }
     if(width<769){
       assert(!await p.locator('#calTlScroll').isVisible())
       for (const narrow of [320,360,375,393,428,390]){

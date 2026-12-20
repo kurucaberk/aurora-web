@@ -403,7 +403,7 @@ html:root:root:not([data-theme=dark]) body .sidebar-footer .nav-item[data-view=s
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  html:root:root body .sidebar{backdrop-filter:blur(13px) saturate(120%)!important;-webkit-backdrop-filter:blur(13px) saturate(120%)!important}
  
- html:root:root.desktop-sleeping body .sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ /* Keep the same glass layers when the browser backgrounds the page. */
 }
 @media(prefers-contrast:more){
  html:root:root:root body .sidebar,html:root:root body #cmdDialog{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -466,8 +466,8 @@ html body #view-calendar #calendarGrid .is-outside{background:transparent!import
 #calTimelinePane .cal-tl-date-title{color:var(--text);font-size:17px;letter-spacing:-.035em}
 #calTimelinePane .cal-tl-summary{background:var(--ice);color:var(--accent);padding:6px 10px;border-radius:12px;white-space:normal}
 #calTimelinePane .cal-tl-scroll{background:var(--surface);border-radius:15px;border:1px solid var(--rule)}
-#calTimelinePane .cal-tl-hour-row{color:var(--muted);font-variant-numeric:tabular-nums;background:var(--bg)}
-#calTimelinePane .cal-tl-gridline{border-color:var(--rule)}
+#calTimelinePane .cal-tl-hour-row:not(.is-past-hour){color:var(--text)}
+#calTimelinePane .cal-tl-gridline{background:color-mix(in srgb,var(--text) 20%,transparent);opacity:1}
 #calTimelinePane .cal-tl-block{--stripe:var(--accent);background:color-mix(in srgb,var(--stripe) 11%,var(--surface));border:1px solid var(--rule);border-inline-start:4px solid var(--stripe);border-radius:10px;box-shadow:none;color:var(--text)}
 #calTimelinePane .cal-tl-block.is-note{--stripe:var(--secondary)}
 #calTimelinePane .cal-tl-block:is(.is-conflict,.is-duplicate,.prio-border-3){--stripe:var(--danger)}
@@ -909,23 +909,10 @@ html body #aiHubMessages .ai-hub-msg-text{font-size:16px;line-height:1.78;letter
    border:1px solid var(--glass-edge);
  }
  #calTimelinePane #calTlCanvas {grid-template-columns:54px minmax(0,1fr)}
- #calTimelinePane .cal-tl-hour-row {
-   position:relative; transform:none;
-   color:var(--text); background:none; opacity:1;
-   font-size:12px; line-height:1.25; font-weight:650;
- }
- #calTimelinePane .cal-tl-hour-row span {
-   position:absolute; right:10px; top:0; transform:translateY(-50%);
-   white-space:nowrap; letter-spacing:0;
- }
- #calTimelinePane .cal-tl-hour-row.is-past-hour {color:var(--muted)}
+ #calTimelinePane .cal-tl-hour-row {font-size:12px; font-weight:650}
  #calTimelinePane #calTlTrack {border-left:0}
- #calTimelinePane .cal-tl-gridline {
-   background:color-mix(in srgb,var(--text) 20%,transparent);
-   opacity:1; border-radius:1px;
- }
  #calTimelinePane .cal-tl-past-shade {background:none}
- #calTimelinePane .cal-tl-hour-row:not(.is-past-hour)::after {
+ #calTimelinePane .cal-tl-hour-row:not(.is-past-hour,.is-near-now)::after {
    content:""; position:absolute; right:-2px; top:-2px;
    width:5px; height:5px; border-radius:50%; background:var(--accent);
  }
@@ -2606,9 +2593,12 @@ html[data-glass="off"] body :is(.role-badge, .suggestion-chips .chip, .ai-hub-st
   }
 }
 
-/* 14. Eliminate GPU backdrop-filter black-rectangle flashes on tab switch, scroll, & drawer open:
-       Keep fixed sky canvases & garland animations running whenever visible (only pause when
-       .desktop-sleeping / document.hidden), and pin fixed sky layers to stable GPU textures. */
+/* Keep the scene mounted. Pause only moving layers while offscreen. */
+html:root:root.desktop-sleeping :is(#seasonalStarfield, #seasonalAuroraTopGlow) canvas,
+html:root:root.desktop-sleeping #seasonalGarland .starlight,
+html:root:root.desktop-sleeping #winterPendants::after {
+  animation-play-state: paused !important;
+}
 html:root:root {
   --glass-blur: blur(14px) saturate(155%);
 }

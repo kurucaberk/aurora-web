@@ -121,7 +121,37 @@ const PerfManager = {
       }, 180);
     };
     document.addEventListener("scroll", pause, {passive:true, capture:true});
-    document.addEventListener("visibilitychange", () => root.classList.toggle("desktop-sleeping",document.hidden));
+    // An inactive tab can miss the style flush that normally pauses CSS
+    // animations. Save their local times before the browser freezes the page.
+    const layers = "#seasonalStarfield canvas, #seasonalAuroraTopGlow canvas, #seasonalGarland .starlight, #winterPendants";
+    let suspended = false;
+    let frames = [];
+    const setSuspended = hidden => {
+      if (hidden === suspended) return;
+      suspended = hidden;
+      if (hidden) {
+        for (const layer of document.querySelectorAll(layers)) {
+          for (const motion of layer.getAnimations?.() || []) {
+            if (motion.currentTime != null && motion.playState === "running") {
+              frames.push([motion, motion.currentTime]);
+            }
+          }
+        }
+      }
+      root.classList.toggle("desktop-sleeping", hidden);
+      if (hidden) return;
+      for (const [motion, time] of frames) {
+        if (motion.playState !== "idle" && motion.effect?.target?.isConnected) {
+          motion.currentTime = time;
+        }
+      }
+      frames = [];
+    };
+    const syncVisibility = () => setSuspended(document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    window.addEventListener("pagehide", () => setSuspended(true));
+    window.addEventListener("pageshow", syncVisibility);
+    syncVisibility();
     this.isLite = this.detectLite();
     document.documentElement.classList.toggle("perf-lite", this.isLite);
     window.AuroraPerf = this;
