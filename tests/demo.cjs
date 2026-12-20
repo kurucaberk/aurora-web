@@ -1,6 +1,39 @@
 const assert=require('node:assert/strict')
 const { chromium, webkit }=require('playwright')
 const base=process.env.BASE_URL || 'http://127.0.0.1:8000/'
+async function checkSnow(page, reduced) {
+  const counts = await page.evaluate(still => {
+    const field = document.getElementById("seasonalStarfield");
+    if (!field || getComputedStyle(field).pointerEvents !== "none") throw Error("Snow must be behind controls");
+    let lastSize = 0, lastTime = Infinity;
+    const result = [];
+    for (const depth of ["far","mid","near","front"]) {
+      const group = Array.from(field.querySelectorAll('[data-depth="'+depth+'"]'));
+      if (!group.length) throw Error("Missing snow depth "+depth);
+      const sizes = [], times = [];
+      for (const flake of group) {
+        const css = getComputedStyle(flake);
+        const size = parseFloat(css.width);
+        const duration = parseFloat(css.getPropertyValue("--fall"));
+        if (!(size>lastSize && duration<lastTime && parseFloat(css.opacity)>0)) throw Error("Incorrect depth "+depth);
+        const motions = flake.getAnimations().map(a=>a.animationName);
+        if (still ? motions.length : !motions.includes("crystalFall") ||
+          (depth!=="far" && !motions.includes("snowFlutter"))) throw Error("Snow motion "+depth+" "+motions);
+        sizes.push(size);
+        times.push(duration);
+      }
+      const example = group[0];
+      if (!example.getContext("2d").getImageData(example.width/2,example.height/2,1,1).data[3]) throw Error("Blank snow");
+      lastSize = Math.max(...sizes);
+      lastTime = Math.min(...times);
+      result.push(group.length);
+    }
+    return result;
+  }, reduced);
+  assert.ok(counts[0]>counts[1] && counts[1]>counts[2] && counts[2]>counts[3]);
+  assert.ok(counts.reduce((sum,n)=>sum+n,0)<=80);
+}
+
 async function checkPanorama(page, dark) {
   await page.waitForFunction(mode=>document.getElementById("seasonalAuroraTopGlow")?.dataset.light===mode,
     dark ? "aurora" : "lake");
@@ -181,11 +214,12 @@ async function test(engine,width) {
       const after=await nav.boundingBox()
       assert(Math.abs(after.x-before.x)<1 && Math.abs(after.y-before.y)<1)
     }
+    await checkSnow(p,false)
     // Simulate hiding a tab even when the CI browser has a single visible page.
     await p.evaluate(async()=>{
-      const layers=['#seasonalStarfield canvas','#seasonalAuroraTopGlow canvas','#seasonalGarland .starlight']
+      const layers=['#seasonalStarfield canvas','#seasonalStarfield [data-depth=near]','#seasonalAuroraTopGlow canvas','#seasonalGarland .starlight']
         .map(selector=>document.querySelector(selector))
-      const animations=layers.map(node=>node.getAnimations()[0])
+      const animations=layers.flatMap(node=>node.getAnimations())
       await Promise.all(animations.map(a=>a.ready))
       const before=animations.map(a=>a.currentTime)
       const visibility=hidden=>{
@@ -198,8 +232,8 @@ async function test(engine,width) {
       await new Promise(r=>setTimeout(r,250))
       visibility(false)
       delete document.hidden
-      if(animations.some((a,i)=>!layers[i].isConnected || Math.abs(a.currentTime-before[i])>50 ||
-        getComputedStyle(layers[i]).animationPlayState!=='running'))throw Error('Effect skipped or restarted on resume')
+      if(animations.some((a,i)=>!a.effect.target.isConnected || Math.abs(a.currentTime-before[i])>50 ||
+        getComputedStyle(a.effect.target).animationPlayState!=='running'))throw Error('Effect skipped or restarted on resume')
       await Promise.all(animations.map(a=>a.ready))
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
       for (const [i,a] of animations.entries()) {
@@ -210,6 +244,7 @@ async function test(engine,width) {
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
     await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
+    await checkSnow(p,true)
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})
     let glass
@@ -232,6 +267,7 @@ async function test(engine,width) {
       await p.waitForFunction(()=>!document.documentElement.classList.contains('palette-swap'))
       await p.waitForTimeout(100)
       await checkPanorama(p,theme==='dark')
+      await checkSnow(p,false)
       const state = await p.evaluate(()=>{
         const sky=getComputedStyle(document.getElementById('seasonalAuroraTopGlow'))
         const scene=document.documentElement.dataset.theme==='dark'?'aurora-night.webp':'polar-morning.webp'
