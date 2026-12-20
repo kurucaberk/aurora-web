@@ -160,8 +160,12 @@ async function test(engine,width) {
       delete document.hidden
       if(animations.some((a,i)=>!layers[i].isConnected || Math.abs(a.currentTime-before[i])>50 ||
         getComputedStyle(layers[i]).animationPlayState!=='running'))throw Error('Effect skipped or restarted on resume')
-      await new Promise(r=>setTimeout(r,150))
-      if(animations.some((a,i)=>a.currentTime<=before[i]))throw Error('Effect stayed paused')
+      await Promise.all(animations.map(a=>a.ready))
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+      for (const [i,a] of animations.entries()) {
+        if(a.currentTime<=before[i] || a.playState!=='running')
+          throw Error('Effect stayed paused '+[a.animationName,a.playState,before[i],a.currentTime])
+      }
     })
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')

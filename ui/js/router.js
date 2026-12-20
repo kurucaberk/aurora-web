@@ -134,6 +134,7 @@ const PerfManager = {
           for (const motion of layer.getAnimations?.() || []) {
             if (motion.currentTime != null && motion.playState === "running") {
               frames.push([motion, motion.currentTime]);
+              motion.pause();
             }
           }
         }
@@ -142,7 +143,10 @@ const PerfManager = {
       if (hidden) return;
       for (const [motion, time] of frames) {
         if (motion.playState !== "idle" && motion.effect?.target?.isConnected) {
+          // WebKit may keep a CSS animation paused after a seek. Explicitly
+          // resume the same animation rather than replacing its canvas.
           motion.currentTime = time;
+          motion.play();
         }
       }
       frames = [];
