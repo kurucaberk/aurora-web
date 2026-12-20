@@ -911,7 +911,6 @@ html body #aiHubMessages .ai-hub-msg-text{font-size:16px;line-height:1.78;letter
  #calTimelinePane #calTlCanvas {grid-template-columns:54px minmax(0,1fr)}
  #calTimelinePane .cal-tl-hour-row {font-size:12px; font-weight:650}
  #calTimelinePane #calTlTrack {border-left:0}
- #calTimelinePane .cal-tl-past-shade {background:none}
  #calTimelinePane .cal-tl-hour-row:not(.is-past-hour,.is-near-now)::after {
    content:""; position:absolute; right:-2px; top:-2px;
    width:5px; height:5px; border-radius:50%; background:var(--accent);
