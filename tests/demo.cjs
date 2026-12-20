@@ -108,8 +108,21 @@ async function test(engine,width) {
       if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-hero-'+theme+'.png'})
       await p.click('#siteThemeToggle')
     }
+    await p.click('#siteThemeToggle')
+    await p.evaluate(()=>localStorage.setItem('aurora.portrait.v1','igloo'))
     await panel.locator('a').click()
     await p.waitForSelector('.cal-day-cell')
+    assert.equal(await p.getAttribute('html','data-theme'),'dark')
+    assert.equal(await p.getAttribute('#themeSelector [aria-checked=true]','data-theme-choice'),'dark')
+    await p.evaluate(()=>document.querySelector('#themeSelector [data-theme-choice=system]').click())
+    assert.equal(await p.getAttribute('html','data-theme'),null)
+    if(width<=768) {
+      const row = await p.locator('#calMobileUpcomingList .cal-upcoming-item').first().elementHandle()
+      await p.setViewportSize({width,height:812})
+      await p.waitForTimeout(260)
+      assert(await row.evaluate(el=>el.isConnected),'Mobile browser chrome should not rebuild the list')
+      await p.setViewportSize({width,height:870})
+    }
     await p.waitForTimeout(400)
     assert.equal(await p.locator('#auroraDemoBar .demo-bar-pill').innerText(),'Demo')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
@@ -196,6 +209,12 @@ async function test(engine,width) {
         const scene=document.documentElement.dataset.theme==='dark'?'aurora-night.webp':'polar-morning.webp'
         if(!sky.backgroundImage.includes("rgba(0, 0, 0, 0.06)"))throw Error("Missing calendar panorama shade")
         if(!sky.backgroundImage.includes(scene))throw Error('Wrong calendar panorama '+sky.backgroundImage)
+        if(innerWidth<=768) {
+          const panel=getComputedStyle(document.querySelector('#calMobileUpcomingCard'))
+          const alpha=Number(panel.backgroundColor.match(/, ([\d.]+)\)$/)?.[1])
+          if(!(alpha>=.72 && alpha<1))throw Error('Upcoming card fill '+panel.backgroundColor)
+          if(!(panel.backdropFilter || panel.webkitBackdropFilter || '').includes('blur('))throw Error('Missing upcoming card blur')
+        }
         const today=document.querySelector('#calendarGrid .is-today')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
         if(innerWidth>=1024){
@@ -322,6 +341,9 @@ async function test(engine,width) {
           return Math.abs(a.left+a.right-b.left-b.right)<4 && Math.abs(a.left+a.right-innerWidth)<24
         }))
         assert.equal(await p.locator('#northPortrait input').count(),0)
+        assert.equal(await p.locator('#northPortrait button').count(),6)
+        assert.equal(await p.locator('#northPortrait [data-icon=igloo]').count(),0)
+        assert.equal(await p.evaluate(()=>localStorage.getItem('aurora.portrait.v1')),'')
         assert.equal(await p.locator('#northPortrait button').first().textContent().then(t=>t.slice(-4)),'Harf')
         assert.equal(await p.getAttribute('#northPortrait [data-icon=""]','aria-pressed'),'true')
         await p.click('#northPortrait [data-icon=bear]')
@@ -334,6 +356,10 @@ async function test(engine,width) {
       if(view==='settings') for (const theme of ['dark','light','system']) {
         await p.locator('#themeSelector [data-theme-choice="'+theme+'"]').click()
         await p.waitForFunction(t=>document.documentElement.dataset.themeChoice===t,theme)
+        const selected=p.locator('#themeSelector [aria-checked=true]')
+        assert.equal(await selected.getAttribute('data-theme-choice'),theme)
+        assert.equal(await selected.evaluate(el=>getComputedStyle(el,'::after').visibility),'visible')
+        assert.equal(await p.evaluate(()=>localStorage.getItem('auroraSiteTheme')),theme)
       }
       if(view==='aurora-ai') {
         await p.waitForSelector('.ai-hub-shell')

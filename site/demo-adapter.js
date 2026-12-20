@@ -140,7 +140,7 @@
 
   function snapshotState() {
     return {
-      userSettings: { ..._db.userSettings, hasApiKey: true, aiKeyVerified: true, nvidiaApiKey: "" },
+      userSettings: { ..._db.userSettings, theme: window.AuroraWebTheme.choice, hasApiKey: true, aiKeyVerified: true, nvidiaApiKey: "" },
       items: _db.items.map((x) => ({ ...x })),
       habitProfile: { ...(_db.habitProfile || {}) },
       dailyAiCache: _db.dailyAiCache ? { ..._db.dailyAiCache } : null,

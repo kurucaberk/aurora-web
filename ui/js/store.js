@@ -161,7 +161,6 @@ class DataStoreClass {
       const settingsChanged = prevSettingsJson !== nextSettingsJson;
 
       localStorage.setItem("auraSqliteMigrated", "1");
-      try { localStorage.setItem("auroraThemeCache", remoteSettings.theme || "system"); } catch (_) {}
       if (Array.isArray(remote.drawerItems)) {
         window.__AURORA_DRAWER_ITEMS__ = remote.drawerItems;
       }
@@ -176,7 +175,7 @@ class DataStoreClass {
       }
 
       if (settingsChanged) {
-        ThemeManager.apply(this.state.userSettings.theme);
+        ThemeManager.apply();
         const nameInput = $("settingNameInput");
         if (nameInput && document.activeElement !== nameInput) {
           nameInput.value = this.state.userSettings.name;
@@ -203,7 +202,7 @@ class DataStoreClass {
   updateUserSettings(partial, { immediate = false } = {}) {
     const changedKeys = Object.keys(partial || {});
     this.state.userSettings = { ...this.state.userSettings, ...partial };
-    if (partial && partial.theme) { try { localStorage.setItem("auroraThemeCache", partial.theme); } catch (_) {} }
+    if (partial?.theme) window.AuroraWebTheme.set(partial.theme);
     this._save(immediate);
     this._notify("settings", changedKeys);
 

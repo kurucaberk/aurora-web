@@ -59,14 +59,12 @@ const CalendarView = {
     });
     this.bindForm();
 
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-      if (Router.currentView !== "calendar") return;
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (Router.currentView === "calendar" && window.innerWidth <= 768) this.renderMobileUpcoming();
-      }, 180);
-    }, { passive: true });
+    // Browser chrome changes the viewport height during touch scrolling.
+    window.matchMedia("(max-width: 768px)").addEventListener("change", ({ matches }) => {
+      if (!matches) return;
+      if (Router.currentView === "calendar") this.renderMobileUpcoming();
+      else ViewScheduler.markDirty("calendar");
+    });
 
     if (Router.currentView === "calendar") {
       ViewScheduler.dirty.calendar = false;
@@ -904,8 +902,7 @@ const CalendarView = {
       frag.appendChild(btn);
     });
 
-    listEl.innerHTML = "";
-    listEl.appendChild(frag);
+    listEl.replaceChildren(frag);
   },
 
   weekStart() {

@@ -8,8 +8,15 @@ const SettingsView = {
     card.className = "settings-card";
     card.innerHTML = '<h3>Profil resmi <span class="portrait-preview" aria-hidden="true"></span></h3><div class="portrait-list" role="group" aria-label="Profil resmi seç"></div><small role="status">Yalnızca bu cihazda saklanır.</small>';
     stack.prepend(card);
-    const names = ["Kardan adam","İglo","Ren geyiği","Kurt","Kutup tilkisi","Kutup ayısı","Harf"];
-    const keys = ["snow","igloo","deer","wolf","fox","bear",""];
+    // Sprite cells are independent of the order of the buttons.
+    const choices = [
+      { id: "", name: "Harf" },
+      { id: "snow", name: "Kardan adam", cell: 0, legacy: "☃️" },
+      { id: "deer", name: "Ren geyiği", cell: 2, legacy: "🦌" },
+      { id: "wolf", name: "Kurt", cell: 3, legacy: "🐺" },
+      { id: "fox", name: "Kutup tilkisi", cell: 4, legacy: "🦊" },
+      { id: "bear", name: "Kutup ayısı", cell: 5, legacy: "🐻‍❄️" }
+    ];
     const key = "aurora.portrait.v1";
     const preview = card.querySelector(".portrait-preview");
     const list = card.querySelector(".portrait-list");
@@ -20,17 +27,26 @@ const SettingsView = {
       icon.setAttribute("aria-hidden","true");
       return icon;
     }
-    function paint(i) {
+    function paint({ id, cell }) {
       profile.querySelector(".north-avatar")?.remove();
-      profile.classList.toggle("has-portrait",i<6);
+      profile.classList.toggle("has-portrait", Boolean(id));
       preview.replaceChildren();
-      if(i<6){preview.append(portrait(i));profile.append(portrait(i));}
-      Array.from(list.children).forEach((b,n)=>b.setAttribute("aria-pressed",String(b.dataset.icon===keys[i])));
+      if (id) {
+        preview.append(portrait(cell));
+        profile.append(portrait(cell));
+      }
+      for (const button of list.children) {
+        button.setAttribute("aria-pressed", String(button.dataset.icon === id));
+      }
     }
-    names.forEach((name,i)=>{
-      const b=document.createElement("button");
-      b.type="button";b.title=name;b.setAttribute("aria-label",name);b.dataset.icon=keys[i];
-      if(i<6) b.append(portrait(i));
+    choices.forEach(choice => {
+      const { id, name, cell } = choice;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = name;
+      b.setAttribute("aria-label", name);
+      b.dataset.icon = id;
+      if (id) b.append(portrait(cell));
       else {
         const glyph=document.createElement("span");
         glyph.className="portrait-letter";
@@ -42,12 +58,11 @@ const SettingsView = {
       caption.textContent=name;
       b.append(caption);
       b.onclick=()=>{
-        paint(i);
-        try{localStorage.setItem(key,keys[i]);card.querySelector("small").textContent=name+" seçildi.";}
+        paint(choice);
+        try{localStorage.setItem(key,id);card.querySelector("small").textContent=name+" seçildi.";}
         catch{card.querySelector("small").textContent="Seçim yalnızca bu oturumda geçerli.";}
       };
-      if (i === 6) list.prepend(b);
-      else list.append(b);
+      list.append(b);
     });
     list.addEventListener("keydown",event=>{
       const target=event.target.closest("button");
@@ -59,17 +74,13 @@ const SettingsView = {
       event.preventDefault();
       buttons[(next+buttons.length)%buttons.length].focus();
     });
-    let i=6;
-    try{
-      const old=localStorage.getItem(key)||"";
-      i=keys.indexOf(old);
-      if(i<0){
-        i=["☃️","igloo","🦌","🐺","🦊","🐻‍❄️"].indexOf(old);
-        if(i<0)i=6;
-        localStorage.setItem(key,keys[i]);
-      }
-    }catch{}
-    paint(i);
+    let selected = choices[0];
+    try {
+      const old = localStorage.getItem(key) || "";
+      selected = choices.find(item => item.id === old || item.legacy === old) || choices[0];
+      if (old !== selected.id) localStorage.setItem(key, selected.id);
+    } catch {}
+    paint(selected);
   },
   _lastRoleRenderSig: null,
 

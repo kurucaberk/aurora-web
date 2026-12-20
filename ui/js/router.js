@@ -1,15 +1,4 @@
 const ThemeManager = {
-  _mediaBound: false,
-
-  resolve(theme) {
-    if (theme === "system") {
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    return theme === "dark" ? "dark" : "light";
-  },
-
   ensureSystemOption() {
     const container = $("themeSelector");
     if (!container || container.querySelector('[data-theme-choice="system"]')) return;
@@ -54,26 +43,15 @@ const ThemeManager = {
   },
 
   initSystemListener() {
-    if (this._mediaBound || !window.matchMedia) return;
-    this._mediaBound = true;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (DataStore.getUserSettings().theme === "system") {
-        this.apply("system");
-      }
-    };
-    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
-    else if (typeof mq.addListener === "function") mq.addListener(onChange);
+    window.addEventListener("aurora:themechange", () => {
+      // Mirror the preference without writing another tab's data back to storage.
+      DataStore.getUserSettings().theme = window.AuroraWebTheme.choice;
+      this.apply();
+    });
   },
 
-  apply(theme) {
-    const choice = theme === "dark" || theme === "system" ? theme : "light";
-    const effective = this.resolve(choice);
-    const root = document.documentElement;
-    root.dataset.themeChoice = choice;
-    root.style.colorScheme = effective;
-    if (effective === "dark") document.documentElement.setAttribute("data-theme", "dark");
-    else document.documentElement.removeAttribute("data-theme");
+  apply() {
+    const choice = window.AuroraWebTheme.choice;
     document.querySelectorAll("#themeSelector .theme-option").forEach((btn) => {
       const sel = btn.dataset.themeChoice === choice;
       btn.classList.toggle("is-selected", sel);
@@ -84,11 +62,10 @@ const ThemeManager = {
   set(theme) {
     if (theme !== "light" && theme !== "dark" && theme !== "system") return;
     DataStore.updateUserSettings({ theme });
-    this.apply(theme);
   },
 
   toggle() {
-    const effective = this.resolve(DataStore.getUserSettings().theme);
+    const effective = document.documentElement.style.colorScheme;
     this.set(effective === "dark" ? "light" : "dark");
   },
 };
@@ -110,17 +87,7 @@ const PerfManager = {
   },
 
   init() {
-    let idle;
     const root = document.documentElement;
-    const pause = () => {
-      if (!idle) root.classList.add("demo-scrolling");
-      clearTimeout(idle);
-      idle = setTimeout(() => {
-        root.classList.remove("demo-scrolling");
-        idle = null;
-      }, 180);
-    };
-    document.addEventListener("scroll", pause, {passive:true, capture:true});
     // An inactive tab can miss the style flush that normally pauses CSS
     // animations. Save their local times before the browser freezes the page.
     const layers = "#seasonalStarfield canvas, #seasonalAuroraTopGlow canvas, #seasonalGarland .starlight, #winterPendants";
@@ -378,10 +345,7 @@ const ClockManager = {
       return;
     }
     // Some WebKit versions defer MediaQueryList events while a window is idle.
-    const root = document.documentElement;
-    if (root.dataset.themeChoice === "system" && ThemeManager.resolve("system") !== root.style.colorScheme) {
-      ThemeManager.apply("system");
-    }
+    window.AuroraWebTheme.refreshSystem();
     const now = new Date();
     const today = DateUtils.toLocalDateStr(now);
     const isHomeVisible = forceDom || !Router.currentView || Router.currentView === "home";

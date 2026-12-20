@@ -168,8 +168,7 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
   #seasonalAuroraTopGlow canvas:nth-child(3) {animation-duration:71s;animation-delay:-14s}
   #seasonalStarfield canvas {top:0;animation:crystalFall var(--fall) linear var(--offset) infinite}
 }
-html:is(.is-switching-view,.is-aurora-ai-view,.prefs-open,.desktop-sleeping) :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas,
-html.demo-scrolling :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas {animation-play-state:paused}
+html:is(.is-switching-view,.is-aurora-ai-view,.prefs-open,.desktop-sleeping) :is(#seasonalStarfield,#seasonalAuroraTopGlow) canvas {animation-play-state:paused}
 html:root:root body #seasonalAuroraTopGlow {opacity:1!important;background:linear-gradient(90deg,#021327bd,transparent 82%),url(../../site/aurora-night.webp?v=fjord1) center 45% /cover!important;mask-image:linear-gradient(black 27%,transparent);-webkit-mask-image:linear-gradient(black 27%,transparent)}
 html:root body #seasonalAuroraTopGlow canvas {opacity:.36}
 #northWeek .week-short {display:none}
@@ -297,7 +296,7 @@ html:root body .sidebar #seasonalGarland canvas {position:absolute;inset:0}
  html:root body #seasonalAuroraTopGlow canvas:nth-child(3){animation-duration:19s;animation-delay:-5s}
 }
 @keyframes lantern {0%{opacity:.15}48%{opacity:.89}75%{opacity:.48}100%{opacity:1}}
-html:is(.demo-scrolling,.desktop-sleeping,.prefs-open,.is-switching-view) #seasonalGarland .starlight{animation-play-state:paused}
+html:is(.desktop-sleeping,.prefs-open,.is-switching-view) #seasonalGarland .starlight{animation-play-state:paused}
 @media(min-width:769px){
  html:root body .sidebar-footer .nav-item[data-view=settings] {display:flex;justify-content:center;align-items:center;gap:0}
  html:root body .sidebar-footer .profile-initials {width:100%;text-align:center}
@@ -632,6 +631,14 @@ html:root:root:root body #seasonalAuroraTopGlow{
  --scene-shade:linear-gradient(rgb(0 0 0 / 6%),rgb(0 0 0 / 6%));
  background-size:cover!important;background-position:center,center,54% 55%!important;
  -webkit-mask-image:none!important;mask-image:none!important
+}
+/* Keep the panorama's crop fixed as the mobile address bar collapses. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html.demo-app:root:root:root body :is(#seasonalAuroraTopGlow, #seasonalStarfield) {
+    inset: 0 0 auto !important;
+    height: 100vh !important;
+    height: 100lvh !important;
+  }
 }
 html:root:root:root body .sidebar .nav-list .nav-item{color:var(--text);border-radius:999px}
 html:root:root:root body .sidebar .nav-list .nav-item.is-active{
@@ -1865,14 +1872,12 @@ html:root:root body :is(
 
 html:root:root body :is(
   .plan-mini-item,
-  .theme-option,
   .segmented-control,
   .weekday-chip,
   .role-sub-item,
   .shortcut-row,
   .desktop-toggle-row,
   .desktop-vault-path,
-  .cal-upcoming-item,
   .ai-plan-item,
   .portrait-list button,
   .maintenance-row button,
@@ -1880,6 +1885,55 @@ html:root:root body :is(
 ) {
   background-color: var(--lg-subsurface) !important;
   border-color: var(--lg-field-edge) !important;
+}
+
+#themeSelector .theme-option {
+  min-width: 0;
+  color: var(--text);
+  border-color: var(--lg-field-edge);
+  background-color: var(--lg-subsurface);
+}
+#themeSelector .theme-option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#themeSelector .theme-option::after {
+  content: "✓";
+  visibility: hidden;
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 700;
+}
+#themeSelector .theme-option[aria-checked="true"]::after { visibility: visible; }
+#themeSelector .theme-option[aria-checked="true"],
+#calMobileUpcomingCard .cal-upcoming-item:is(:active, .is-selected-day) {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 14%, var(--lg-subsurface));
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+@media (max-width: 768px) {
+  /* One frosted layer for the whole list, without per-row blur. */
+  #calMobileUpcomingCard {
+    background-color: rgba(var(--glass-base), .78);
+    background-image: var(--glass-sheen);
+    border-color: var(--glass-edge);
+    border-radius: var(--glass-radius);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  #calMobileUpcomingCard .cal-upcoming-item,
+  #calMobileUpcomingCard .cal-upcoming-date:not(.is-today) {
+    background-color: var(--lg-subsurface);
+    border-color: var(--lg-field-edge);
+  }
 }
 
 html:root:root body .today-progress-bar {
@@ -2443,8 +2497,6 @@ html:root:root body :is(
   .cal-tl-block,
   .cal-tl-sel-btn,
   .cal-tl-strip-action,
-  .cal-upcoming-date,
-  .cal-mobile-upcoming,
   .aurora-chat-input
 ) {
   background-color: var(--lg-landing-soft) !important;

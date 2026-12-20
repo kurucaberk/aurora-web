@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safeInit("ThemeManager", () => {
     ThemeManager.ensureSystemOption();
     ThemeManager.initSystemListener();
-    ThemeManager.apply(DataStore.getUserSettings().theme);
+    ThemeManager.apply();
   });
   safeInit("StripPrioStars", () => stripPriorityStarsInDom(document));
   safeInit("AiProfileManager", () => AiProfileManager.init());
