@@ -160,8 +160,6 @@ html.web-app #view-aurora-ai {width:100%;max-width:none}
     .cal-mobile-dots .is-note {background:var(--secondary)}
   }
 }
-/* Keep animated seasonal layers out of the full-height AI viewport. */
-.prefs-open #seasonalStarfield,
 .prefs-open .seasonal-snow-cap {display:none!important}
 .prefs-open #aiHubPrefsBody {
   will-change:scroll-position;

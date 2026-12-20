@@ -1,6 +1,53 @@
 const assert=require('node:assert/strict')
 const { chromium, webkit }=require('playwright')
 const base=process.env.BASE_URL || 'http://127.0.0.1:8000/'
+async function checkWeekInChat(page) {
+  await page.waitForSelector("#aiHubInput");
+  await page.waitForFunction(()=>!document.documentElement.classList.contains("is-switching-view"));
+  await page.evaluate(async()=>{
+    for (const id of ["seasonalStarfield","seasonalAuroraTopGlow"]) {
+      const el=document.getElementById(id);
+      if (!el.getClientRects().length || getComputedStyle(el).visibility==="hidden") throw Error("Missing "+id);
+      const motion=el.querySelector("canvas").getAnimations()[0];
+      if (!motion || motion.playState!=="running") throw Error("Paused "+id);
+      const t=motion.currentTime;
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      if (!(motion.currentTime>t)) throw Error("Frozen "+id);
+    }
+    const css=getComputedStyle(document.querySelector(".ai-hub-shell"));
+    if(!css.backgroundColor.startsWith("rgba(") || !(css.backdropFilter || css.webkitBackdropFilter || "").includes("blur(2px)")) {
+      throw Error("AI glass "+css.backgroundColor+" "+(css.backdropFilter||css.webkitBackdropFilter));
+    }
+    const sunday=new Date(2026,11,27);
+    const plan=WeekPlan.suggest("Gelecek haftayı vize haftası olarak işaretle",sunday);
+    if (plan?.date!=="2026-12-28" || plan.endDate!=="2027-01-03" || WeekPlan.dates({...plan,endDate:"2027-01-04"})) throw Error("Wrong year boundary");
+    if (WeekPlan.suggest("Gelecek hafta salı final sınavı ekle") ||
+        WeekPlan.suggest("Öbür hafta final haftası mı?") ||
+        WeekPlan.suggest("Bu hafta final haftası, işaretleme")) throw Error("Unexpected week proposal");
+  });
+  const count = () => page.evaluate(()=>DataStore.getAllItems().filter(i=>i.title==="Final haftası" && !i.time && i.type==="event").length);
+  const before=await count();
+  await page.fill("#aiHubInput","öbür haftam final haftası işaret o haftayı");
+  await page.click("#aiHubSendBtn");
+  const btn=page.locator('#aiHubMessages [data-week-start="2026-12-21"]').last();
+  await btn.waitFor({state:"visible",timeout:5000});
+  assert.match(await btn.innerText(),/21 Aralık 2026.*27 Aralık 2026.*7 gün/);
+  assert.equal(await count(),before);
+  await btn.click();
+  await page.waitForFunction(()=>document.querySelector("#aiHubMessages [data-week-start][data-saved]"));
+  assert.equal(await count(),before+7);
+  await page.evaluate(async()=>{
+    const plan=AuroraAiHub.messages.at(-1).actions[0];
+    if ((await DataStore.createWeek(plan))?.length!==0) throw Error("Duplicate week");
+    for (const day of WeekPlan.dates(plan)) {
+      if (DataStore.getItemsByDate(day).filter(i=>i.title===plan.title && !i.time).length!==1) throw Error("Missing day "+day);
+    }
+  });
+  await btn.click();
+  await page.waitForSelector("#view-calendar.is-active");
+  assert.equal(await page.evaluate(()=>CalendarView.selectedDate),"2026-12-21");
+}
+
 async function checkSnow(page, reduced) {
   const counts = await page.evaluate(still => {
     const field = document.getElementById("seasonalStarfield");
@@ -579,6 +626,7 @@ async function test(engine,width) {
         await p.locator('#cmdOverlay').waitFor({state:'hidden'})
       }
     }
+    await checkWeekInChat(p)
     assert.deepEqual(errors,[])
     const tasks = await p.evaluate(()=>window.tasks)
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')

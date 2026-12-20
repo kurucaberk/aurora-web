@@ -719,6 +719,23 @@ ${listTxt}${conflictHint}
     },
 
     items: {
+      createWeek: async (week) => {
+        const dates = WeekPlan.dates(week);
+        if (!dates) return {ok:false};
+        const title = week.title.trim();
+        const existing = new Set(_db.items.filter(it=>it.type==="event" && !it.time &&
+          foldTr(it.title.trim())===foldTr(title)).map(it=>it.date));
+        const items = dates.filter(date=>!existing.has(date)).map(date=>({
+          id:"item_"+crypto.randomUUID(), date, title, type:"event", time:"", content:"",
+          shortLabel:title.slice(0,18), priority:0, completed:false, tags:[], source:"ai-hub",
+          durationMin:60, updatedAt:new Date().toISOString()
+        }));
+        if (items.length) {
+          _db.items.unshift(...items);
+          persist();
+        }
+        return {items};
+      },
       create: async (item) => {
         const idx = _db.items.findIndex((x) => x.id === item.id);
         if (idx >= 0) _db.items[idx] = { ...item };
@@ -875,9 +892,11 @@ ${listTxt}${conflictHint}
           ],
         };
       },
-      chat: async ({ message = "", sessionId = "", imageDataUrls = [] } = {}) => {
+      chat: async ({ message = "", sessionId = "", imageDataUrls = [], weekPlan } = {}) => {
         const imgsCount = Array.isArray(imageDataUrls) ? imageDataUrls.length : 0;
-        const result = buildDemoChatReply(message, imgsCount);
+        const result = !imgsCount && WeekPlan.dates(weekPlan)
+          ? {reply:weekPlan.title+" için pazartesiden pazara 7 günü hazırladım. Aşağıdan takvimine ekleyebilirsin.", actions:[weekPlan]}
+          : buildDemoChatReply(message, imgsCount);
         const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
         const instructions = foldTr(aiPersonalInstructions || "");
         if (aiTone === "concise" || /kisa|ozet/.test(instructions)) {
