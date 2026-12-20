@@ -91,10 +91,20 @@ const PerfManager = {
     const layers = "#seasonalStarfield canvas, #seasonalAuroraTopGlow canvas, #seasonalGarland .starlight, #winterPendants";
     let suspended = false;
     let frames = [];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    // A CSS animation resumed via play() can outlive its media rule. Release
+    // those playback overrides too when the OS requests a still scene.
+    reduced.addEventListener("change", () => {
+      if (!reduced.matches) return;
+      frames = [];
+      for (const layer of document.querySelectorAll(layers)) {
+        for (const motion of layer.getAnimations?.() || []) motion.cancel();
+      }
+    });
     const setSuspended = hidden => {
       if (hidden === suspended) return;
       suspended = hidden;
-      if (hidden) {
+      if (hidden && !reduced.matches) {
         for (const layer of document.querySelectorAll(layers)) {
           for (const motion of layer.getAnimations?.() || []) {
             if (motion.currentTime != null && motion.playState === "running") {
@@ -105,7 +115,7 @@ const PerfManager = {
         }
       }
       root.classList.toggle("desktop-sleeping", hidden);
-      if (hidden) return;
+      if (hidden || reduced.matches) return;
       for (const [motion, time] of frames) {
         if (motion.playState !== "idle" && motion.effect?.target?.isConnected) {
           // WebKit may keep a CSS animation paused after a seek. Explicitly

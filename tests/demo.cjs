@@ -243,9 +243,11 @@ async function test(engine,width) {
     })
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
-    await p.waitForFunction(()=>getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='none')
+    await p.waitForFunction(()=>[...document.querySelectorAll('#seasonalStarfield canvas')].every(el=>
+      getComputedStyle(el).animationName==='none' && el.getAnimations().length===0))
     await checkSnow(p,true)
     await p.emulateMedia({reducedMotion:'no-preference'})
+    await p.waitForFunction(()=>document.querySelector('#seasonalStarfield [data-depth=near]').getAnimations().length===2)
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})
     let glass
     await p.evaluate(async()=>{
