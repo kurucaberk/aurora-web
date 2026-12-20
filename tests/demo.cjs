@@ -216,6 +216,9 @@ async function test(engine,width) {
           if(!(panel.backdropFilter || panel.webkitBackdropFilter || '').includes('blur('))throw Error('Missing upcoming card blur')
         }
         const today=document.querySelector('#calendarGrid .is-today')
+        if(today.querySelector('.cal-today-dot') || !['none','normal'].includes(getComputedStyle(today.querySelector('.cal-day-num-group'),'::after').content))throw Error('Legacy dot')
+        const ring=today.querySelector('.cal-today-ring')
+        if(!ring || getComputedStyle(ring).animationName!=='auroraToday' || getComputedStyle(ring).pointerEvents!=='none')throw Error('Today ring')
         if(!['none','normal'].includes(getComputedStyle(today,'::before').content))throw Error('Unexpected stripe on current day')
         if(innerWidth>=1024){
           const more=document.querySelector('#calendarGrid .is-today .cal-pill-more')
@@ -253,6 +256,13 @@ async function test(engine,width) {
     await p.click('[data-cal-mode="week"]')
     assert.equal(await p.locator('#northWeek button').count(),7)
     assert.equal(await p.locator('#northWeek .week-count').count(),7)
+    assert.equal(await p.locator('#northWeek [aria-current=date] .cal-today-ring').count(),1)
+    const weekAlpha=await p.locator('#northWeek button[aria-pressed=false]').first().evaluate(el=>{
+      const css=getComputedStyle(el)
+      if(!(css.backdropFilter || css.webkitBackdropFilter || '').includes('blur('))throw Error('Missing week glass')
+      return Number(css.backgroundColor.match(/, ([\d.]+)\)$/)?.[1])
+    })
+    assert(weekAlpha>.45 && weekAlpha<.7)
     if(process.env.CI)await p.screenshot({path:engine.name()+'-'+width+'-week.png'})
     await p.click('#northWeek button[data-date="2026-12-20"]')
     await p.click('#calNextBtn')
@@ -396,6 +406,12 @@ async function test(engine,width) {
         }
         await p.click('#aiHubOpenPrefsBtn')
         await p.waitForSelector('#aiHubPrefsBody')
+        const prefsAlpha=await p.locator('#aiHubPrefsDrawer').evaluate(el=>{
+          const css=getComputedStyle(el)
+          if(!(css.backdropFilter || css.webkitBackdropFilter || '').includes('blur('))throw Error('Missing panel glass')
+          return Number(css.backgroundColor.match(/, ([\d.]+)\)$/)?.[1])
+        })
+        assert(prefsAlpha>weekAlpha && prefsAlpha<.9)
         assert(await p.locator('#seasonalAuroraTopGlow').isVisible())
         const draft = p.locator('#aiPersonalInstrInput')
         await draft.fill('Önce yaklaşan planları göster.')
@@ -422,6 +438,8 @@ async function test(engine,width) {
         await p.click('#aiProfileSaveBtn')
         await p.waitForFunction(()=>!document.getElementById('aiProfileSaveBtn').disabled && DataStore.getUserSettings().aiTone==='motivating')
         await p.click('#aiHubClosePrefsBtn')
+        await p.locator('#aiHubPrefsBackdrop').waitFor({state:'hidden'})
+        assert(await p.locator('#aiHubPrefsBackdrop').evaluate(el=>el.inert))
         // Check untrusted text separately so fixtures never enter a saved conversation.
         assert(await p.evaluate(()=>{
           const content = 'Yarın için plan <img src=x>'
