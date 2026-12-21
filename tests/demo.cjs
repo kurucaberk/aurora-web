@@ -32,13 +32,11 @@ async function checkWeekInChat(page) {
   await page.click("#aiHubSendBtn");
   const btn=page.locator('#aiHubMessages [data-week-start="2026-12-21"]').last();
   await btn.waitFor({state:"visible",timeout:5000});
-  assert.match(await btn.innerText(),/21 Aralık 2026.*27 Aralık 2026.*7 gün/);
-  assert.equal(await count(),before);
-  await btn.click();
-  await page.waitForFunction(()=>document.querySelector("#aiHubMessages [data-week-start][data-saved]"));
+  assert.match(await btn.innerText(),/21\.12\.2026.*27\.12\.2026/);
+  assert.equal(await btn.getAttribute("data-saved"), "true");
   assert.equal(await count(),before+7);
   await page.evaluate(async()=>{
-    const plan=AuroraAiHub.messages.at(-1).actions[0];
+    const plan={...AuroraAiHub.messages.at(-1).actions[0],op:"addWeek"};
     if ((await DataStore.createWeek(plan))?.length!==0) throw Error("Duplicate week");
     for (const day of WeekPlan.dates(plan)) {
       if (DataStore.getItemsByDate(day).filter(i=>i.title===plan.title && !i.time).length!==1) throw Error("Missing day "+day);
@@ -47,6 +45,14 @@ async function checkWeekInChat(page) {
   await btn.click();
   await page.waitForSelector("#view-calendar.is-active");
   assert.equal(await page.evaluate(()=>CalendarView.selectedDate),"2026-12-21");
+  await page.click('.nav-item[data-view="aurora-ai"]');
+  await page.waitForFunction(()=>!document.documentElement.classList.contains("is-switching-view"));
+  assert.equal(await page.locator("#aiHubMessages .ai-hub-msg").last().evaluate(el=>getComputedStyle(el).animationName),"none");
+  await page.fill("#aiHubInput","hepsini kaldır");
+  await page.click("#aiHubSendBtn");
+  await page.waitForFunction(()=>!AuroraAiHub.sending);
+  assert.equal(await count(),before);
+  assert.match(await page.locator("#aiHubMessages .ai-hub-msg").last().innerText(),/7 kaydı kaldırdım/);
 }
 
 async function checkSnow(page, reduced) {
@@ -195,12 +201,19 @@ async function test(engine,width) {
       await panel.locator('.tour-image').click()
       await p.waitForSelector('#imageViewer[open]')
       await p.locator('#imageViewer img').evaluate(e=>e.decode())
-      assert.match(await panel.locator('img').getAttribute('src'),/-dark\.jpg$/)
+      assert.match(await panel.locator('img').getAttribute('src'),/-light\.jpg\?v=342$/)
+      for (const mode of ['dark','light']) {
+        await p.evaluate(m=>window.AuroraWebTheme.set(m),mode)
+        await p.locator('#imageViewer img').evaluate(e=>e.decode())
+        assert.equal(await p.locator('#imageViewer img').getAttribute('data-screen'),(await panel.getAttribute('id')).slice(5))
+        assert(await p.locator('#imageViewer img').evaluate((e,m)=>e.src.endsWith('-'+m+'.jpg?v=342') && e.naturalWidth===1360,mode))
+      }
       await p.click('#imageViewer button')
     }
     await choices.first().click()
     for (const theme of ['light','dark']) {
-      assert(await panel.locator('img').evaluate(e=>e.naturalWidth>0 && e.src.endsWith('-dark.jpg')))
+      await panel.locator('img').evaluate(e=>e.decode())
+      assert(await panel.locator('img').evaluate((e,t)=>e.naturalWidth>0 && e.src.endsWith('-'+t+'.jpg?v=342'),theme))
       await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
       assert(await p.evaluate(()=>{
         const nav=document.querySelector('.site-nav'),style=getComputedStyle(nav)

@@ -21,7 +21,7 @@
       <div class="demo-bar-left">
         <img class="demo-mobile-icon" src="../aurora-logo.png" alt="Aurora" width="24" height="24" />
         <span class="demo-bar-pill">Demo<span data-demo-version title="Son masaüstü sürümü"></span></span>
-        <span class="demo-bar-note">Veriler bu tarayıcıda kalır • Örnek AI yanıtları • Kişisel veri girmeyin</span>
+        <span class="demo-bar-note">Örnek sohbetler bu tarayıcıda kalır. Kişisel veri girme.</span>
       </div>
       <div class="demo-bar-right">
         <button type="button" class="demo-bar-btn" id="demoResetBtn" title="Örnek verileri başlangıç hâline döndür"><span>Verileri </span>Sıfırla</button>
@@ -47,17 +47,13 @@
     card.innerHTML = `
       <div class="settings-row-header">
         <div class="card-title-group">
-          <span class="card-dot dot-accent"></span>
-          <span class="settings-label">AI Katmanı (Demo Modu)</span>
+<span class="settings-label">Aurora AI demosu</span>
         </div>
-        <span class="settings-hint">Web demoda tüm yapay zekâ özellikleri API anahtarı gerektirmeden örnek yanıtlarla çalışır.</span>
+        <span class="settings-hint">Örnek yanıtlarla sohbeti dene. Bunun için bir API anahtarı gerekmez.</span>
       </div>
       <div class="demo-ai-notice">
         <div>
-          <strong>Canlı Yapay Zekâ &amp; Yerel Kasa Masaüstünde:</strong>
-          Web demo tamamen tarayıcında çalışır ve harici API anahtarı almaz. Kendi ücretsiz NVIDIA NIM
-          anahtarınla canlı sohbet, çoklu görsel analizi ve Obsidian uyumlu <code>AuroraKasa</code> için
-          masaüstü uygulamasını indirebilirsin.
+          Masaüstü uygulamasında NVIDIA anahtarınla sohbet edebilir, görselden plan oluşturabilir ve kayıtlarını AuroraKasa’da saklayabilirsin.
         </div>
         <div class="demo-ai-notice-actions">
           <a class="btn-primary" href="${releaseURL()}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:7px 14px;font-size:12.5px;">Masaüstü Uygulamasını İndir</a>

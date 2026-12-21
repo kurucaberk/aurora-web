@@ -198,7 +198,7 @@
     const sessions = [
       {
         id: "demo_chat_1",
-        title: "Bugünkü Plan & Çakışma Özeti",
+        title: "Bugünkü planlarım",
         createdAt: nowIso,
         updatedAt: nowIso,
         messages: [
@@ -214,7 +214,7 @@
             id: "demo_m_2",
             role: "assistant",
             content:
-              `Hoş geldin! Bugün ${tSlotA}'daki "Proje Sunumu Hazırlığı" ile ${tSlotB}'daki "İstatistik Soru Çözümü" üst üste biniyor. Takvim → Günlük Akış görünümünden tek tıkla "Çakışmaları Çöz" diyebilir veya aşağıdan yarına ekstra bir tekrar bloğu ekleyebilirsin. (Demo Modu örnek yanıtıdır.)`,
+              `Bugün ${tSlotA} saatindeki **Proje Sunumu Hazırlığı** ile ${tSlotB} saatindeki **İstatistik Soru Çözümü** çakışıyor.\n\nTakvimde Gün görünümünü açıp Çakışmaları Çöz’ü seçebilirsin. İstersen yarına bir tekrar saati de ekleyebilirsin.`,
             actions: [
               {
                 op: "add",
