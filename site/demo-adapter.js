@@ -581,7 +581,7 @@
 
     if (imageCount > 0) {
       return {
-        reply: `${imageCount} görsel demo modunda incelendi! Örnek bir uçuş bileti ve ders programı tespit edildi; aşağıdaki butonlarla tek tıkla takvimine ekleyebilirsin. (Canlı NVIDIA Vision analizi masaüstü uygulamasında çalışır.)`,
+        reply: "Demoda gerçek görseller işlenmez. Aşağıdaki örnek uçuşu takvimine ekleyebilirsin.",
         actions: [
           {
             op: "add",
@@ -740,9 +740,11 @@ ${listTxt}${conflictHint}
       },
       create: async (item) => {
         const idx = _db.items.findIndex((x) => x.id === item.id);
-        if (idx >= 0) _db.items[idx] = { ...item };
-        else _db.items.unshift({ ...item });
-        persist();
+        const items = [..._db.items];
+        if (idx >= 0) items[idx] = { ...item };
+        else items.unshift({ ...item });
+        if (!saveStore({..._db,items})) return {ok:false};
+        _db.items = items;
         return { item };
       },
       update: async (id, item) => {
@@ -756,8 +758,9 @@ ${listTxt}${conflictHint}
         return { item: _db.items[idx] || item };
       },
       delete: async (id) => {
-        _db.items = _db.items.filter((x) => x.id !== id);
-        persist();
+        const items = _db.items.filter(x => x.id !== id);
+        if (items.length === _db.items.length || !saveStore({..._db,items})) return {deleted:false,id};
+        _db.items = items;
         return { deleted: true, id };
       },
     },

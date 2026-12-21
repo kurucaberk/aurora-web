@@ -555,6 +555,7 @@ const AIEngine = {
 
     testBtn?.addEventListener("click", async () => {
       if (!testBtn || !testResult) return;
+      updateStatus();
       testBtn.disabled = true;
       testBtn.textContent = "Bağlantı kontrol ediliyor…";
       testResult.style.display = "none";
@@ -567,8 +568,10 @@ const AIEngine = {
         });
         testResult.style.display = "block";
         if (data.ok) {
-          testResult.textContent = "Bağlantı kuruldu. Yanıt süresi " + data.latencyMs + " ms."; 
-          if (statusNote) statusNote.textContent = "Aurora AI kullanıma hazır.";
+          testResult.textContent = Number.isFinite(data.latencyMs)
+            ? "Bağlantı kuruldu. Yanıt süresi " + data.latencyMs + " ms."
+            : "Bağlantı kuruldu.";
+          if (statusNote) statusNote.textContent = keyInput.value.includes("••••") ? "Aurora AI kullanıma hazır." : "Bu anahtarı kullanmak için kaydet.";
           testResult.style.color = "var(--secondary)";
         } else {
           testResult.textContent = "Bağlantı kurulamadı. Anahtarını ve internet bağlantını kontrol et.";

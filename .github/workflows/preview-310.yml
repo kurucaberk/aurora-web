@@ -1,52 +1,42 @@
-name: Render Aurora tour
+name: Aurora browser checks
 on:
   push:
-    branches: ['release/ai-theme-f092770']
+    branches: ['release/**', 'main']
 permissions:
   contents: read
 jobs:
-  capture:
+  preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm install --no-save --no-package-lock playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
-          node tests/tour.cjs
-      - uses: actions/upload-artifact@v7
-        with:
-          name: tour-images
-          path: site/*.jpg
-          retention-days: 1
-  save:
-    needs: capture
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v7
-        with:
-          name: tour-images
-          path: site
-      - run: |
+          node tests/demo.cjs
+      - name: Verify public Pages files after deployment
+        if: github.ref == 'refs/heads/main'
+        run: |
           set -eu
-          for screen in calendar week home notes holidays aurora-ai; do
-            for mode in light dark; do
-              image="site/$screen-$mode.jpg"
-              test -s "$image"
-              file "$image" | grep '1360x858'
-              git add -- "$image"
+          for n in {1..20}; do
+            ok=yes
+            for file in index.html landing.css demo/index.html ui/css/north.css ui/css/views.css ui/css/glass.css ui/js/glass.js ui/js/seasonal.js ui/winter.svg site/demo-ui.js ui/polar-morning.webp ui/portraits.webp; do
+              curl --max-time 15 -fsSL "https://kurucaberk.github.io/aurora-web/$file?v=323a" -o /tmp/live && cmp "$file" /tmp/live || { ok=no; break; }
             done
+            if [ "$ok" = yes ]; then echo 'Public demo and landing assets verified'; exit 0; fi
+            sleep 10
           done
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh all twelve tour screens from the two demo themes"
-          git push origin HEAD:refs/heads/release/ai-theme-f092770
+          exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Aurora-preview
+          path: '*-*-*.png'
+          retention-days: 5
