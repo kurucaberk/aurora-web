@@ -20,11 +20,11 @@
   <meta property="og:image:alt" content="Aurora aylık takvimi ve seçilen günün planları" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <script src="site/theme.js?v=web-37"></script>
+  <script src="site/theme.js?v=ai342"></script>
   <link rel="stylesheet" href="ui/css/tokens.css" />
-  <link rel="stylesheet" href="landing.css?v=web-34" />
-  <link rel="stylesheet" href="ui/css/glass.css?v=web-39" />
-  <script src="ui/js/glass.js?v=web-39" defer></script>
+  <link rel="stylesheet" href="landing.css?v=ai342" />
+  <link rel="stylesheet" href="ui/css/glass.css?v=ai342" />
+  <script src="ui/js/glass.js?v=ai342" defer></script>
 </head>
 <body>
 
@@ -97,7 +97,7 @@
           <a href="demo/?v=web-40#calendar">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Takvim ekranını büyüt">
-          <img width="1360" height="858" src="site/calendar-dark.jpg" alt="Aurora koyu temada Takvim ekranı" loading="eager" />
+          <img width="1360" height="858" data-screen="calendar" src="site/calendar-light.jpg?v=342" alt="Aurora Takvim ekranı" loading="eager" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -108,7 +108,7 @@
           <a href="demo/?v=web-40&amp;mode=week#calendar">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Haftalık akışı büyüt">
-          <img width="1360" height="858" src="site/week-dark.jpg" alt="Koyu temada haftanın planları ve seçilen günün ayrıntıları" loading="lazy" />
+          <img width="1360" height="858" data-screen="week" src="site/week-light.jpg?v=342" alt="Haftanın planları ve seçilen günün ayrıntıları" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -119,7 +119,7 @@
           <a href="demo/?v=web-40#home">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Ana sayfa ekranını büyüt">
-          <img width="1360" height="858" src="site/home-dark.jpg" alt="Aurora koyu temada Ana sayfa ekranı" loading="lazy" />
+          <img width="1360" height="858" data-screen="home" src="site/home-light.jpg?v=342" alt="Aurora Ana sayfa ekranı" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -130,7 +130,7 @@
           <a href="demo/?v=web-40#notes">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Notlar ekranını büyüt">
-          <img width="1360" height="858" src="site/notes-dark.jpg" alt="Aurora koyu temada Notlar ekranı" loading="lazy" />
+          <img width="1360" height="858" data-screen="notes" src="site/notes-light.jpg?v=342" alt="Aurora Notlar ekranı" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -141,7 +141,7 @@
           <a href="demo/?v=web-40#holidays">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Tatiller ekranını büyüt">
-          <img width="1360" height="858" src="site/holidays-dark.jpg" alt="Aurora koyu temada Tatiller ekranı" loading="lazy" />
+          <img width="1360" height="858" data-screen="holidays" src="site/holidays-light.jpg?v=342" alt="Aurora Tatiller ekranı" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -152,7 +152,7 @@
           <a href="demo/?v=web-40#aurora-ai">Demoda aç ↗</a>
         </div>
         <button type="button" class="tour-image" aria-label="Aurora AI ekranını büyüt">
-          <img width="1360" height="858" src="site/aurora-ai-dark.jpg" alt="Aurora koyu temada Aurora AI ekranı" loading="lazy" />
+          <img width="1360" height="858" data-screen="aurora-ai" src="site/aurora-ai-light.jpg?v=342" alt="Aurora Aurora AI ekranı" loading="lazy" />
           <span aria-hidden="true">⤢</span>
         </button>
       </article>
@@ -208,8 +208,8 @@
             <div class="f-icon is-sage" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             </div>
-            <h3>Obsidian Uyumlu AuroraKasa</h3>
-            <p>Notlarını Markdown dosyaları olarak Obsidian’da aç. Takvimini <code>.ics</code> biçiminde başka uygulamalara taşı, verilerini JSON olarak yedekle.</p>
+            <h3>Dosyaların AuroraKasa’da</h3>
+            <p>Notlarını Markdown dosyaları olarak bilgisayarında sakla. Takvimini <code>.ics</code> biçiminde başka uygulamalara taşı, verilerini JSON olarak yedekle.</p>
           </article>
 
           <article class="feature-card">
@@ -252,7 +252,7 @@
               <span class="tag-pill is-accent">Windows ve macOS</span>
             </div>
             <ul class="check-list">
-              <li><strong>AuroraKasa</strong> ile notlarını Obsidian’la eşitle.</li>
+              <li>Notlarını <strong>AuroraKasa</strong> klasöründe sakla.</li>
               <li>Kendi NVIDIA NIM anahtarınla sohbet et ve görsellerden plan oluştur.</li>
               <li>Odaklanmak için Zen modunu aç ve Pomodoro süreni ayarla.</li>
               <li>Başka bir uygulamadayken klavye kısayoluyla Aurora’ya ulaş.</li>
@@ -314,9 +314,9 @@
     </div>
   </footer>
 
-  <script src="site/download.js?v=web-34" defer></script>
-  <script src="ui/js/seasonal.js?v=web-40" defer></script>
-  <script src="landing.js?v=web-37" defer></script>
-  <script src="site/release.js?v=web-34" defer></script>
+  <script src="site/download.js?v=ai342" defer></script>
+  <script src="ui/js/seasonal.js?v=ai342" defer></script>
+  <script src="landing.js?v=ai342" defer></script>
+  <script src="site/release.js?v=ai342" defer></script>
 </body>
 </html>

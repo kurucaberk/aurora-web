@@ -109,6 +109,7 @@
   function saveStore(state) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state, (key, value) => key === "nvidiaApiKey" ? undefined : value));
+      return true;
     } catch (_) {
       document.documentElement.classList.add("demo-volatile");
     }
@@ -580,7 +581,7 @@
 
     if (imageCount > 0) {
       return {
-        reply: `${imageCount} görsel demo modunda incelendi! Örnek bir uçuş bileti ve ders programı tespit edildi; aşağıdaki butonlarla tek tıkla takvimine ekleyebilirsin. (Canlı NVIDIA Vision analizi masaüstü uygulamasında çalışır.)`,
+        reply: "Demoda gerçek görseller işlenmez. Aşağıdaki örnek uçuşu takvimine ekleyebilirsin.",
         actions: [
           {
             op: "add",
@@ -599,10 +600,11 @@
     }
 
     if (/(sil|iptal|kaldir)/.test(folded)) {
-      const target = _db.items.find((it) => !it.completed && it.date >= today);
+      const matches = _db.items.filter(it => it.title && folded.includes(foldTr(it.title)));
+      const target = matches.length === 1 ? matches[0] : null;
       if (target) {
         return {
-          reply: `Demo takviminde eşleşen en yakın kayıt olarak "${target.title}" görünüyor. Aşağıdaki butona tıklayarak hemen silebilirsin.`,
+          reply: `“${target.title}” kaydını buldum. Silmek için aşağıdan onayla.`,
           actions: [
             {
               op: "delete",
@@ -616,7 +618,7 @@
           ],
         };
       }
-      return { reply: "Takviminde silinecek aktif bir kayıt bulunamadı.", actions: [] };
+      return { reply: "Hangi kaydı silmek istiyorsun? Başlığını ve tarihini yaz.", actions: [] };
     }
 
     if (/(calis|odak|blok|planla|ekle|toplanti)/.test(folded)) {
@@ -738,9 +740,11 @@ ${listTxt}${conflictHint}
       },
       create: async (item) => {
         const idx = _db.items.findIndex((x) => x.id === item.id);
-        if (idx >= 0) _db.items[idx] = { ...item };
-        else _db.items.unshift({ ...item });
-        persist();
+        const items = [..._db.items];
+        if (idx >= 0) items[idx] = { ...item };
+        else items.unshift({ ...item });
+        if (!saveStore({..._db,items})) return {ok:false};
+        _db.items = items;
         return { item };
       },
       update: async (id, item) => {
@@ -754,8 +758,9 @@ ${listTxt}${conflictHint}
         return { item: _db.items[idx] || item };
       },
       delete: async (id) => {
-        _db.items = _db.items.filter((x) => x.id !== id);
-        persist();
+        const items = _db.items.filter(x => x.id !== id);
+        if (items.length === _db.items.length || !saveStore({..._db,items})) return {deleted:false,id};
+        _db.items = items;
         return { deleted: true, id };
       },
     },
@@ -892,11 +897,54 @@ ${listTxt}${conflictHint}
           ],
         };
       },
-      chat: async ({ message = "", sessionId = "", imageDataUrls = [], weekPlan } = {}) => {
+      chat: async ({ message = "", sessionId = "", imageDataUrls = [], calendarPlan, undoLast } = {}) => {
         const imgsCount = Array.isArray(imageDataUrls) ? imageDataUrls.length : 0;
-        const result = !imgsCount && WeekPlan.dates(weekPlan)
-          ? {reply:weekPlan.title+" için pazartesiden pazara 7 günü hazırladım. Aşağıdan takvimine ekleyebilirsin.", actions:[weekPlan]}
-          : buildDemoChatReply(message, imgsCount);
+        if (!imgsCount && (calendarPlan || undoLast)) {
+          const next = structuredClone(_db);
+          const session = next.sessions.find(s=>s.id === sessionId);
+          if (!session) throw Error("Sohbet bulunamadı.");
+          const now = new Date().toISOString();
+          const added = [], removed = [], actions = [];
+          let reply;
+          if (undoLast) {
+            const receipt = session.messages.at(-1)?.actions?.[0];
+            if (["savedWeek","savedEvent"].includes(receipt?.op)) {
+              next.items = next.items.filter(item => {
+                const same = item.source==="ai-hub" && receipt.created.some(old =>
+                  old.id===item.id && JSON.stringify(old)===JSON.stringify(item));
+                if (same) removed.push(item.id);
+                return !same;
+              });
+            }
+            reply = removed.length ? "Son eklediğim "+removed.length+" kaydı kaldırdım. Diğer kayıtlarını korudum."
+              : "Geri alabileceğim bir kayıt bulamadım. Hiçbir şeyi silmedim. Hangi kaydı kastediyorsun?";
+          } else {
+            const {title,date,time="",endDate} = calendarPlan;
+            const event = calendarPlan.op==="addEvent";
+            const days = event ? [date] : WeekPlan.dates(calendarPlan);
+            if (!days || !title) throw Error("Geçersiz tarih.");
+            for (const day of days) {
+              if (next.items.some(it => it.type==="event" && it.date===day && (it.time||"")===time &&
+                foldTr(it.title.trim())===foldTr(title))) continue;
+              added.push({id:"item_"+crypto.randomUUID(), date:day, title, type:"event", time,
+                content:"", shortLabel:title.slice(0,18), priority:0, completed:false, tags:[],
+                source:"ai-hub", durationMin:60, updatedAt:now});
+            }
+            next.items.unshift(...added);
+            actions.push({op:event?"savedEvent":"savedWeek",date,time,endDate,title,created:structuredClone(added)});
+            reply = added.length ? "“"+title+"” için takvime "+added.length+" kayıt ekledim." : "Bu plan zaten takviminde.";
+          }
+          session.messages.push(
+            {id:crypto.randomUUID(),role:"user",content:message,actions:[],createdAt:now},
+            {id:crypto.randomUUID(),role:"assistant",content:reply,actions,createdAt:now}
+          );
+          session.updatedAt = now;
+          next.dailyAiCache = null;
+          if (!saveStore(next)) throw Error("Tarayıcıya kaydedilemedi.");
+          _db = next;
+          return {reply,actions,added,removed,session:sessionSummary(session)};
+        }
+        const result = buildDemoChatReply(message, imgsCount);
         const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
         const instructions = foldTr(aiPersonalInstructions || "");
         if (aiTone === "concise" || /kisa|ozet/.test(instructions)) {
