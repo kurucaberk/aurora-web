@@ -498,7 +498,7 @@ html:not([data-glass="off"]) body :is(
   .ai-preset-chip,
   .ai-hub-starter-chip,
   .ai-hub-prefs-btn,
-  .demo-bar-btn,
+  .demo-bar-btn:not(.is-primary),
   .tour-caption a,
   .cmd-trigger-pill,
   #notesHideCompletedBtn
@@ -531,7 +531,7 @@ html:not([data-theme="dark"]):not([data-glass="off"]) body :is(
   .ai-preset-chip,
   .ai-hub-starter-chip,
   .ai-hub-prefs-btn,
-  .demo-bar-btn,
+  .demo-bar-btn:not(.is-primary),
   .tour-caption a,
   .cmd-trigger-pill,
   #notesHideCompletedBtn
@@ -569,7 +569,7 @@ html:not([data-theme="dark"]):not([data-glass="off"]) body :is(.weekday-chip.is-
 }
 
 /* Primary CTA buttons: keep exact background-color (passes tests/demo.cjs) + glass dome */
-html:not([data-glass="off"]) body :is(.btn-primary, #northAdd) {
+html:not([data-glass="off"]) body :is(.btn-primary, #northAdd, .demo-bar-btn.is-primary) {
   background-image: linear-gradient(
     168deg,
     rgba(255, 255, 255, 0.40) 0%,
@@ -598,7 +598,7 @@ html:not([data-glass="off"]) body :is(.btn-primary, #northAdd) {
     .ai-preset-chip,
     .ai-hub-starter-chip,
     .ai-hub-prefs-btn,
-    .demo-bar-btn,
+    .demo-bar-btn:not(.is-primary),
     .tour-caption a,
     .cmd-trigger-pill,
     #notesHideCompletedBtn
@@ -788,3 +788,6 @@ html.platform-macos #mainContent[data-mac-scrolling] button,
 html.platform-macos #mainContent[data-mac-scrolling] [data-lg-track] > button {
   transition-duration: 0s !important;
 }
+
+/* Demo bar pill capsule radius */
+html body .demo-bar-btn { border-radius: 999px !important; }
