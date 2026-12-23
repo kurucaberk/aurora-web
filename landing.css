@@ -998,10 +998,47 @@ html body .download-card {border-radius:var(--aurora-inner)}
 .dl-meta small {line-height:1.6}
 html body #imageViewer button,.tour-image span {display:grid;place-items:center;width:44px;height:44px;padding:0;line-height:1}
 @media(hover:hover) {
-  .tour-caption a:hover,html body .tour .tour-picker button:hover,html body .download-card:hover {
+  .tour-caption a:hover,html body .download-card:hover {
     box-shadow:inset 0 0 0 1px var(--pine)
   }
 }
 @media(prefers-contrast:more) {
   html body .tour .tour-picker button:not([aria-pressed=true]) {background:var(--surface);border-color:currentColor}
+}
+/* ==========================================================================
+   APPLE LIQUID GLASS — TOUR PICKER & SITE NAV TRANSITION POLISH
+   ========================================================================== */
+html body .tour .tour-picker button {
+  border-color: transparent;
+}
+html body .tour .tour-picker button:hover {
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-panel:not([hidden]) .tour-caption {
+    animation: tour-reveal-apple 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tour-panel:not([hidden]) .tour-image {
+    animation: tour-image-apple 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes tour-reveal-apple {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes tour-image-apple {
+  from { opacity: 0.72; transform: scale(0.992); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] body .site-nav .nav-links a:hover {
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+  }
+  html:not([data-theme="dark"]) body .site-nav .nav-links a:hover {
+    background: rgba(255, 255, 255, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+  }
 }
