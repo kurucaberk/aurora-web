@@ -146,6 +146,8 @@
     { sel: ".drawer-tabs", item: ".drawer-tab-btn, [role=tab]", active: '.drawer-tab-btn.is-active, [aria-selected="true"]' },
     { sel: ".theme-picker, #themeSelector", item: ".theme-option, [role=radio]", active: '.theme-option.is-selected, .theme-option[aria-checked="true"]' },
     { sel: ".ai-tone-grid, #aiToneSelector", item: ".ai-tone-card, [role=radio]", active: '.ai-tone-card.is-selected, .ai-tone-card[aria-checked="true"]' },
+    { sel: ".portrait-list", item: "button", active: 'button[aria-pressed="true"]', overlay: true },
+    { sel: "#northWeek", item: "button", active: 'button[aria-pressed="true"]', overlay: true },
   ];
 
   const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,6 +158,7 @@
   function setupTrack(track, cfg) {
     if (mounted.has(track)) return;
     track.setAttribute("data-lg-track", "");
+    if (cfg.overlay) track.setAttribute("data-lg-overlay", "true");
 
     const lens = document.createElement("span");
     lens.className = "lg-lens";
@@ -370,7 +373,7 @@
       refreshAll(false);
       setTimeout(() => refreshAll(true), 500);
     });
-    window.addEventListener("aurora:themechange", () => refreshAll(true));
+    window.addEventListener("aurora:themechange", () => refreshAll(false));
     document.fonts?.ready?.then(() => refreshAll(true));
   }
 
