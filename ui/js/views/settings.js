@@ -8,15 +8,8 @@ const SettingsView = {
     card.className = "settings-card";
     card.innerHTML = '<h3>Profil resmi <span class="portrait-preview" aria-hidden="true"></span></h3><div class="portrait-list" role="group" aria-label="Profil resmi seç"></div><small role="status">Yalnızca bu cihazda saklanır.</small>';
     stack.prepend(card);
-    // Sprite cells are independent of the order of the buttons.
-    const choices = [
-      { id: "", name: "Harf" },
-      { id: "snow", name: "Kardan adam", cell: 0, legacy: "☃️" },
-      { id: "deer", name: "Ren geyiği", cell: 2, legacy: "🦌" },
-      { id: "wolf", name: "Kurt", cell: 3, legacy: "🐺" },
-      { id: "fox", name: "Kutup tilkisi", cell: 4, legacy: "🦊" },
-      { id: "bear", name: "Kutup ayısı", cell: 5, legacy: "🐻‍❄️" }
-    ];
+    const names = ["Kardan adam","İglo","Ren geyiği","Kurt","Kutup tilkisi","Kutup ayısı","Harf"];
+    const keys = ["snow","igloo","deer","wolf","fox","bear",""];
     const key = "aurora.portrait.v1";
     const preview = card.querySelector(".portrait-preview");
     const list = card.querySelector(".portrait-list");
@@ -27,26 +20,18 @@ const SettingsView = {
       icon.setAttribute("aria-hidden","true");
       return icon;
     }
-    function paint({ id, cell }) {
+    function paint(i) {
       profile.querySelector(".north-avatar")?.remove();
-      profile.classList.toggle("has-portrait", Boolean(id));
+      profile.classList.toggle("has-portrait",i<6);
       preview.replaceChildren();
-      if (id) {
-        preview.append(portrait(cell));
-        profile.append(portrait(cell));
-      }
-      for (const button of list.children) {
-        button.setAttribute("aria-pressed", String(button.dataset.icon === id));
-      }
+      if(i<6){preview.append(portrait(i));profile.append(portrait(i));}
+      Array.from(list.children).forEach((b,n)=>b.setAttribute("aria-pressed",String(b.dataset.icon===keys[i])));
     }
-    choices.forEach(choice => {
-      const { id, name, cell } = choice;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.title = name;
-      b.setAttribute("aria-label", name);
-      b.dataset.icon = id;
-      if (id) b.append(portrait(cell));
+    names.forEach((name,i)=>{
+      if(i===1)return;
+      const b=document.createElement("button");
+      b.type="button";b.title=name;b.setAttribute("aria-label",name);b.dataset.icon=keys[i];
+      if(i<6) b.append(portrait(i));
       else {
         const glyph=document.createElement("span");
         glyph.className="portrait-letter";
@@ -58,11 +43,12 @@ const SettingsView = {
       caption.textContent=name;
       b.append(caption);
       b.onclick=()=>{
-        paint(choice);
-        try{localStorage.setItem(key,id);card.querySelector("small").textContent=name+" seçildi.";}
+        paint(i);
+        try{localStorage.setItem(key,keys[i]);card.querySelector("small").textContent=name+" seçildi.";}
         catch{card.querySelector("small").textContent="Seçim yalnızca bu oturumda geçerli.";}
       };
-      list.append(b);
+      if (i === 6) list.prepend(b);
+      else list.append(b);
     });
     list.addEventListener("keydown",event=>{
       const target=event.target.closest("button");
@@ -74,13 +60,17 @@ const SettingsView = {
       event.preventDefault();
       buttons[(next+buttons.length)%buttons.length].focus();
     });
-    let selected = choices[0];
-    try {
-      const old = localStorage.getItem(key) || "";
-      selected = choices.find(item => item.id === old || item.legacy === old) || choices[0];
-      if (old !== selected.id) localStorage.setItem(key, selected.id);
-    } catch {}
-    paint(selected);
+    let i=6;
+    try{
+      const old=localStorage.getItem(key)||"";
+      i=keys.indexOf(old);
+      if(i<0||i===1){
+        i=["☃️","","🦌","🐺","🦊","🐻‍❄️"].indexOf(old);
+        if(i<0||i===1)i=6;
+        localStorage.setItem(key,keys[i]);
+      }
+    }catch{}
+    paint(i);
   },
   _lastRoleRenderSig: null,
 
@@ -320,21 +310,49 @@ const SettingsView = {
       { dow: 0, label: "Paz" },
     ];
 
-    container.innerHTML = `
-      <div class="role-sub-divider"></div>
-      <div class="settings-row-header">
-        <span class="settings-label">Çalışma düzeni</span>
-        <span class="settings-hint">Sabit bir program veya değişen vardiyalar seç.</span>
-      </div>
-      <div class="segmented-control" id="shiftModeSelector" style="grid-template-columns: 1fr 1fr; margin-bottom: 8px;">
-        <button type="button" class="segment-btn ${shiftMode === "fixed" ? "is-selected" : ""}" data-shift-mode="fixed">
-          Sabit Haftalık Düzen
-        </button>
-        <button type="button" class="segment-btn ${shiftMode === "shift" ? "is-selected" : ""}" data-shift-mode="shift">
-          Vardiyalı / Değişken Düzen
-        </button>
-      </div>
+    let selector = container.querySelector("#shiftModeSelector");
+    let bodyEl = container.querySelector("#shiftModeBody");
+    const isFresh = !selector || !bodyEl;
 
+    if (isFresh) {
+      container.innerHTML = `
+        <div class="role-sub-divider"></div>
+        <div class="settings-row-header">
+          <span class="settings-label">Çalışma düzeni</span>
+          <span class="settings-hint">Sabit bir program veya değişen vardiyalar seç.</span>
+        </div>
+        <div class="segmented-control" id="shiftModeSelector" role="radiogroup" aria-label="Çalışma düzeni" style="grid-template-columns: 1fr 1fr; margin-bottom: 8px;">
+          <button type="button" class="segment-btn ${shiftMode === "fixed" ? "is-selected" : ""}" role="radio" aria-checked="${shiftMode === "fixed"}" data-shift-mode="fixed">
+            Sabit Haftalık Düzen
+          </button>
+          <button type="button" class="segment-btn ${shiftMode === "shift" ? "is-selected" : ""}" role="radio" aria-checked="${shiftMode === "shift"}" data-shift-mode="shift">
+            Vardiyalı / Değişken Düzen
+          </button>
+        </div>
+        <div id="shiftModeBody" class="lg-subpanel-enter"></div>
+      `;
+      selector = container.querySelector("#shiftModeSelector");
+      bodyEl = container.querySelector("#shiftModeBody");
+      selector.querySelectorAll(".segment-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.shiftMode;
+          const latest = DataStore.getUserSettings()?.roleConfig || roleConfig;
+          if (latest.shiftMode === mode) return;
+          DataStore.updateUserSettings({ roleConfig: { ...latest, shiftMode: mode } });
+        });
+      });
+    } else {
+      selector.querySelectorAll(".segment-btn").forEach((btn) => {
+        const active = btn.dataset.shiftMode === shiftMode;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", String(active));
+      });
+      bodyEl.classList.remove("lg-subpanel-enter");
+      void bodyEl.offsetWidth;
+      bodyEl.classList.add("lg-subpanel-enter");
+    }
+
+    bodyEl.innerHTML = `
       ${shiftMode === "fixed" ? `
         <div class="settings-row-header" style="margin-top: 6px;">
           <span class="settings-label">Haftalık izin günleri</span>
@@ -414,12 +432,7 @@ const SettingsView = {
   },
 
   bindEmployeeSubEvents(container, roleConfig, weeklyOffDays, shiftOffDates, leaveDates) {
-    container.querySelectorAll("#shiftModeSelector .segment-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.shiftMode;
-        DataStore.updateUserSettings({ roleConfig: { ...roleConfig, shiftMode: mode } });
-      });
-    });
+    // #shiftModeSelector events bound once in renderEmployeeSubSection to preserve .lg-lens glide
 
     container.querySelectorAll("#weeklyOffChips .weekday-chip").forEach((btn) => {
       btn.addEventListener("click", () => {

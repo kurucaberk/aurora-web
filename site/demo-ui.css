@@ -214,3 +214,19 @@ html.demo-app .ai-hub-prefs-backdrop {
   background: rgba(9, 24, 38, 0.26);
   border-bottom-color: rgba(196, 240, 255, 0.22);
 }
+
+/* Aurora — Liquid Glass AI Demo Notice */
+html:not([data-glass="off"]) .demo-ai-notice {
+  background: rgba(255, 255, 255, 0.56);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(242, 250, 255, 0.38) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-left: 3px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 4px 14px rgba(8, 34, 58, 0.08);
+}
+html[data-theme="dark"]:not([data-glass="off"]) .demo-ai-notice {
+  background: rgba(8, 28, 44, 0.44);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(160, 235, 255, 0.04) 100%);
+  border: 1px solid rgba(200, 236, 255, 0.20);
+  border-left: 3px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 10, 22, 0.26);
+}

@@ -1,4 +1,15 @@
 const ThemeManager = {
+  _mediaBound: false,
+
+  resolve(theme) {
+    if (theme === "system") {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+    return theme === "dark" ? "dark" : "light";
+  },
+
   ensureSystemOption() {
     const container = $("themeSelector");
     if (!container || container.querySelector('[data-theme-choice="system"]')) return;
@@ -43,15 +54,26 @@ const ThemeManager = {
   },
 
   initSystemListener() {
-    window.addEventListener("aurora:themechange", () => {
-      // Mirror the preference without writing another tab's data back to storage.
-      DataStore.getUserSettings().theme = window.AuroraWebTheme.choice;
-      this.apply();
-    });
+    if (this._mediaBound || !window.matchMedia) return;
+    this._mediaBound = true;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      if (DataStore.getUserSettings().theme === "system") {
+        this.apply("system");
+      }
+    };
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+    else if (typeof mq.addListener === "function") mq.addListener(onChange);
   },
 
-  apply() {
-    const choice = window.AuroraWebTheme.choice;
+  apply(theme) {
+    const choice = theme === "dark" || theme === "system" ? theme : "light";
+    const effective = this.resolve(choice);
+    const root = document.documentElement;
+    root.dataset.themeChoice = choice;
+    root.style.colorScheme = effective;
+    if (effective === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
     document.querySelectorAll("#themeSelector .theme-option").forEach((btn) => {
       const sel = btn.dataset.themeChoice === choice;
       btn.classList.toggle("is-selected", sel);
@@ -62,88 +84,88 @@ const ThemeManager = {
   set(theme) {
     if (theme !== "light" && theme !== "dark" && theme !== "system") return;
     DataStore.updateUserSettings({ theme });
+    this.apply(theme);
   },
 
   toggle() {
-    const effective = document.documentElement.style.colorScheme;
+    const effective = this.resolve(DataStore.getUserSettings().theme);
     this.set(effective === "dark" ? "light" : "dark");
   },
 };
 
 const PerfManager = {
   isLite: false,
+  isSwitchingView: false,
+  _switchTimer: null,
+
+  forceLite: false,
 
   detectLite() {
-    try {
-      const pref = localStorage.getItem("auroraPerfMode");
-      if (pref === "lite") return true;
-      if (pref === "full") return false;
-    } catch (_) {}
+    if (this.forceLite) return true;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return true;
+    }
+    if (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 2) {
+      return true;
+    }
+    if (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2) {
+      return true;
+    }
 
-    // The demo uses 2D textures. Avoid creating a GPU context just to pick a mode.
-    return true;
+    // Detect software WebGL renderers to enable lite performance mode
+    try {
+      const c = document.createElement("canvas");
+      const gl = c.getContext("webgl", { failIfMajorPerformanceCaveat: false })
+        || c.getContext("experimental-webgl");
+      if (!gl) return true;
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      let renderer = "";
+      if (dbg) {
+        renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "");
+      }
+      const loseExt = gl.getExtension("WEBGL_lose_context");
+      if (loseExt) loseExt.loseContext();
+      if (/swiftshader|llvmpipe|software|microsoft basic render|mesa offscreen|subzero/i.test(renderer)) {
+        return true;
+      }
+    } catch (_) {
+      return true;
+    }
+    return false;
   },
 
   init() {
-    const root = document.documentElement;
-    // An inactive tab can miss the style flush that normally pauses CSS
-    // animations. Save their local times before the browser freezes the page.
-    const layers = "#seasonalStarfield canvas, #seasonalAuroraTopGlow canvas, #seasonalGarland .starlight, #winterPendants";
-    let suspended = false;
-    let frames = [];
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    // A CSS animation resumed via play() can outlive its media rule. Release
-    // those playback overrides too when the OS requests a still scene.
-    reduced.addEventListener("change", () => {
-      if (!reduced.matches) return;
-      frames = [];
-      for (const layer of document.querySelectorAll(layers)) {
-        for (const motion of layer.getAnimations?.() || []) motion.cancel();
-      }
-    });
-    const setSuspended = hidden => {
-      if (hidden === suspended) return;
-      suspended = hidden;
-      if (hidden && !reduced.matches) {
-        for (const layer of document.querySelectorAll(layers)) {
-          for (const motion of layer.getAnimations?.() || []) {
-            if (motion.currentTime != null && motion.playState === "running") {
-              frames.push([motion, motion.currentTime]);
-              motion.pause();
-            }
-          }
-        }
-      }
-      root.classList.toggle("desktop-sleeping", hidden);
-      if (hidden || reduced.matches) return;
-      for (const [motion, time] of frames) {
-        if (motion.playState !== "idle" && motion.effect?.target?.isConnected) {
-          // WebKit may keep a CSS animation paused after a seek. Explicitly
-          // resume the same animation rather than replacing its canvas.
-          motion.currentTime = time;
-          motion.play();
-        }
-      }
-      frames = [];
-    };
-    const syncVisibility = () => setSuspended(document.hidden);
-    document.addEventListener("visibilitychange", syncVisibility);
-    window.addEventListener("pagehide", () => setSuspended(true));
-    window.addEventListener("pageshow", syncVisibility);
-    syncVisibility();
+    try {
+      const pref = localStorage.getItem("auroraPerfMode");
+      this.forceLite = pref === "lite";
+      if (pref === "full") localStorage.removeItem("auroraPerfMode");
+    } catch (_) {}
     this.isLite = this.detectLite();
     document.documentElement.classList.toggle("perf-lite", this.isLite);
     window.AuroraPerf = this;
   },
 
-  setMode(mode) {
+  setForcedLite(enabled) {
+    this.forceLite = Boolean(enabled);
     try {
-      if (mode === "auto") localStorage.removeItem("auroraPerfMode");
-      else if (mode === "lite" || mode === "full") localStorage.setItem("auroraPerfMode", mode);
+      if (this.forceLite) localStorage.setItem("auroraPerfMode","lite");
+      else localStorage.removeItem("auroraPerfMode");
     } catch (_) {}
-    this.isLite = this.detectLite();
-    document.documentElement.classList.toggle("perf-lite", this.isLite);
-    window.dispatchEvent(new CustomEvent("aurora:perfchange", { detail: { isLite: this.isLite, mode } }));
+    const lite = this.detectLite();
+    if (this.isLite === lite) return;
+    this.isLite = lite;
+    document.documentElement.classList.toggle("perf-lite", lite);
+    window.dispatchEvent(new CustomEvent("aurora:perfchange", { detail: { isLite: lite } }));
+  },
+
+  beginViewSwitch(durationMs = 160) {
+    this.isSwitchingView = true;
+    document.documentElement.classList.add("is-switching-view");
+    clearTimeout(this._switchTimer);
+    this._switchTimer = setTimeout(() => {
+      this.isSwitchingView = false;
+      document.documentElement.classList.remove("is-switching-view");
+    }, durationMs);
   },
 };
 
@@ -264,39 +286,56 @@ const Router = {
     if (!panel) return;
     if (this.currentView === view && !isInitial) return;
 
-    if (this.currentView === "aurora-ai" && AuroraAiHub.settingsOpen) AuroraAiHub.closeSettingsDrawer();
-    const mainEl = document.querySelector(".main-content");
     if (!isInitial) {
-      mainEl?.scrollTo({ top: 0, behavior: "instant" });
-      window.scrollTo({top:0,behavior:"instant"});
+      PerfManager.beginViewSwitch(160);
     }
+
+    if (this.currentView === "aurora-ai" && AuroraAiHub.settingsOpen) AuroraAiHub.closeSettingsDrawer();
+
     this.currentView = view;
     document.documentElement.classList.toggle("is-aurora-ai-view", view === "aurora-ai");
-    window.dispatchEvent(new Event("aurora:viewchange"));
-    for (const p of panels) {
-      if (p.classList.contains("is-active") !== (p === panel)) p.classList.toggle("is-active", p === panel);
+    panels.forEach((p) => p.classList.toggle("is-active", p === panel));
+    if (!isInitial) {
+      this._main ||= document.querySelector(".main-content");
+      this._main?.scrollTo({top:0,behavior:"instant"});
+      if (!document.documentElement.classList.contains("desktop-app")) window.scrollTo({top:0,behavior:"instant"});
     }
     navButtons.forEach((b) => {
       const active = b.dataset.view === view;
-      const attr = b.getAttribute("role") === "tab" ? "aria-selected" : "aria-pressed";
       b.classList.toggle("is-active", active);
-      if (b.getAttribute(attr) !== String(active)) b.setAttribute(attr, String(active));
+      if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", String(active));
+      else b.setAttribute("aria-pressed", String(active));
     });
+    window.dispatchEvent(new Event("aurora:viewchange"));
     sessionStorage.setItem("activeView", view);
     try { localStorage.setItem("auroraLastView", view); } catch (_) {}
     if (!isInitial) {
-      // The demo adapter restores this value from auroraLastView on load.
-      DataStore.getUserSettings().lastView = view;
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(()=>DataStore.saveLastView(view),240);
     }
     if (updateHash && window.location.hash !== `#${view}`) {
-      history.pushState(null, "", "#"+view);
+      window.location.hash = view;
     }
 
     // Flush deferred render for target view if marked dirty while hidden
     if (!isInitial) {
       const refreshClock = view === "home" && !ViewScheduler.dirty.home;
-      // Render once before the next paint, including the first month and its details.
-      ViewScheduler.flush(view);
+      // Let the tab selection paint before laying out a cold month and its form.
+      // flush() checks the active view again if the user navigates away meanwhile.
+      if (view === "calendar" && ViewScheduler.dirty.calendar &&
+          CalendarView.viewMode === "month" && !$("calendarGrid")?.firstElementChild) {
+        const details = $("dayDetailPanel");
+        details?.classList.add("awaiting-grid");
+        requestAnimationFrame(() => setTimeout(() => {
+          try {
+            ViewScheduler.flush(view);
+          } finally {
+            requestAnimationFrame(() => requestAnimationFrame(() => details?.classList.remove("awaiting-grid")));
+          }
+        }, 0));
+      } else {
+        ViewScheduler.flush(view);
+      }
       if (refreshClock) ClockManager.render(true);
       if (view === "home") DailyAiActionEnhancer.scheduleSync();
       if (view === "notes") NotesView.resumeBatches();
@@ -327,7 +366,10 @@ const ClockManager = {
       return;
     }
     // Some WebKit versions defer MediaQueryList events while a window is idle.
-    window.AuroraWebTheme.refreshSystem();
+    const root = document.documentElement;
+    if (root.dataset.themeChoice === "system" && ThemeManager.resolve("system") !== root.style.colorScheme) {
+      ThemeManager.apply("system");
+    }
     const now = new Date();
     const today = DateUtils.toLocalDateStr(now);
     const isHomeVisible = forceDom || !Router.currentView || Router.currentView === "home";
@@ -529,24 +571,12 @@ const CommandPalette = {
     const q = DateTimeParser.normalize((input?.value || "").trim());
     const commands = this._buildCommands();
 
-    // Only build display labels and handlers for results the palette can show.
-    const takeMatches = (records, searchable) => {
-      if (!q) return records.slice(0, 4);
-      const matches = [];
-      for (const record of records) {
-        if (!DateTimeParser.normalize(searchable(record)).includes(q)) continue;
-        matches.push(record);
-        if (matches.length === 6) break;
-      }
-      return matches;
-    };
-    const itemEntries = takeMatches(DataStore.getAllItems(),
-      it => `${it.title} ${it.content} ${it.tags.join(" ")} ${it.date}`
-    ).map((it) => ({
+    const itemEntries = DataStore.getAllItems().map((it) => ({
       kind: it.type === "event" ? "Etkinlik" : "Not",
       title: it.title,
       meta: it.date ? `${DateUtils.formatFriendlyTurkish(it.date)}${it.time ? " · " + it.time : ""}` : "Tarihsiz",
       completed: Boolean(it.completed),
+      searchHay: DateTimeParser.normalize(`${it.title} ${it.content} ${it.tags.join(" ")} ${it.date}`),
       run: () => {
         if (it.date) {
           CalendarView.focusDate(it.date);
@@ -560,9 +590,7 @@ const CommandPalette = {
 
     const drawerRaw = Array.isArray(window.__AURORA_DRAWER_ITEMS__) ? window.__AURORA_DRAWER_ITEMS__ : [];
     const drawerCatMap = { text: "Çekmece · Metin", link: "Çekmece · Link", image: "Çekmece · Görsel" };
-    const drawerEntries = takeMatches(drawerRaw, drw =>
-      `${drw.title || ""} ${drw.content || ""} ${drw.note || ""} ${drw.url || ""} ${drw.platform || ""} ${drw.createdDate || ""} cekmece`
-    ).map((drw) => {
+    const drawerEntries = drawerRaw.map((drw) => {
       let metaStr = "";
       if (drw.createdAt) {
         const dt = new Date(drw.createdAt);
@@ -582,6 +610,9 @@ const CommandPalette = {
         title: drw.title || (drw.content ? String(drw.content).slice(0, 64) : "Çekmece Kaydı"),
         meta: metaStr,
         completed: false,
+        searchHay: DateTimeParser.normalize(
+          `${drw.title || ""} ${drw.content || ""} ${drw.note || ""} ${drw.url || ""} ${drw.platform || ""} ${drw.createdDate || ""} cekmece`
+        ),
         run: () => {
           if (window.AuroraDesktop && typeof window.AuroraDesktop.openDrawerItem === "function") {
             window.AuroraDesktop.openDrawerItem(drw.id);
@@ -594,14 +625,20 @@ const CommandPalette = {
       };
     });
 
-    const results = q
-      ? [...itemEntries, ...drawerEntries,
-          ...commands.filter(c => DateTimeParser.normalize(`${c.title} ${c.kind} ${c.meta}`).includes(q))]
-      : [...commands.slice(0, 5), ...itemEntries, ...drawerEntries];
+    let results = [];
+    if (!q) {
+      results = [...commands.slice(0, 5), ...itemEntries.slice(0, 4), ...drawerEntries.slice(0, 4)];
+    } else {
+      const matchedItems = itemEntries.filter((x) => x.searchHay.includes(q)).slice(0, 6);
+      const matchedDrawer = drawerEntries.filter((x) => x.searchHay.includes(q)).slice(0, 6);
+      const matchedCmds = commands.filter((c) => DateTimeParser.normalize(`${c.title} ${c.kind} ${c.meta}`).includes(q));
+      results = [...matchedItems, ...matchedDrawer, ...matchedCmds];
+    }
+
     this.currentResults = results;
     if (this.selectedIndex >= results.length) this.selectedIndex = 0;
 
-    const rows = document.createDocumentFragment();
+    listEl.innerHTML = "";
     if (!results.length) {
       listEl.innerHTML = `<div class="cmd-empty">Eşleşen kayıt veya komut bulunamadı.</div>`;
       return;
@@ -619,7 +656,6 @@ const CommandPalette = {
         <span class="cmd-item-meta">${escapeHtml(entry.meta)}</span>
       `;
       btn.addEventListener("mouseenter", () => {
-        if (this.selectedIndex === idx) return;
         this.selectedIndex = idx;
         this.highlightSelection();
       });
@@ -627,16 +663,16 @@ const CommandPalette = {
         this.close();
         entry.run();
       });
-      rows.appendChild(btn);
+      listEl.appendChild(btn);
     });
-    listEl.replaceChildren(rows);
   },
 
   highlightSelection() {
     const listEl = $("cmdList");
     if (!listEl) return;
-    listEl.querySelector(".cmd-item.is-selected")?.classList.remove("is-selected");
-    listEl.children[this.selectedIndex]?.classList.add("is-selected");
+    listEl.querySelectorAll(".cmd-item").forEach((el, idx) => {
+      el.classList.toggle("is-selected", idx === this.selectedIndex);
+    });
   },
 };
 
