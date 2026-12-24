@@ -786,14 +786,14 @@ html:root:root:root[data-glass="off"] body .drawer-tabs[data-lg-track] > .drawer
    ========================================================================== */
 
 /* Item 6: Pause decorative animations on hidden tab / sleep (snow uses smooth WAAPI ramp in glass.js) */
-html.aurora-tab-hidden #seasonalStarfield,
-html.aurora-tab-hidden #seasonalStarfield *,
-html.aurora-tab-hidden #seasonalAuroraTopGlow,
-html.aurora-tab-hidden #seasonalAuroraTopGlow *,
-html.aurora-tab-hidden #seasonalGarland,
-html.aurora-tab-hidden #seasonalGarland *,
-html.aurora-tab-hidden #winterPendants::after,
-html.aurora-tab-hidden .cal-today-ring,
+html:root:root:root.aurora-tab-hidden #seasonalStarfield,
+html:root:root:root.aurora-tab-hidden #seasonalStarfield *,
+html:root:root:root.aurora-tab-hidden #seasonalAuroraTopGlow,
+html:root:root:root.aurora-tab-hidden #seasonalAuroraTopGlow *,
+html:root:root:root.aurora-tab-hidden #seasonalGarland,
+html:root:root:root.aurora-tab-hidden #seasonalGarland *,
+html:root:root:root.aurora-tab-hidden #winterPendants::after,
+html:root:root:root.aurora-tab-hidden .cal-today-ring,
 html.desktop-sleeping #seasonalAuroraTopGlow *,
 html.desktop-sleeping #seasonalGarland *,
 .view:not(.is-active) .cal-today-ring {
