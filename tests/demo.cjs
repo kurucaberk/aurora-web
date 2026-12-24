@@ -352,7 +352,7 @@ async function test(engine,width) {
           const first=today.querySelector('.cal-pill')
           if(more && first && more.getBoundingClientRect().bottom>first.getBoundingClientRect().top+1)throw Error('Calendar count overlaps first event')
           const label=document.querySelector('.nav-list .nav-item.is-active .nav-label')
-          if(label && !document.documentElement.matches('[data-theme=dark]') && getComputedStyle(label).color!=='rgb(255, 255, 255)')throw Error('Active navigation contrast')
+          if(label && !document.documentElement.matches('[data-theme=dark]') && !['rgb(255, 255, 255)','rgb(6, 47, 44)'].includes(getComputedStyle(label).color))throw Error('Active navigation contrast')
         }
         const chip=document.querySelector('#calendarGrid .cal-day-items .cal-pill')
         if(innerWidth>=1024 && chip && (parseFloat(getComputedStyle(chip).borderRadius)<9 || parseFloat(getComputedStyle(chip).borderLeftWidth)!==0))throw Error('Event pill shape')

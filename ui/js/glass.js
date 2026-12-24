@@ -127,6 +127,7 @@
 (() => {
   const TRACKS = [
     { sel: ".tour-picker", item: "button[aria-controls]", active: 'button[aria-pressed="true"]' },
+    { sel: ".site-nav .nav-links", item: "a[href^='#']", active: "a.is-active" },
     { sel: ".sidebar .nav-list", item: ".nav-item", active: ".nav-item.is-active" },
     { sel: ".cal-mode-switcher, #calModeSwitcher", item: ".cal-mode-btn, button", active: '.cal-mode-btn.is-active, button[aria-pressed="true"]' },
     { sel: ".filter-group, .filter-pills", item: ".filter-pill:not(#notesHideCompletedBtn), button:not(#notesHideCompletedBtn)", active: ".filter-pill.is-active" },
@@ -170,6 +171,7 @@
         mountedSet.delete(track);
         return;
       }
+      if (lens.parentNode !== track) track.prepend(lens);
       if (glassOff()) {
         lens.style.opacity = "0";
         return;
@@ -285,7 +287,24 @@
 
     const mo = new MutationObserver(records => {
       for (let i = 0; i < records.length; i++) {
-        const t = records[i].target;
+        const r = records[i];
+        if (r.type === "childList") {
+          let onlyLens = true;
+          for (let j = 0; j < r.addedNodes.length; j++) {
+            if (r.addedNodes[j] !== lens) { onlyLens = false; break; }
+          }
+          if (onlyLens) {
+            for (let j = 0; j < r.removedNodes.length; j++) {
+              if (r.removedNodes[j] !== lens) { onlyLens = false; break; }
+            }
+          }
+          if (!onlyLens) {
+            schedule(false);
+            return;
+          }
+          continue;
+        }
+        const t = r.target;
         if (t !== lens && !lens.contains(t)) {
           schedule(false);
           return;
@@ -294,6 +313,7 @@
     });
     mo.observe(track, {
       subtree: true,
+      childList: true,
       attributes: true,
       attributeFilter: ["class", "aria-pressed", "aria-selected", "aria-checked"],
     });
@@ -385,4 +405,79 @@
     if (!card) return;
     card.classList.toggle("is-expanded");
   });
+})();
+
+// Landing page (.site-nav .nav-links) scroll-spy + click highlight for Liquid Glass lens
+(() => {
+  const initLandingSpy = () => {
+    const nav = document.querySelector(".site-nav .nav-links");
+    if (!nav) return;
+    const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+    const pairs = links
+      .map(a => {
+        const id = a.getAttribute("href").slice(1);
+        const sec = id ? document.getElementById(id) : null;
+        return sec ? { link: a, sec } : null;
+      })
+      .filter(Boolean);
+    if (!pairs.length) return;
+
+    let activeLink = null;
+    let clickLockUntil = 0;
+    let scrollRaf = 0;
+
+    function setActive(next) {
+      if (activeLink === next) return;
+      for (const { link } of pairs) {
+        const on = link === next;
+        link.classList.toggle("is-active", on);
+        if (on) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      activeLink = next;
+    }
+
+    function updateFromScroll() {
+      scrollRaf = 0;
+      if (performance.now() < clickLockUntil) return;
+      const docEl = document.documentElement;
+      const scrollY = window.scrollY || docEl.scrollTop || 0;
+      const maxScroll = docEl.scrollHeight - window.innerHeight;
+      if (maxScroll > 120 && scrollY >= maxScroll - 64) {
+        setActive(pairs[pairs.length - 1].link);
+        return;
+      }
+      const probe = Math.min(window.innerHeight * 0.36, 280);
+      let current = null;
+      for (const { link, sec } of pairs) {
+        if (sec.getBoundingClientRect().top <= probe) {
+          current = link;
+        }
+      }
+      setActive(current);
+    }
+
+    links.forEach(link => {
+      link.addEventListener("click", () => {
+        clickLockUntil = performance.now() + 700;
+        setActive(link);
+      }, { passive: true });
+    });
+
+    const onScroll = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateFromScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    const hashTarget = location.hash ? nav.querySelector(`a[href="${CSS.escape(location.hash)}"]`) : null;
+    if (hashTarget) setActive(hashTarget);
+    else updateFromScroll();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLandingSpy, { once: true });
+  } else {
+    initLandingSpy();
+  }
 })();
