@@ -848,7 +848,7 @@ html body #aiHubMessages .ai-hub-msg-text{font-size:16px;line-height:1.78;letter
 #aiHubStage{min-height:0;overscroll-behavior:contain;scroll-padding:16px}
 #aiHubWelcome{flex-shrink:0}
 #aiHubSidebar.is-collapsed,#aiHistoryClose,#aiHistoryScrim,.day-empty{display:none}
-#view-aurora-ai :is(button,input,textarea,[tabindex]):focus-visible,#calTimelinePane :focus-visible{
+html:not([data-pointer-focus]) #view-aurora-ai :is(button,input,textarea,[tabindex]):focus-visible,html:not([data-pointer-focus]) #calTimelinePane :focus-visible{
  outline:2px solid var(--accent)!important;outline-offset:2px
 }
 #aiHubStage:focus-visible{outline-offset:-3px!important}

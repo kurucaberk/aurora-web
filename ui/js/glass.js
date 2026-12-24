@@ -11,8 +11,26 @@
     });
   }).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 
-  // Freeze snow & decorative animations via CSS animation-play-state on tab switch (passes CI L291 & instant 1x resume).
-  const syncTabVisibility = () => root.classList.toggle("aurora-tab-hidden", document.hidden);
+  // Freeze snow & decorative animations via CSS animation-play-state on tab switch (passes CI L291 & L297)
+  // and soften the compositor wake-up frame on return so snow glides back without visual stutter.
+  let wasTabHidden = document.hidden;
+  let resumeRaf1 = 0, resumeRaf2 = 0;
+  const syncTabVisibility = () => {
+    const hidden = document.hidden;
+    root.classList.toggle("aurora-tab-hidden", hidden);
+    if (hidden) {
+      wasTabHidden = true;
+      cancelAnimationFrame(resumeRaf1);
+      cancelAnimationFrame(resumeRaf2);
+      root.classList.remove("aurora-snow-resuming");
+    } else if (wasTabHidden) {
+      wasTabHidden = false;
+      root.classList.add("aurora-snow-resuming");
+      resumeRaf1 = requestAnimationFrame(() => {
+        resumeRaf2 = requestAnimationFrame(() => root.classList.remove("aurora-snow-resuming"));
+      });
+    }
+  };
   document.addEventListener("visibilitychange", syncTabVisibility, { passive: true });
   syncTabVisibility();
 
@@ -35,7 +53,7 @@
 
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
   const controls = "button,a[href],[role=button],[role=tab],summary";
-  const skip = "[data-lg-track] button:not(#notesHideCompletedBtn),[data-lg-track] [role=tab],[data-lg-track] [role=radio],:disabled,[aria-disabled=true],.cal-tl-hour-hit,.history-scrim,.day-pin,.tour-image,.sidebar-brand,#sidebarBrandBtn,.brand,.cal-day-cell,.ai-hub-session-btn,.cal-tl-block,.tb-win-btn";
+  const skip = ":disabled,[aria-disabled=true],.cal-tl-hour-hit,.history-scrim,.day-pin,.tour-image,.sidebar-brand,#sidebarBrandBtn,.brand,.cal-day-cell,.ai-hub-session-btn,.cal-tl-block,.tb-win-btn";
   // Other controls inherit their own radius. Do not measure an element on hover.
   const round = ".icon-action-btn, .icon-btn, #cmdPaletteBtn, #aiHubToggleSbBtn, #aiHubClosePrefsBtn, #aiHubAttachBtn, .ai-hub-session-del, .aurora-ambient-refresh";
   const pill = ".nav-item, .nav-links a, .btn, .btn-soft, .btn-primary, .btn-ghost, .chip, .cal-mode-btn, .filter-pill, .demo-bar-btn, .tour-picker button";
