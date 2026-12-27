@@ -1044,10 +1044,10 @@ html:not([data-theme="dark"]) body .upcoming-holiday-actions {
   }
 }
 
-/* macOS scroll suppression guard (keeps tests/mac.cjs L154 strictly at 0s) */
-html.platform-macos #mainContent[data-mac-scrolling] button,
-html.platform-macos #mainContent[data-mac-scrolling] [data-lg-track] > button {
+/* Transient hover feedback is independent of the selection and the scene. */
+html:root:root[data-aurora-gesture] body :is(button, a, [role=tab], [role=button], .cal-day-cell, .note-card, .holiday-card):not(:active) {
   transition-duration: 0s !important;
+  transition-delay: 0s !important;
 }
 
 /* ==========================================================================
@@ -1600,8 +1600,8 @@ html:not([data-theme="dark"]):not([data-glass="off"]) #view-calendar #northWeek 
   }
 }
 
-html[data-mac-scrolling] #dayDetailPanel.is-day-swapping .detail-panel-header,
-html[data-mac-scrolling] #dayDetailPanel.is-day-swapping #calDayItemsList > * {
+html[data-aurora-gesture] #dayDetailPanel.is-day-swapping .detail-panel-header,
+html[data-aurora-gesture] #dayDetailPanel.is-day-swapping #calDayItemsList > * {
   animation: none !important;
 }
 

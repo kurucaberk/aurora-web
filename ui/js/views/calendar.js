@@ -663,7 +663,7 @@ const CalendarView = {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const panel = $("dayDetailPanel");
     const listEl = $("calDayItemsList");
-    if (!panel || !listEl || panel.closest("[data-mac-scrolling]")) return;
+    if (!panel || !listEl || panel.closest("[data-aurora-gesture]")) return;
     const dir = this.selectedDate > prevDate ? 1 : -1;
     panel.style.setProperty("--day-dir", String(dir));
     Array.from(listEl.children).forEach((child, idx) => {

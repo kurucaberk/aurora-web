@@ -161,6 +161,19 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
   48% {transform:translateX(calc(.18 * var(--sway))) rotateY(8deg) rotateZ(-9deg)}
   67% {transform:translateX(calc(.55 * var(--sway))) rotateY(39deg) rotateZ(6deg)}
 }
+@keyframes macSnowfall {
+  0%   {transform:translate3d(calc(-.5 * var(--carry)), -40px, 0) rotate(0deg) scaleX(.92)}
+  16%  {transform:translate3d(calc(.6 * var(--sway)), calc(16vh - 27.2px), 0) rotate(calc(.19 * var(--turn))) scaleX(.72)}
+  32%  {transform:translate3d(calc(-.8 * var(--sway)), calc(32vh - 14.4px), 0) rotate(calc(.31 * var(--turn))) scaleX(1)}
+  51%  {transform:translate3d(var(--sway), calc(51vh + .8px), 0) rotate(calc(.55 * var(--turn))) scaleX(.84)}
+  69%  {transform:translate3d(calc(-.3 * var(--sway)), calc(69vh + 15.2px), 0) rotate(calc(.65 * var(--turn))) scaleX(.74)}
+  82%  {transform:translate3d(calc(.35 * var(--sway)), calc(82vh + 25.6px), 0) rotate(calc(.84 * var(--turn))) scaleX(1)}
+  100% {transform:translate3d(calc(.5 * var(--carry)), calc(100vh + 40px), 0) rotate(var(--turn)) scaleX(.92)}
+}
+@keyframes macDistantSnow {
+  from {transform:translate3d(0,-40px,0)}
+  to {transform:translate3d(var(--carry),calc(100vh + 40px),0)}
+}
 @keyframes polarCurtain {
   0%,100% {opacity:.05}
   29% {opacity:.94}
@@ -183,6 +196,11 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
     animation-duration:var(--fall),var(--flutter);
     animation-timing-function:linear,ease-in-out;
   }
+  /* Use a single transform animation per crystal on WebKit for Mac. */
+  html[data-mac-motion] #seasonalStarfield canvas {
+    animation:macSnowfall var(--fall) linear var(--offset) infinite;
+  }
+  html[data-mac-motion] #seasonalStarfield canvas[data-depth=far] { animation-name:macDistantSnow; }
 }
 html:root:root body #seasonalAuroraTopGlow {opacity:1!important;background:linear-gradient(90deg,#021327bd,transparent 82%),url(../../site/aurora-night.webp?v=fjord1) center 45% /cover!important;mask-image:linear-gradient(black 27%,transparent);-webkit-mask-image:linear-gradient(black 27%,transparent)}
 #northWeek .week-short {display:none}

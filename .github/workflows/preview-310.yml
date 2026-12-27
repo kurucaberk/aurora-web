@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          node tests/gestures.cjs
           node tests/demo.cjs
       - name: Verify public Pages files after deployment
         if: github.ref == 'refs/heads/main'

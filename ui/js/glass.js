@@ -73,61 +73,77 @@
     current?.removeAttribute("data-glint");
     current = null;
   }
-  let moving = null;
+  // Web builds have no desktop bridge. Detect the input, not a shell class.
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  if ((/Mac/i.test(platform) || /Macintosh/.test(navigator.userAgent)) && navigator.maxTouchPoints < 2) {
+    root.setAttribute("data-mac-motion", "");
+  }
+  let moving = false;
+  let hoverFrame = 0;
+  let candidate = null;
   function illuminate(next) {
-    if (moving?.contains(next)) return;
+    if (moving) return;
     if (current === next) return;
     clear();
     if (!next || next.matches(skip)) return;
     current = next;
     next.dataset.glint = next.matches(round) ? "round" : next.matches(pill) ? "pill" : "soft";
   }
-  function enter(event) {
-    if (!fine.matches || event.pointerType === "touch") return;
-    illuminate(event.target.closest?.(controls));
+  function queueHover(next) {
+    candidate = next;
+    if (hoverFrame) return;
+    hoverFrame = requestAnimationFrame(() => {
+      hoverFrame = 0;
+      if (!moving) illuminate(candidate?.isConnected ? candidate : null);
+      candidate = null;
+    });
   }
 
-  // desktop/core.js sets the platform class after this deferred script runs.
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!root.classList.contains("platform-macos")) return;
-    const idle = 160;
-    let timer = 0;
-    let last = 0;
-    function finish(restore) {
-      clearTimeout(timer);
-      timer = 0;
-      const panel = moving;
-      if (!panel) return;
-      moving = null;
-      panel.removeAttribute("data-mac-scrolling");
-      if (restore && fine.matches && panel.isConnected && panel.matches(":hover")) {
-        illuminate(panel.querySelector(":is(" + controls + "):hover"));
-      }
+  // Content passing beneath a stationary pointer generates enter/leave events.
+  // Keep native inertia, zoom, editing, drag and clicks untouched. Only defer
+  // transient pointer highlights, never the scene or the navigation selection.
+  let endTimer = 0, lastInput = 0;
+  const quiet = 160;
+  function end(restore) {
+    clearTimeout(endTimer);
+    endTimer = 0;
+    if (!moving) return;
+    moving = false;
+    root.removeAttribute("data-aurora-gesture");
+    if (restore && fine.matches && !document.hidden) {
+      const hovered = document.querySelectorAll(":hover");
+      queueHover(hovered[hovered.length-1]?.closest(controls));
     }
-    function settle() {
-      const wait = idle - (performance.now() - last);
-      if (wait > 0) timer = setTimeout(settle, Math.ceil(wait));
-      else finish(true);
+  }
+  function settle() {
+    const remaining = quiet - (performance.now()-lastInput);
+    if (remaining > 0) endTimer = setTimeout(settle,Math.ceil(remaining));
+    else end(true);
+  }
+  function gesture(event) {
+    if (!fine.matches && !root.hasAttribute("data-mac-motion")) return;
+    if (event.type==="scroll" && event.target.matches?.("input,textarea,select")) return;
+    lastInput = performance.now();
+    if (!moving) {
+      moving = true;
+      candidate = null;
+      clear();
+      root.setAttribute("data-aurora-gesture", "");
     }
-    document.addEventListener("scroll", ({target}) => {
-      if (target !== moving) {
-        if (!(target instanceof HTMLElement) || target.matches("input,textarea,select")) return;
-        finish(false);
-        moving = target;
-        if (current && moving.contains(current)) clear();
-        moving.setAttribute("data-mac-scrolling", "");
-      }
-      last = performance.now();
-      if (!timer) timer = setTimeout(settle, idle);
-    }, {passive:true,capture:true});
-    for (const type of ["blur","pagehide","aurora:viewchange"]) {
-      window.addEventListener(type, () => finish(false));
-    }
-  }, {once:true});
-
-  document.addEventListener("pointerover", enter, {passive:true});
+    if (!endTimer) endTimer = setTimeout(settle,quiet);
+  }
+  for (const type of ["wheel","gesturestart","gesturechange","gestureend","scroll"]) {
+    window.addEventListener(type,gesture,{capture:true,passive:true});
+  }
+  for (const type of ["blur","pagehide","aurora:viewchange","pointerdown"]) {
+    window.addEventListener(type,()=>end(false),{capture:true,passive:true});
+  }
+  document.addEventListener("pointerover", event => {
+    if (!moving && fine.matches && event.pointerType !== "touch") queueHover(event.target.closest?.(controls));
+  }, {passive:true});
   document.addEventListener("pointerout", event => {
-    if (current && !(event.relatedTarget instanceof Node && current.contains(event.relatedTarget))) clear();
+    if (moving || event.pointerType === "touch") return;
+    queueHover(event.relatedTarget?.closest?.(controls));
   }, {passive:true});
   for (const name of ["blur","resize","aurora:viewchange"]) window.addEventListener(name,clear);
   document.addEventListener("pointercancel", clear, {passive:true});
@@ -168,6 +184,8 @@
     lens.appendChild(body);
     track.prepend(lens);
 
+    const navigation = track.matches(".site-nav .nav-links, .sidebar .nav-list, .tour-picker");
+    let glide = null;
     let lastRect = null;
     let lastActive = null;
     let cachedActiveBox = null;
@@ -190,6 +208,8 @@
       const active = track.querySelector(cfg.active);
       if (!active || active.offsetWidth === 0 || active.offsetHeight === 0) {
         lens.style.opacity = "0";
+        glide?.cancel();
+        glide = null;
         lastRect = null;
         lastActive = null;
         cachedActiveBox = null;
@@ -210,6 +230,35 @@
       const h = br.height;
 
       const changed = active !== lastActive;
+      // Navigation can reverse direction before the previous glide finishes.
+      // Keep the lens at its target size and animate only the visual transform
+      // from its current position. Do not restart a layout-based spring.
+      if (navigation && typeof lens.animate === "function") {
+        if (!changed && lastRect && Math.abs(x-lastRect.x)<.25 && Math.abs(y-lastRect.y)<.25 &&
+            Math.abs(w-lastRect.w)<.25 && Math.abs(h-lastRect.h)<.25 && lens.style.opacity==="1") return;
+        const from = changed && lastRect && !reducedMotion() ? lens.getBoundingClientRect() : null;
+        const radius = getComputedStyle(active).borderRadius;
+        const to = `translate3d(${x}px,${y}px,0)`;
+        glide?.cancel();
+        glide = null;
+        lens.style.transition = "none";
+        lens.style.transformOrigin = "0 0";
+        lens.style.borderRadius = radius;
+        lens.style.width = w+"px";
+        lens.style.height = h+"px";
+        lens.style.transform = to;
+        lens.style.opacity = "1";
+        lastRect = {x,y,w,h};
+        lastActive = active;
+        if (from?.width && from.height) {
+          const start = `translate3d(${x+from.left-br.left}px,${y+from.top-br.top}px,0) scale(${from.width/w},${from.height/h})`;
+          glide = lens.animate([{transform:start},{transform:to}], {
+            duration:260, easing:"cubic-bezier(.22, .9, .32, 1)"
+          });
+          glidingUntil = performance.now()+260;
+        }
+        return;
+      }
       const now = performance.now();
       const stillGliding = now < glidingUntil;
       const noAnim = (instant && !changed && !stillGliding) || !lastRect || reducedMotion();
@@ -272,7 +321,7 @@
     track.addEventListener("pointercancel", endPress, { passive: true });
     const setReflection = (cx) => {
       const active = lastActive;
-      if (!active) return;
+      if (!active || document.documentElement.hasAttribute("data-aurora-gesture")) return;
       const r = cachedActiveBox || active.getBoundingClientRect();
       if (r.width > 0) {
         const pct = Math.max(8, Math.min(92, ((cx - r.left) / r.width) * 100));
@@ -286,7 +335,7 @@
     }, { passive: true });
 
     track.addEventListener("pointermove", e => {
-      if (e.pointerType === "touch" || reducedMotion() || moveRaf) return;
+      if (e.pointerType === "touch" || reducedMotion() || moveRaf || document.documentElement.hasAttribute("data-aurora-gesture")) return;
       const cx = e.clientX;
       const target = e.target;
       moveRaf = requestAnimationFrame(() => {
@@ -436,7 +485,15 @@
     if (!pairs.length) return;
 
     let activeLink = null;
-    let clickLockUntil = 0;
+    let lockTimer = 0;
+    let dirty = true, limit = 0, probe = 0;
+    function measure() {
+      const offset = window.scrollY;
+      for (const pair of pairs) pair.top = pair.sec.getBoundingClientRect().top + offset;
+      limit = document.documentElement.scrollHeight - innerHeight;
+      probe = Math.min(innerHeight*.36,280);
+      dirty = false;
+    }
     let scrollRaf = 0;
 
     function setActive(next) {
@@ -452,27 +509,24 @@
 
     function updateFromScroll() {
       scrollRaf = 0;
-      if (performance.now() < clickLockUntil) return;
-      const docEl = document.documentElement;
-      const scrollY = window.scrollY || docEl.scrollTop || 0;
-      const maxScroll = docEl.scrollHeight - window.innerHeight;
-      if (maxScroll > 120 && scrollY >= maxScroll - 64) {
-        setActive(pairs[pairs.length - 1].link);
+      if (lockTimer) return;
+      if (dirty) measure();
+      const y = Math.max(0, window.scrollY);
+      if (limit > 120 && y >= limit-64) {
+        setActive(pairs[pairs.length-1].link);
         return;
       }
-      const probe = Math.min(window.innerHeight * 0.36, 280);
       let current = null;
-      for (const { link, sec } of pairs) {
-        if (sec.getBoundingClientRect().top <= probe) {
-          current = link;
-        }
+      for (const {link,top} of pairs) {
+        if (top <= y+probe) current = link;
       }
       setActive(current);
     }
 
     links.forEach(link => {
       link.addEventListener("click", () => {
-        clickLockUntil = performance.now() + 700;
+        clearTimeout(lockTimer);
+        lockTimer = setTimeout(unlock,700);
         setActive(link);
       }, { passive: true });
     });
@@ -481,7 +535,24 @@
       if (!scrollRaf) scrollRaf = requestAnimationFrame(updateFromScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    function unlock() {
+      if (!lockTimer) return;
+      clearTimeout(lockTimer);
+      lockTimer = 0;
+      onScroll();
+    }
+    function invalidate() { dirty = true; onScroll(); }
+    window.addEventListener("resize",invalidate,{passive:true});
+    for (const name of ["wheel","touchstart","keydown","pointerdown"]) {
+      window.addEventListener(name,unlock,{passive:true,capture:true});
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const layout = new ResizeObserver(invalidate);
+      layout.observe(document.body);
+      for (const {sec} of pairs) layout.observe(sec);
+    }
+    document.fonts?.ready?.then(invalidate);
+    window.addEventListener("load",invalidate,{once:true});
 
     const hashTarget = location.hash ? nav.querySelector(`a[href="${CSS.escape(location.hash)}"]`) : null;
     if (hashTarget) setActive(hashTarget);

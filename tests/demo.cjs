@@ -110,8 +110,11 @@ async function checkSnow(page, reduced) {
         const duration = parseFloat(css.getPropertyValue("--fall"));
         if (!(size>lastSize && duration<lastTime && parseFloat(css.opacity)>0)) throw Error("Incorrect depth "+depth);
         const motions = flake.getAnimations().map(a=>a.animationName);
-        if (still ? motions.length : !motions.includes("crystalFall") ||
-          (depth!=="far" && !motions.includes("snowFlutter"))) throw Error("Snow motion "+depth+" "+motions);
+        const required = document.documentElement.hasAttribute("data-mac-motion")
+          ? [depth==="far"?"macDistantSnow":"macSnowfall"]
+          : depth==="far" ? ["crystalFall"] : ["crystalFall","snowFlutter"];
+        if (still ? motions.length : motions.length!==required.length || required.some(name=>!motions.includes(name)))
+          throw Error("Snow motion "+depth+" "+motions);
         sizes.push(size);
         times.push(duration);
       }
@@ -291,7 +294,7 @@ async function test(engine,width) {
       const sidebar=document.querySelector('.sidebar').getBoundingClientRect()
       return (innerWidth>768 ? Math.abs(garland.y+garland.height/2-sidebar.bottom)<3
         : Math.abs(garland.y+garland.height/2-sidebar.top)<2) &&
-        getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName==='crystalFall' &&
+        getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName===(document.documentElement.hasAttribute('data-mac-motion')?'macDistantSnow':'crystalFall') &&
         getComputedStyle(document.querySelector('#seasonalAuroraTopGlow canvas')).animationName==='polarCurtain' && getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).transform==='none'
     }))
     assert.equal(await p.locator('#seasonalGarland canvas').count(),3)
@@ -555,6 +558,7 @@ async function test(engine,width) {
         if(width>768 && await p.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
           const toggle=p.locator('#aiHubToggleSbBtn')
           await toggle.hover()
+          await p.waitForFunction(()=>document.querySelector('#aiHubToggleSbBtn').hasAttribute('data-glint'))
           assert.equal(await toggle.getAttribute('data-glint'),'round')
           assert.equal(await toggle.evaluate(el=>getComputedStyle(el).borderRadius),'50%')
           assert.equal(await toggle.evaluate(el=>getComputedStyle(el).transform),'none')
