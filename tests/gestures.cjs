@@ -57,7 +57,6 @@ async function test(engine) {
     await page.locator('.nav-links a[href="#ekranlar"]').click();
     await page.waitForFunction(()=>document.querySelector("#ekranlar").getBoundingClientRect().top<250);
     await page.waitForTimeout(800);
-    console.log("Winter scene",await page.evaluate(()=>[String(new Date()),window.SeasonalAtmosphere?.isNewYearSeason(),document.querySelector("#seasonalGarland")?.outerHTML.slice(0,240)]));
     await page.waitForSelector("#seasonalGarland .starlight",{state:"attached"});
     await simulate(page,false);
     await page.mouse.move(710,580);

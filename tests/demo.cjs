@@ -350,7 +350,11 @@ async function test(engine,width) {
       getComputedStyle(el).animationName==='none' && el.getAnimations().length===0))
     await checkSnow(p,true)
     await p.emulateMedia({reducedMotion:'no-preference'})
-    await p.waitForFunction(()=>document.querySelector('#seasonalStarfield [data-depth=near]').getAnimations().length===2)
+    await p.waitForFunction(()=>{
+      const expected=document.documentElement.hasAttribute('data-mac-motion') ? 'macSnowfall' : 'crystalFall,snowFlutter'
+      const animations=document.querySelector('#seasonalStarfield [data-depth=near]').getAnimations()
+      return animations.map(a=>a.animationName).join(',')===expected && animations.every(a=>a.playState==='running')
+    })
     await p.evaluate(()=>{window.tasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>[Router.currentView,CalendarView.viewMode,e.duration]))).observe({type:'longtask'})})
     let glass
     await p.evaluate(async()=>{
