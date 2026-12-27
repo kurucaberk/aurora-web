@@ -428,10 +428,14 @@ const SeasonalAtmosphere = (() => {
       clearTimeout(timer);
       timer = setTimeout(renderGarland, 180);
     };
+    // The sticky header can acquire its first nonzero box after DOMContentLoaded.
+    const bounds = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+    bounds?.observe(wrap);
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("aurora:perfchange", renderGarland);
     _garlandCleanup = () => {
       clearTimeout(timer);
+      bounds?.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("aurora:perfchange", renderGarland);
       paletteObserver.disconnect();

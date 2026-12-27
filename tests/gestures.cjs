@@ -43,11 +43,13 @@ async function test(engine) {
   try {
     const page=await browser.newPage({viewport:{width:1360,height:820},deviceScaleFactor:2,reducedMotion:"no-preference"});
     page.setDefaultTimeout(9000);
+    page.on('pageerror',e=>console.error(e.message));
+    page.on('console',m=>{if(m.type()==="error") console.error(m.text())});
     await page.addInitScript(()=>{
       Object.defineProperty(navigator,"platform",{value:"MacIntel"});
       Object.defineProperty(navigator,"userAgentData",{value:undefined});
     });
-    await page.clock.setFixedTime(new Date(2026,11,21,12));
+    await page.clock.setFixedTime(new Date(2026,11,16,10));
     await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base);
     await page.waitForSelector("html[data-mac-motion] .site-nav .lg-lens",{state:"attached"});
@@ -55,6 +57,8 @@ async function test(engine) {
     await page.locator('.nav-links a[href="#ekranlar"]').click();
     await page.waitForFunction(()=>document.querySelector("#ekranlar").getBoundingClientRect().top<250);
     await page.waitForTimeout(800);
+    console.log("Winter scene",await page.evaluate(()=>[String(new Date()),window.SeasonalAtmosphere?.isNewYearSeason(),document.querySelector("#seasonalGarland")?.outerHTML.slice(0,240)]));
+    await page.waitForSelector("#seasonalGarland .starlight",{state:"attached"});
     await simulate(page,false);
     await page.mouse.move(710,580);
     for(const delta of [95,155,260,420,580,460,-360,-230,180,300,160,60,12,5,1]){
