@@ -9,22 +9,22 @@
   <link rel="canonical" href="https://kurucaberk.github.io/aurora-web/demo/" />
   <meta name="description" content="Aurora’yı örnek verilerle tarayıcında dene. Takvim, notlar, tatiller ve örnek AI yanıtları hesap gerektirmez." />
 
-  <script src="../site/theme.js?v=ai342"></script>
+  <script src="../site/theme.js?v=358a"></script>
 
-  <link rel="stylesheet" href="../ui/css/tokens.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/base.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/views.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/overlays.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/responsive.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/seasonal.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/components.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/timeline.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/ai-hub.css?v=ai342" />
-  <link rel="stylesheet" href="../site/demo-ui.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/studio.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/north.css?v=ai342" />
-  <link rel="stylesheet" href="../ui/css/glass.css?v=ai342" />
-  <script src="../ui/js/glass.js?v=ai342" defer></script>
+  <link rel="stylesheet" href="../ui/css/tokens.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/base.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/views.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/overlays.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/responsive.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/seasonal.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/components.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/timeline.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/ai-hub.css?v=358a" />
+  <link rel="stylesheet" href="../site/demo-ui.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/studio.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/north.css?v=358a" />
+  <link rel="stylesheet" href="../ui/css/glass.css?v=358a" />
+  <script src="../ui/js/glass.js?v=358a" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -279,9 +279,13 @@
                   <select id="calItemType" class="field-input" aria-label="Kayıt türü">
                     <option value="event">Etkinlik</option>
                     <option value="note">Not</option>
+                    <option value="birthday">Doğum günü</option>
+                    <option value="anniversary">Yıl dönümü</option>
+                    <option value="reminder">Yıllık hatırlatıcı</option>
                   </select>
                   <input type="text" id="calItemTime" class="field-input" aria-label="Saat" readonly placeholder="Tüm Gün" data-time-input />
                 </div>
+                <small id="calAnnualHint" hidden></small>
 
                 <input
                   type="text"
@@ -693,26 +697,26 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="../site/demo-data.js?v=ai342" defer></script>
-  <script src="../site/demo-adapter.js?v=ai342" defer></script>
-  <script src="../ui/api/client.js?v=ai342" defer></script>
-  <script src="../ui/js/utils.js?v=ai342" defer></script>
-  <script src="../ui/js/store.js?v=ai342" defer></script>
-  <script src="../ui/js/router.js?v=ai342" defer></script>
-  <script src="../ui/js/views/home.js?v=ai342" defer></script>
-  <script src="../ui/js/views/notes.js?v=ai342" defer></script>
-  <script src="../ui/js/views/calendar.js?v=ai342" defer></script>
-  <script src="../ui/js/views/calendar-timeline.js?v=ai342" defer></script>
-  <script src="../ui/js/views/settings.js?v=ai342" defer></script>
-  <script src="../ui/js/views/vision.js?v=ai342" defer></script>
-  <script src="../ui/js/views/ai-hub.js?v=ai342" defer></script>
-  <script src="../ui/js/bootstrap.js?v=ai342" defer></script>
-  <script src="../ui/js/holidays.js?v=ai342" defer></script>
-  <script src="../ui/js/picker.js?v=ai342" defer></script>
-  <script src="../ui/js/ai.js?v=ai342" defer></script>
-  <script src="../ui/js/seasonal.js?v=ai342" defer></script>
-  <script src="../site/download.js?v=ai342" defer></script>
-  <script src="../site/demo-ui.js?v=ai342" defer></script>
-  <script src="../site/release.js?v=ai342" defer></script>
+  <script src="../site/demo-data.js?v=358a" defer></script>
+  <script src="../site/demo-adapter.js?v=358a" defer></script>
+  <script src="../ui/api/client.js?v=358a" defer></script>
+  <script src="../ui/js/utils.js?v=358a" defer></script>
+  <script src="../ui/js/store.js?v=358a" defer></script>
+  <script src="../ui/js/router.js?v=358a" defer></script>
+  <script src="../ui/js/views/home.js?v=358a" defer></script>
+  <script src="../ui/js/views/notes.js?v=358a" defer></script>
+  <script src="../ui/js/views/calendar.js?v=358a" defer></script>
+  <script src="../ui/js/views/calendar-timeline.js?v=358a" defer></script>
+  <script src="../ui/js/views/settings.js?v=358a" defer></script>
+  <script src="../ui/js/views/vision.js?v=358a" defer></script>
+  <script src="../ui/js/views/ai-hub.js?v=358a" defer></script>
+  <script src="../ui/js/bootstrap.js?v=358a" defer></script>
+  <script src="../ui/js/holidays.js?v=358a" defer></script>
+  <script src="../ui/js/picker.js?v=358a" defer></script>
+  <script src="../ui/js/ai.js?v=358a" defer></script>
+  <script src="../ui/js/seasonal.js?v=358a" defer></script>
+  <script src="../site/download.js?v=358a" defer></script>
+  <script src="../site/demo-ui.js?v=358a" defer></script>
+  <script src="../site/release.js?v=358a" defer></script>
 </body>
 </html>

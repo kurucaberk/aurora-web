@@ -140,6 +140,16 @@
   }
 
   function snapshotState() {
+    const today = todayYmd();
+    let advanced = false;
+    for (const item of _db.items) {
+      if (!item.date || item.date >= today || !Annual.kind(item)) continue;
+      item.date = Annual.next(item,today);
+      item.completed = false;
+      item.updatedAt = new Date().toISOString();
+      advanced = true;
+    }
+    if (advanced) persist();
     return {
       userSettings: { ..._db.userSettings, theme: window.AuroraWebTheme.choice, hasApiKey: true, aiKeyVerified: true, nvidiaApiKey: "" },
       items: _db.items.map((x) => ({ ...x })),
@@ -158,7 +168,7 @@
     const isPast = dNorm < today;
     const isToday = dNorm === today;
 
-    const dayItems = _db.items.filter((it) => it.date === dNorm && it.id !== excludeId);
+    const dayItems = Annual.range(_db.items,dNorm,dNorm).filter(it => it.id !== excludeId);
     const blocks = [];
     const allDayItems = [];
 
@@ -435,6 +445,8 @@
         lines.push(`DTSTART;VALUE=DATE:${ymdCompact}`);
         lines.push(`DTEND;VALUE=DATE:${nextD}`);
       }
+      if (Annual.kind(it)) lines.push(it.source.endsWith(":leap")
+        ? "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" : "RRULE:FREQ=YEARLY");
       lines.push(`SUMMARY:${escIcs(it.title)}`);
       if (it.content) lines.push(`DESCRIPTION:${escIcs(it.content)}`);
       lines.push("END:VEVENT");
@@ -576,6 +588,10 @@
 
   function buildDemoChatReply(message, imageCount = 0) {
     const folded = foldTr(message);
+    if (!imageCount && /zincir/.test(folded)) return {
+      reply:"Ana sayfadaki Zinciri kırma bölümünde bir alışkanlık ekle ve hangi günlerde yapmak istediğini seç. Tamamladığın günleri işaretle. Örneğin hafta içi 10 dakika okuma hedefiyle başlayabilirsin.",actions:[]};
+    if (!imageCount && /dogum gun|yil ?donum/.test(folded)) return {
+      reply:"Takvimde başlangıç gününü seç. Geçmiş bir gün de olabilir. Kayıt türünden Doğum günü veya Yıl dönümü seçip başlığı yaz. İstersen buraya “12 Haziran 11:00 Evlilik yıl dönümümüzü ekle” yazabilirsin.",actions:[]};
     const today = todayYmd();
     const tomorrow = addDaysYmd(today, 1);
 
@@ -910,7 +926,7 @@ ${listTxt}${conflictHint}
             const receipt = session.messages.at(-1)?.actions?.[0];
             if (["savedWeek","savedEvent"].includes(receipt?.op)) {
               next.items = next.items.filter(item => {
-                const same = item.source==="ai-hub" && receipt.created.some(old =>
+                const same = (item.source==="ai-hub" || Annual.kind(item)) && receipt.created.some(old =>
                   old.id===item.id && JSON.stringify(old)===JSON.stringify(item));
                 if (same) removed.push(item.id);
                 return !same;
@@ -918,21 +934,38 @@ ${listTxt}${conflictHint}
             }
             reply = removed.length ? "Son eklediğim "+removed.length+" kaydı kaldırdım. Diğer kayıtlarını korudum."
               : "Geri alabileceğim bir kayıt bulamadım. Hiçbir şeyi silmedim. Hangi kaydı kastediyorsun?";
+          } else if (calendarPlan.op==="annualPrompt") {
+            actions.push({...calendarPlan});
+            const {title,startDate} = calendarPlan;
+            reply = !startDate ? (title ? "Başlangıç tarihi ne olsun?" : "Hangi tarih ve başlıkla kaydedeyim? Örneğin “12 Haziran 11:00 Evlilik” yazabilirsin.")
+              : !title ? "Hangi başlıkla kaydedeyim?"
+              : "“"+title+"” için başlangıç tarihi "+startDate.split("-").reverse().join(".")+". Hangi saatte hatırlatayım? “Tüm gün” de diyebilirsin.";
+          } else if (calendarPlan.op==="routine") {
+            reply = "Rutin tahmini masaüstü uygulamasında çalışır. Demoda tarih, saat ve başlık yazarak etkinlik ekleyebilirsin.";
           } else {
             const {title,date,time="",endDate} = calendarPlan;
-            const event = calendarPlan.op==="addEvent";
+            const yearly = calendarPlan.op==="annual";
+            const event = yearly || calendarPlan.op==="addEvent";
+            let source = "ai-hub";
+            if (yearly) {
+              if (!Annual.labels[calendarPlan.kind] || !date || date<todayYmd()) throw Error("Yıllık kayıt tarihini kontrol et.");
+              source = Annual.source(calendarPlan.kind, calendarPlan.startDate || date);
+              if (calendarPlan.leap && !source.endsWith(":leap")) source+=":leap";
+            }
             const days = event ? [date] : WeekPlan.dates(calendarPlan);
             if (!days || !title) throw Error("Geçersiz tarih.");
             for (const day of days) {
               if (next.items.some(it => it.type==="event" && it.date===day && (it.time||"")===time &&
-                foldTr(it.title.trim())===foldTr(title))) continue;
+                (!yearly || it.source===source) && foldTr(it.title.trim())===foldTr(title))) continue;
               added.push({id:"item_"+crypto.randomUUID(), date:day, title, type:"event", time,
                 content:"", shortLabel:title.slice(0,18), priority:0, completed:false, tags:[],
-                source:"ai-hub", durationMin:60, updatedAt:now});
+                source, durationMin:60, updatedAt:now});
             }
             next.items.unshift(...added);
             actions.push({op:event?"savedEvent":"savedWeek",date,time,endDate,title,created:structuredClone(added)});
-            reply = added.length ? "“"+title+"” için takvime "+added.length+" kayıt ekledim." : "Bu plan zaten takviminde.";
+            reply = !added.length ? "Bu plan zaten takviminde." : yearly
+              ? "“"+Annual.displayTitle(added[0])+"” her yıl takviminde. Sıradaki tarih "+date.split("-").reverse().join(".")+" "+(time || "tüm gün")+"."
+              : "“"+title+"” için takvime "+added.length+" kayıt ekledim.";
           }
           session.messages.push(
             {id:crypto.randomUUID(),role:"user",content:message,actions:[],createdAt:now},
@@ -1022,7 +1055,8 @@ ${listTxt}${conflictHint}
           date: parsed.date || today || todayYmd(),
           time: parsed.time || null,
           durationMin: 60,
-          type: parsed.time ? "event" : "note",
+          type: TextUtils.quickType(text,parsed),
+          shortLabel: TextUtils.quickLabel(parsed.cleanText || text),
           priority: /(acil|kritik|sinav|bilet)/.test(foldTr(text)) ? 3 : 0,
           description: parsed.cleanText || text,
           tags: ["plan"],
@@ -1119,6 +1153,7 @@ ${listTxt}${conflictHint}
       try {
         sessionStorage.removeItem("auroraChatHistory");
         localStorage.removeItem("auroraLastView");
+        localStorage.removeItem("aurora.habitChains.v1");
       } catch (_) {}
       window.location.reload();
     },

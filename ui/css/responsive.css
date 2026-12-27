@@ -60,6 +60,14 @@
   padding: 11vh 16px 24px;
 }
 
+#cmdOverlay.is-closing {
+  pointer-events: none;
+  background-color: transparent;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #cmdOverlay.is-closing { transition: background-color 125ms ease-out; }
+}
+
 .cmd-dialog {
   width: 100%;
   max-width: 560px;
@@ -594,16 +602,7 @@ a:focus-visible,
     margin-top: 8px;
   }
 
-  .toast {
-    left: 50%;
-    right: auto;
-    bottom: calc(var(--mobile-bar-height) + 14px);
-    transform: translate(-50%, 10px);
-  }
 
-  .toast.is-visible {
-    transform: translate(-50%, 0);
-  }
 }
 @media (max-width: 480px) {
   .main-content {

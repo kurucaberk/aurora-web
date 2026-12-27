@@ -11,12 +11,19 @@
     });
   }).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 
-  // Freeze snow & decorative animations via CSS animation-play-state on tab switch (passes CI L291 & L297)
-  // and soften the compositor wake-up frame on return so snow glides back without visual stutter.
+  // WebKit can advance CSS animations for a frame while entering the background.
+  const frozenEffects = new Map();
   let wasTabHidden = document.hidden;
   let resumeRaf1 = 0, resumeRaf2 = 0;
   const syncTabVisibility = () => {
     const hidden = document.hidden;
+    if (hidden && !wasTabHidden) {
+      for (const effect of document.getAnimations()) {
+        if (effect.currentTime != null && effect.effect?.target?.closest("#seasonalStarfield,#seasonalAuroraTopGlow,#seasonalGarland")) {
+          frozenEffects.set(effect,effect.currentTime);
+        }
+      }
+    }
     root.classList.toggle("aurora-tab-hidden", hidden);
     if (hidden) {
       wasTabHidden = true;
@@ -24,6 +31,10 @@
       cancelAnimationFrame(resumeRaf2);
       root.classList.remove("aurora-snow-resuming");
     } else if (wasTabHidden) {
+      for (const [effect,time] of frozenEffects) {
+        if (effect.effect?.target?.isConnected && effect.playState !== "idle" && Math.abs(effect.currentTime-time)>16) effect.currentTime = time;
+      }
+      frozenEffects.clear();
       wasTabHidden = false;
       root.classList.add("aurora-snow-resuming");
       resumeRaf1 = requestAnimationFrame(() => {
@@ -403,7 +414,9 @@
     if (e.target.closest("button, a, input, textarea, select, label")) return;
     const card = e.target.closest(".note-card, .holiday-card");
     if (!card) return;
-    card.classList.toggle("is-expanded");
+    const toggle = card.querySelector(".holiday-toggle");
+    if (toggle) toggle.click();
+    else card.classList.toggle("is-expanded");
   });
 })();
 

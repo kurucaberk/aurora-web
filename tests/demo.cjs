@@ -19,6 +19,17 @@ async function checkWeekInChat(page) {
     if(!css.backgroundColor.startsWith("rgba(") || !(css.backdropFilter || css.webkitBackdropFilter || "").includes("blur(2px)")) {
       throw Error("AI glass "+css.backgroundColor+" "+(css.backdropFilter||css.webkitBackdropFilter));
     }
+    const draft = WeekPlan.command("düne bir yıl dönümü oluştur Ford Son Binişimdi diye").calendarPlan;
+    const timed = WeekPlan.command("saat 12.00",draft).calendarPlan;
+    const untimed = WeekPlan.command("saat önemli değil tüm günde olur dün tarihine Ford Son Binişim diye",draft).calendarPlan;
+    const yesterday = DateUtils.toLocalDateStr(DateUtils.addDays(new Date(),-1));
+    if (draft?.startDate!==yesterday || timed?.title!=="Ford Son Binişimdi" || timed.time!=="12:00" ||
+        untimed?.title!=="Ford Son Binişim" || !untimed.allDay || untimed.time!=="" || untimed.startDate!==yesterday ||
+        WeekPlan.command("vazgeç",draft).calendarPlan) throw Error("Lost anniversary context");
+    const quick = "yarın agalarla keyif";
+    if (TextUtils.quickType(quick,DateTimeParser.extract(quick),"note")!=="event" ||
+        TextUtils.quickType("yarın not al",DateTimeParser.extract("yarın not al"),"event")!=="note" ||
+        TextUtils.quickLabel("agalarla keyif","Geçirme")!=="Keyif") throw Error("Quick plan type or label");
     const sunday=new Date(2026,11,27);
     const plan=WeekPlan.suggest("Gelecek haftayı vize haftası olarak işaretle",sunday);
     if (plan?.date!=="2026-12-28" || plan.endDate!=="2027-01-03" || WeekPlan.dates({...plan,endDate:"2027-01-04"})) throw Error("Wrong year boundary");
@@ -45,6 +56,25 @@ async function checkWeekInChat(page) {
   await btn.click();
   await page.waitForSelector("#view-calendar.is-active");
   assert.equal(await page.evaluate(()=>CalendarView.selectedDate),"2026-12-21");
+  await page.evaluate(async()=>{
+    const originalDay=CalendarView.selectedDate;
+    CalendarView.focusDate("2020-12-26");
+    if ($("calItemType").value!=="anniversary" || !$("calItemType").querySelector('[value="event"]').disabled) throw Error("Past day guard");
+    $("calItemTitle").value="Ford Son Binişim";
+    $("calItemForm").requestSubmit();
+    const instance = year=>DataStore.getItemsByDate(year+"-12-26").find(i=>i.title==="Ford Son Binişim");
+    if (instance(2019) || Annual.displayTitle(instance(2021))!=="Ford Son Binişim · 1. senesi" ||
+        Annual.displayTitle(instance(2022))!=="Ford Son Binişim · 2. senesi" || instance(2020).id!==instance(2021).id) throw Error("Past anniversary");
+    DataStore.deleteItem(instance(2020).id);
+    CalendarView.focusDate(originalDay);
+    await DataStore.whenWritesSettled();
+    Toast.show("Etkinlik eklendi");
+  });
+  await page.waitForSelector("#toast.is-visible");
+  await page.evaluate(()=>{
+    const rect=$("toast").getBoundingClientRect();
+    if (Math.abs(rect.left+rect.width/2-innerWidth/2)>2 || rect.top<0 || rect.top>150) throw Error("Toast is off center");
+  });
   await page.click('.nav-item[data-view="aurora-ai"]');
   await page.waitForFunction(()=>!document.documentElement.classList.contains("is-switching-view"));
   assert.equal(await page.locator("#aiHubMessages .ai-hub-msg").last().evaluate(el=>getComputedStyle(el).animationName),"none");
@@ -53,6 +83,15 @@ async function checkWeekInChat(page) {
   await page.waitForFunction(()=>!AuroraAiHub.sending);
   assert.equal(await count(),before);
   assert.match(await page.locator("#aiHubMessages .ai-hub-msg").last().innerText(),/7 kaydı kaldırdım/);
+  for (const prompt of ["düne bir yıl dönümü oluştur Ford Son Binişimdi diye","saat 12.00"]) {
+    await page.fill("#aiHubInput",prompt);
+    await page.click("#aiHubSendBtn");
+    await page.waitForFunction(()=>!AuroraAiHub.sending);
+  }
+  await page.evaluate(()=>{
+    const item = DataStore.getAllItems().find(it=>it.title==="Ford Son Binişimdi");
+    if (item?.time!=="12:00" || Annual.kind(item)!=="anniversary" || !Annual.displayTitle(item).endsWith("1. senesi")) throw Error("Annual chat follow-up");
+  });
 }
 
 async function checkSnow(page, reduced) {

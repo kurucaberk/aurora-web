@@ -1,3 +1,54 @@
+// Keep one writable occurrence. The anniversary origin survives yearly rollover.
+const Annual = {
+  labels: {birthday:"Doğum günü", anniversary:"Yıl dönümü", reminder:"Yıllık hatırlatıcı"},
+  kind(item) {
+    return /^annual:(birthday|anniversary|reminder|anniversary:\d{4})(?::leap)?$/.exec(item?.source)?.[1]?.split(":")[0] || "";
+  },
+  originYear(item) {
+    return Number(/^annual:anniversary:(\d{4})(?::leap)?$/.exec(item?.source)?.[1]) || 0;
+  },
+  startDate(item) {
+    const origin = this.originYear(item);
+    return origin ? this.inYear(item,origin) : item.date;
+  },
+  displayTitle(item) {
+    const origin = this.originYear(item);
+    if (!origin) return item.title;
+    const years = Number(item.date.slice(0,4)) - origin;
+    return item.title + (years > 0 ? " · " + years + ". senesi" : " · Başlangıç");
+  },
+  source(kind, date, previous) {
+    const leap = date.endsWith("-02-29") || (previous?.date === date && previous.source?.endsWith(":leap"));
+    const origin = kind === "anniversary" ? ":" + date.slice(0,4) : "";
+    return "annual:" + kind + origin + (leap ? ":leap" : "");
+  },
+  inYear(item, year) {
+    const md = item.source.endsWith(":leap") ? "02-29" : item.date.slice(5);
+    return year + "-" + (md === "02-29" && new Date(year,1,29).getMonth() !== 1 ? "02-28" : md);
+  },
+  next(item, today, nowTime = "") {
+    const year = Math.max(+today.slice(0,4), +item.date.slice(0,4));
+    const date = this.inYear(item, year);
+    return date < today || (date === today && item.time && item.time <= nowTime) ? this.inYear(item, year+1) : date;
+  },
+  range(items, start, end) {
+    const result = [];
+    const first = +start.slice(0,4), last = +end.slice(0,4);
+    for (const item of items) {
+      if (!item.date) continue;
+      if (item.date >= start && item.date <= end) result.push(item);
+      if (!this.kind(item)) continue;
+      const current = +item.date.slice(0,4);
+      for (let year=Math.max(first, this.originYear(item) || current); year<=last; year++) {
+        if (year === current) continue;
+        const date = this.inYear(item,year);
+        if (date >= start && date <= end) result.push({...item,date,completed:false,projection:true});
+      }
+    }
+    return result;
+  },
+};
+
 class DataStoreClass {
   constructor(key) {
     this.key = key;
@@ -208,7 +259,7 @@ class DataStoreClass {
 
     const buildPayload = () => {
       const copy = { ...this.state.userSettings };
-      if (typeof copy.nvidiaApiKey === "string" && copy.nvidiaApiKey.includes("••••")) {
+      if (IS_DESKTOP_APP() || (typeof copy.nvidiaApiKey === "string" && copy.nvidiaApiKey.includes("••••"))) {
         delete copy.nvidiaApiKey;
       }
       return copy;
@@ -237,8 +288,12 @@ class DataStoreClass {
     return this._ensureState().items.find((i) => i.id === id) || null;
   }
 
+  calendarRange(start, end) {
+    return Annual.range(this._ensureState().items, start, end);
+  }
+
   getItemsByDate(dateStr) {
-    return DateUtils.sortByTime(this._ensureState().items.filter((i) => i.date === dateStr));
+    return DateUtils.sortByTime(this.calendarRange(dateStr,dateStr));
   }
 
   _warnWrite(message) {
@@ -379,6 +434,59 @@ class DataStoreClass {
         this._syncingExamLink = false;
       }
     }
+  }
+
+  // Recheck inside the write queue. A second click, midnight, or a calendar
+  // edit while waiting must not create a duplicate or complete a different plan.
+  completeHabit(date, title, matchesTitle) {
+    return this._enqueueWrite(async () => {
+      if (date !== DateUtils.toLocalDateStr()) return {stale:true};
+      const candidates = this.state.items.filter(i =>
+        i.type === "event" && i.date === date && matchesTitle(i.title));
+      if (candidates.length > 1 || candidates[0]?.completed) return {existing:true};
+      const source = candidates[0];
+      const item = source || this._normalize({type:"event",title,date,completed:true,tags:["Zincir"]});
+      const patch = AuroraApi.isDemo() ? {...item,completed:true} :
+        {completeHabit:{date,title:item.title}};
+      const result = source ? await AuroraApi.items.update(source.id, patch) :
+        await AuroraApi.items.create(item);
+      const saved = result?.item || result;
+      if (!saved || result.error || result.ok === false || saved.id !== item.id ||
+          saved.type !== "event" || saved.date !== date || saved.title !== item.title ||
+          saved.completed !== true) return null;
+      if (source) {
+        const index = this.state.items.indexOf(source);
+        if (index < 0) return {stale:true};
+        this.state.items[index] = this._normalize(saved);
+      } else {
+        this.state.items.unshift(this._normalize(saved));
+      }
+      this._save();
+      this._notify("items");
+      return {ok:true};
+    });
+  }
+
+  async moveChatEvent(act) {
+    return this._enqueueWrite(async () => {
+      const source = this.getItemById(act.itemId);
+      if (!source || source.type !== "event" || source.completed || !act.from ||
+          source.date !== act.from.date || source.time !== act.from.time ||
+          !DateUtils.canSuggest(act)) return {stale:true};
+      const result = await AuroraApi.items.update(source.id, {
+        date:act.date, time:act.time, moveFrom:act.from,
+      });
+      if (result?.item?.id !== source.id || result.item.date !== act.date ||
+          result.item.time !== act.time || result.error || result.ok === false) return {stale:true};
+      // A later optimistic edit, if any, owns the visible object.
+      const index = this.state.items.indexOf(source);
+      if (index !== -1) {
+        this.state.items[index] = this._normalize(result.item);
+        this._save();
+        this._notify("items");
+      }
+      return {ok:true};
+    });
   }
 
   // Button-approved model proposals use the same commit-before-display rule.

@@ -103,7 +103,7 @@ html.palette-swap body *::before,html.palette-swap body *::after{
 /* One refractive surface per panel. Inner controls use a tint, never a second blur. */
 :root {
   --panel-tint: rgba(var(--glass-base), .42);
-  --panel-dense: rgba(var(--glass-base), .60);
+  --panel-dense: rgba(var(--glass-base), .68);
   --panel-sheen: var(--glass-sheen);
   --panel-filter: var(--glass-blur);
   --panel-offset: 36px;
@@ -1110,21 +1110,6 @@ html body .portrait-list[data-lg-track] > button[aria-pressed="true"] {
   border-color: transparent !important;
 }
 
-/* Item 3: Smooth search bar (#cmdOverlay / #cmdDialog) open & close animation
-   - Web (html.demo-app): full smooth overlay & dialog spring-scale transition
-   - Desktop (html.desktop-app): animates inner children only so #cmdOverlay & #cmdDialog
-     stay at 0 animations (100% passes tests/desktop.cjs L352, L362, L370!) */
-@media (prefers-reduced-motion: no-preference) {
-  /* CI-safe smooth inner reveal for BOTH web & desktop (#cmdOverlay & #cmdDialog stay at opacity:1 & 0 animations -> zero opaque flash & passes CI L628!) */
-  @keyframes lgCmdInnerIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  #cmdOverlay:not(.is-hidden) #cmdDialog > * {
-    animation: lgCmdInnerIn 190ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
 /* Item 4: Eliminate 1-frame border/outline flash when switching Öğrenci <-> Çalışan <-> Serbest */
 html:root:root:root body .segmented-control[data-lg-track] > .segment-btn,
 html:root:root:root body .segmented-control[data-lg-track] > .segment-btn:focus,
@@ -1268,11 +1253,23 @@ html body .note-card.is-expanded .note-card-content {
   overflow: visible;
 }
 html body .holiday-card {
-  height: 232px;
+  min-height: 232px;
+  height: auto;
   display: flex;
   flex-direction: column;
   cursor: pointer;
 }
+html body .holiday-toggle {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  color:inherit; font:inherit; width:100%; min-height:32px; text-align:left;
+  background:none; border:0; padding:0; cursor:pointer; border-radius:var(--radius-sm);
+}
+.holiday-toggle::after {
+  content:""; flex:none; width:7px; height:7px; margin-inline:6px;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg); transition:transform var(--motion);
+}
+.holiday-toggle[aria-expanded=true]::after { transform:rotate(225deg) }
 html body .holiday-card .holiday-leave-info {
   display: -webkit-box;
   -webkit-line-clamp: 2;

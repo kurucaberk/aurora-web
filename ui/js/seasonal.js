@@ -229,6 +229,10 @@ const SeasonalAtmosphere = (() => {
       photo.src = src;
     }
     syncLight();
+    window.addEventListener("aurora:perfchange", () => {
+      cache.clear();
+      syncLight();
+    });
     new MutationObserver(syncLight).observe(document.documentElement,
       {attributes:true,attributeFilter:["data-theme"]});
   }
@@ -609,7 +613,13 @@ const SeasonalAtmosphere = (() => {
     snow.id = "seasonalStarfield";
     snow.setAttribute("aria-hidden","true");
     const lite = _isPerfLite();
-    const budget = Math.min(lite ? 48 : 80, Math.max(30, Math.round(innerWidth/19)));
+    // WKWebView can reuse a handful of immutable image textures for the whole
+    // field instead of keeping a separate drawing context for every particle.
+    const shared = document.documentElement.classList.contains("platform-macos");
+    // Bound concurrent Core Animation layers on Retina displays even at
+    // wide window sizes. Never rebuild the field during a momentum scroll.
+    const limit = shared ? (lite ? 36 : 56) : (lite ? 48 : 80);
+    const budget = Math.min(limit, Math.max(30, Math.round(innerWidth/19)));
     const between = (low,high) => low + Math.random()*(high-low);
     const flakes = [];
     let remaining = budget;
@@ -619,7 +629,11 @@ const SeasonalAtmosphere = (() => {
       const start = Math.random();
       const phase = Math.random();
       for (let i=0; i<count; i++) {
-        const flake = document.createElement("canvas");
+        const flake = document.createElement(shared ? "img" : "canvas");
+        if (shared) {
+          flake.alt = "";
+          flake.draggable = false;
+        }
         flake.dataset.depth = plane.depth;
         flake.width = flake.height = plane.depth==="far" ? 16 : 64;
         const z = Math.random();
@@ -641,13 +655,23 @@ const SeasonalAtmosphere = (() => {
         flakes.push({flake,variant:i%3});
       }
     }
+    let lastNight;
     function tint() {
       const night = document.documentElement.dataset.theme==="dark";
+      if (night === lastNight) return;
+      lastNight = night;
       const sprites = new Map();
       for (const {flake,variant} of flakes) {
         const depth = flake.dataset.depth;
         const key = depth==="far" ? depth : depth+variant;
-        if (!sprites.has(key)) sprites.set(key,snowSprite(depth,variant,night));
+        if (!sprites.has(key)) {
+          const tile = snowSprite(depth,variant,night);
+          sprites.set(key, shared ? tile.toDataURL() : tile);
+        }
+        if (shared) {
+          flake.src = sprites.get(key);
+          continue;
+        }
         const ctx = flake.getContext("2d");
         if (!ctx) continue;
         ctx.clearRect(0,0,flake.width,flake.height);
@@ -708,6 +732,12 @@ const SeasonalAtmosphere = (() => {
       return;
     }
     applySeasonState(isNewYearSeason());
+    window.addEventListener("aurora:perfchange", () => {
+      if (!_snowCleanup) return;
+      _snowCleanup();
+      _snowCleanup = null;
+      syncSnow();
+    });
     let visited = new WeakSet();
     window.addEventListener("aurora:viewchange", () => {
       if (!_isActive) return;
