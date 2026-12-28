@@ -305,6 +305,12 @@ const Router = {
     this._panels = Array.from(document.querySelectorAll(".view[data-view-panel]"));
     this._navButtons = Array.from(document.querySelectorAll(".nav-item[data-view]"));
 
+    // A scroll event tells us which surface needs resetting. Avoid reading
+    // scrollTop on an invalidated layout during rapid tab changes.
+    this._main = document.querySelector(".main-content");
+    this._main?.addEventListener("scroll",()=>{ this._panelScrolled = true; },{passive:true});
+    window.addEventListener("scroll",()=>{ this._pageScrolled = true; },{passive:true});
+
     this._navButtons.forEach((btn) => {
       btn.addEventListener("click", () => this.navigate(btn.dataset.view));
     });
@@ -338,9 +344,9 @@ const Router = {
 
     if (!isInitial) {
       // Reset the old scroller before invalidating layout on the new panel.
-      this._main ||= document.querySelector(".main-content");
-      if (this._main?.scrollTop) this._main.scrollTo({top:0,behavior:"instant"});
-      if (window.scrollY) window.scrollTo({top:0,behavior:"instant"});
+      if (this._panelScrolled) this._main?.scrollTo({top:0,behavior:"instant"});
+      if (this._pageScrolled) window.scrollTo({top:0,behavior:"instant"});
+      this._panelScrolled = this._pageScrolled = false;
       PerfManager.beginViewSwitch(160);
     }
 
@@ -372,7 +378,11 @@ const Router = {
       const refreshClock = view === "home" && !ViewScheduler.dirty.home;
       // Let the tab selection paint before laying out a cold month and its form.
       // flush() checks the active view again if the user navigates away meanwhile.
-      if (view === "calendar" && ViewScheduler.dirty.calendar &&
+      if (view === "notes" && ViewScheduler.dirty.notes && !$("notesGrid")?.firstElementChild) {
+        // Paint the editor and active tab first. A fast departure leaves the
+        // dirty flag intact for the next visit.
+        requestAnimationFrame(()=>setTimeout(()=>ViewScheduler.flush(view),0));
+      } else if (view === "calendar" && ViewScheduler.dirty.calendar &&
           CalendarView.viewMode === "month" && !$("calendarGrid")?.firstElementChild) {
         const details = $("dayDetailPanel");
         details?.classList.add("awaiting-grid");

@@ -131,6 +131,12 @@ async function test(engine) {
       return {replacements,dispatchMs:durations}
     })
     console.log(engine.name(),'navigation',JSON.stringify(navigation))
+    await page.click(".nav-item[data-view=notes]")
+    await page.waitForSelector("#notesGrid > *",{state:"attached"})
+    await page.goBack()
+    await page.waitForSelector("#view-settings.is-active")
+    await page.goForward()
+    await page.waitForSelector("#view-notes.is-active")
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForFunction(()=>[...document.querySelectorAll("#seasonalStarfield img")].every(c=>!c.getAnimations().length));
     console.log(engine.name(),"gesture isolation OK");

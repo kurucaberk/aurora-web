@@ -534,10 +534,12 @@ const NotesView = {
 
     const activeItems = [];
     const pastItems = [];
+    const states = new WeakMap();
     const sigParts = [sortMode, this.query, this.hideCompleted ? "1" : "0", Array.from(this.activeFilters).sort().join(",")];
     allItems.forEach((item) => {
-      const passed = DateUtils.isTimePassed(item, nowNotes);
       const tState = DateUtils.getTimeState(item, nowNotes).state;
+      states.set(item,tState);
+      const passed = tState === "passed" || (item.completed && DateUtils.isTimePassed(item,nowNotes));
       sigParts.push(`${item.id}:${item.updatedAt}:${item.completed ? 1 : 0}:${passed ? 1 : 0}:${tState}`);
       if (passed) pastItems.push(item);
       else activeItems.push(item);
@@ -559,9 +561,9 @@ const NotesView = {
 
     const createCard = (item, isPast = false) => {
       const isDone = Boolean(item.completed);
-      const timeInfo = DateUtils.getTimeState(item, nowNotes);
-      const isExpired = timeInfo.state === "passed";
-      const timeStateClass = DateUtils.getTimeStateClass(item, nowNotes);
+      const state = states.get(item);
+      const isExpired = state === "passed";
+      const timeStateClass = ["urgent","soon","passed"].includes(state) ? "is-time-" + state : "";
       const priority = Number(item.priority) || 0;
 
       const card = document.createElement("article");
@@ -648,7 +650,7 @@ const NotesView = {
 
 
     const wasPastOpen = Boolean(grid.querySelector(".notes-past-section")?.open);
-    const INITIAL_BATCH = 9;
+    const INITIAL_BATCH = matchMedia("(max-width:768px)").matches ? 3 : 6;
     const firstBatch = activeItems.slice(0, INITIAL_BATCH);
     const remainingBatch = activeItems.slice(INITIAL_BATCH);
 
