@@ -449,6 +449,7 @@ const ClockManager = {
     const minuteKey = `${today} ${DateUtils.pad(now.getHours())}:${DateUtils.pad(now.getMinutes())}`;
     const dateChanged = Boolean(this.lastDate && this.lastDate !== today);
     const minuteChanged = Boolean(this.lastMinute && this.lastMinute !== minuteKey);
+    if ((forceDom || minuteChanged) && Router.currentView === "home" && typeof DayPlan !== "undefined") DayPlan.render();
     if ((forceDom || minuteChanged || dateChanged) && typeof AmbientAiManager !== "undefined") {
       AmbientAiManager.updateLiveClock(now);
     }
@@ -492,11 +493,23 @@ const CommandPalette = {
     const input = $("cmdInput");
     if (!overlay || !input) return;
 
-    $("cmdPaletteBtn")?.addEventListener("click", () => this.open());
+    const trigger = $("cmdPaletteBtn");
+    trigger?.setAttribute("aria-controls","cmdOverlay");
+    trigger?.setAttribute("aria-expanded","false");
+    trigger?.setAttribute("aria-haspopup","dialog");
+    trigger?.addEventListener("click", () => this.isOpen ? this.close() : this.open());
     $("homeCmdTriggerBtn")?.addEventListener("click", () => this.open());
     $("sidebarBrandBtn")?.addEventListener("click", () => Router.navigate("home"));
 
-    overlay.addEventListener("click", (e) => {
+    // Title-bar and sidebar handlers also dismiss overlays in capture phase.
+    // Consume the second press before it can dismiss and then reopen search.
+    window.addEventListener("click", (e) => {
+      if (!this.isOpen || !trigger?.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+    }, true);
+    overlay.addEventListener("click", e => {
       if (e.target === overlay) this.close();
     });
 
@@ -575,6 +588,7 @@ const CommandPalette = {
     if (this.isOpen) return;
     this.returnFocus = document.activeElement;
     this.isOpen = true;
+    $("cmdPaletteBtn")?.setAttribute("aria-expanded","true");
     this.selectedIndex = 0;
     const dialog = $("cmdDialog");
     overlay.inert = false;
@@ -600,6 +614,7 @@ const CommandPalette = {
     const overlay = $("cmdOverlay");
     if (!overlay || !this.isOpen) return;
     this.isOpen = false;
+    $("cmdPaletteBtn")?.setAttribute("aria-expanded","false");
     const previous = this.returnFocus;
     this.returnFocus = null;
     overlay.inert = true;
@@ -622,6 +637,7 @@ const CommandPalette = {
       { kind: "Sayfa", title: "Aurora AI", meta: "Alt+5", run: () => Router.navigate("aurora-ai") },
       { kind: "Sayfa", title: "Ayarlar", meta: "Alt+6", run: () => Router.navigate("settings") },
       { kind: "Komut", title: "Açık / Koyu Tema Değiştir", meta: "Alt+T", run: () => ThemeManager.toggle() },
+      { kind: "Komut", title: "Odak zamanı bul", meta: "Haftalık yoğunluk ve boş saatler", run: () => DayPlan.open() },
       { kind: "Komut", title: "Yeni Not Oluştur", meta: "Notlar", run: () => { Router.navigate("notes"); NotesView.resetEditor(); $("noteTitleInput")?.focus(); } },
       { kind: "Komut", title: "Takvimi .ics Olarak Dışa Aktar", meta: "İndir", run: () => { AuroraApi.backup.exportIcs(); Toast.show("Takvim (.ics) indiriliyor"); } },
       { kind: "Komut", title: "JSON Yedek İndir", meta: "Yedek", run: () => { AuroraApi.backup.exportJson(); Toast.show("JSON yedek indiriliyor"); } },

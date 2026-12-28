@@ -688,6 +688,26 @@ async function test(engine,width) {
       }
     }
     await checkWeekInChat(p)
+    await p.evaluate(async()=>{
+      const api=AuroraApi.ai.sessions;
+      const {session}=await api.create("neler yapabiliyorsun");
+      const id=session.id;
+      const response=await AuroraApi.ai.chat({message:"neler yapabiliyorsun",sessionId:id,history:[]});
+      if(!response.reply.includes("Odak")) throw Error("Missing feature overview");
+      if(!(await api.generateTitle(id,session.title)).title.includes("Aurora")) throw Error("Title");
+      await api.organize([id],"group","Çalışma");
+      await api.organize([id],"trash");
+      if(!(await api.search("yapabiliyorsun",true)).includes(id)) throw Error("Chat search");
+      await api.organize([id],"restore");
+      const restored=(await api.list()).sessions.find(s=>s.id===id);
+      if(restored?.groupName!=="Çalışma" || restored.trashed) throw Error("Lost group");
+      DayPlan.open(25);
+      if(document.querySelectorAll("#weekLoad button").length!==7) throw Error("Weekly load");
+      document.querySelector("#weekLoad button:nth-child(2)").click();
+      if(document.querySelector("#weekLoad button:nth-child(2)").getAttribute("aria-pressed")!=="true") throw Error("Day selection");
+      const card=document.getElementById("dayPlan");
+      if(card.scrollWidth>card.clientWidth+2) throw Error("Plan overflow "+card.scrollWidth+"/"+card.clientWidth);
+    })
     assert.deepEqual(errors,[])
     const tasks = await p.evaluate(()=>window.tasks)
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')

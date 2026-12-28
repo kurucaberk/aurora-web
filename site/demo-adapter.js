@@ -708,6 +708,8 @@ ${listTxt}${conflictHint}
       title: s.title,
       createdAt: s.createdAt,
       updatedAt: s.updatedAt,
+      groupName: s.groupName || "",
+      trashed: !!s.trashed,
       messageCount: (s.messages || []).length,
       preview: String(lastMsg || "").slice(0, 90),
     };
@@ -913,7 +915,7 @@ ${listTxt}${conflictHint}
           ],
         };
       },
-      chat: async ({ message = "", sessionId = "", imageDataUrls = [], calendarPlan, undoLast } = {}) => {
+      chat: async ({ history = [], message = "", sessionId = "", imageDataUrls = [], calendarPlan, undoLast } = {}) => {
         const imgsCount = Array.isArray(imageDataUrls) ? imageDataUrls.length : 0;
         if (!imgsCount && (calendarPlan || undoLast)) {
           const next = structuredClone(_db);
@@ -977,7 +979,16 @@ ${listTxt}${conflictHint}
           _db = next;
           return {reply,actions,added,removed,session:sessionSummary(session)};
         }
-        const result = buildDemoChatReply(message, imgsCount);
+        const question=foldTr(message).trim().replace(/[?!.,]+$/,"");
+        const about=q=>/^(?:aurora )?ne(?:ler)? yapabili(?:rsin|yorsun)$/.test(q);
+        const prior=[...history].reverse().find(m=>m.role==="user")?.content || "";
+        const result = !imgsCount && about(question)
+          ? {reply:"Aurora’da şunları deneyebilirsin\n\n- Takvime tarihli bir plan ekle.\n- Odak zamanı bul.\n- Yıl dönümü kaydet.\n- Sohbetlerini gruplandır.\n\nBaşka örnekler için “başka” yaz.",actions:[]}
+          : !imgsCount && /^(?:baska|devam|devam et)$/.test(question) && about(foldTr(prior).replace(/[?!.,]+$/,""))
+          ? {reply:"Zinciri kırma ile alışkanlıklarını takip edebilir, yedi günlük yoğunluğunu inceleyebilir ve silinen sohbetleri çöp kutusundan geri alabilirsin.",actions:[]}
+          : !imgsCount && /^(odak zamani bul|simdi neye vaktim var|haftalik yogunlugu goster|ne zaman odaklanabilirim)$/.test(question)
+          ? {reply:"Süreyi seçip önündeki yedi günün boş saatlerini görebilirsin.",actions:[{op:"dayPlan"}]}
+          : buildDemoChatReply(message, imgsCount);
         const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
         const instructions = foldTr(aiPersonalInstructions || "");
         if (aiTone === "concise" || /kisa|ozet/.test(instructions)) {
@@ -1110,7 +1121,32 @@ ${listTxt}${conflictHint}
         };
       },
       sessions: {
-        list: async () => ({ ok: true, sessions: _db.sessions.map(sessionSummary) }),
+        list: async () => ({ ok:true, sessions:_db.sessions.map(sessionSummary).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))) }),
+        search: async (query,trash) => _db.sessions.filter(s=>!!s.trashed===trash && s.messages?.some(m=>foldTr(m.content).includes(foldTr(query)))).map(s=>s.id),
+        generateTitle: async (id,expected) => {
+          const s=_db.sessions.find(x=>x.id===id);
+          const first=s?.messages?.find(m=>m.role==="user")?.content;
+          if(!first || s.trashed || s.title!==expected) return {ok:false};
+          const q=foldTr(first);
+          s.title=/neler yap|ne yapabil/.test(q)?"Aurora’nın özellikleri":
+            /yil ?donum/.test(q)?"Yıl dönümü planı":/dogum gun/.test(q)?"Doğum günü hatırlatıcısı":
+            /odak|bos saat/.test(q)?"Odak zamanı":/zincir/.test(q)?"Alışkanlık takibi":
+            /merhaba|^selam/.test(q)?"Tanışma ve sohbet":/hafta/.test(q)?"Haftalık plan":
+            first.trim().split(/\s+/).slice(0,5).join(" ").slice(0,42);
+          persist();
+          return {ok:true,title:s.title};
+        },
+        organize: async (ids,op,group="")=>{
+          const chosen=new Set(ids),rows=_db.sessions.filter(s=>chosen.has(s.id));
+          if (!ids.length || rows.length!==chosen.size || group.length>36 ||
+             !["trash","restore","group","purge"].includes(op) ||
+             rows.some(s=>op==="purge"&&!s.trashed || op==="group"&&s.trashed)) return {ok:false};
+          const sessions=_db.sessions.filter(s=>op!=="purge"||!chosen.has(s.id)).map(s=>
+            !chosen.has(s.id)?s:op==="group"?{...s,groupName:group.trim()}:{...s,trashed:op==="trash"});
+          if(!saveStore({..._db,sessions}) && !document.documentElement.classList.contains("demo-volatile")) return {ok:false};
+          _db.sessions=sessions;
+          return {ok:true};
+        },
         create: async (title = "Yeni Sohbet") => {
           const now = new Date().toISOString();
           const sess = {

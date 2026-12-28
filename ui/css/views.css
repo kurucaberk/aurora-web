@@ -1254,3 +1254,91 @@
   color: var(--secondary);
 }
 
+/* A single, static milestone motif for month, week, timeline and detail. */
+#view-calendar {
+  --anniversary-ink: #704000;
+  --anniversary-edge: #995800;
+  --anniversary-tint: rgba(255,193,73,.29);
+  --anniversary-star: polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%);
+}
+html[data-theme=dark] #view-calendar {
+  --anniversary-ink: #fff0bc;
+  --anniversary-edge: #ffda78;
+  --anniversary-tint: rgba(203,143,38,.26);
+}
+#view-calendar .calendar-legend {flex-wrap:wrap;row-gap:6px}
+#view-calendar .anniversary-mark,
+#view-calendar .is-anniversary:is(.cal-pill,.type-pill,.cal-tl-allday-chip)::before,
+#view-calendar .is-anniversary .cal-tl-block-time::before,
+#view-calendar #northAgenda .is-anniversary time::before {
+  content:"";display:inline-block;flex:none;vertical-align:middle;
+  width:1em;height:1em;background:var(--anniversary-edge);clip-path:var(--anniversary-star);
+}
+#view-calendar .is-anniversary .cal-tl-block-time::before,
+#view-calendar #northAgenda .is-anniversary time::before {margin-inline-end:4px}
+#view-calendar #calendarGrid .cal-m-dot.is-anniversary,
+#view-calendar #northWeek i.is-anniversary {
+  background:var(--anniversary-edge);border-radius:0;clip-path:var(--anniversary-star);transform:scale(1.4)
+}
+#view-calendar #northWeek [aria-pressed=true] i.is-anniversary {background:currentColor}
+#view-calendar .is-anniversary:is(.cal-pill,.type-pill,.cal-tl-allday-chip),
+#view-calendar .anniversary-year {
+  background:var(--anniversary-tint);color:var(--anniversary-ink)
+}
+#view-calendar .type-pill.is-anniversary {display:inline-flex;align-items:center;gap:4px}
+#view-calendar .day-item-card.is-anniversary {
+  background-image:linear-gradient(110deg,var(--anniversary-tint),transparent 78%);
+}
+#view-calendar .day-item-card.is-anniversary:not(.redline) {border-inline-start:3px solid var(--anniversary-edge)}
+#view-calendar .day-item-card.is-anniversary .day-item-title {overflow-wrap:anywhere}
+#view-calendar .anniversary-year {
+  display:inline-block;white-space:nowrap;vertical-align:middle;
+  padding:2px 8px;margin-inline-start:3px;border-radius:999px;font-size:12px;font-weight:650
+}
+#view-calendar #northAgenda .is-anniversary time {border-color:var(--anniversary-edge);min-width:75px}
+#view-calendar #calTimelinePane .cal-tl-block.is-anniversary:not(.is-conflict,.is-duplicate,.prio-border-3) {
+  --stripe:var(--anniversary-edge)
+}
+html:root:root:root body #cmdPaletteBtn[aria-expanded=true] {
+  border-radius:50%;
+  background:var(--accent-soft)!important;
+  box-shadow:inset 0 0 0 1.5px var(--accent),0 0 16px var(--accent)!important;
+  box-shadow:inset 0 0 0 1.5px var(--accent),0 0 15px 2px color-mix(in srgb,var(--accent) 58%,transparent)!important;
+}
+#view-home #dayPlan {display:block;min-width:0;height:auto;padding:16px 20px}
+#dayPlan [hidden] {display:none!important}
+#dayPlan .plan-head,#dayPlan .plan-buttons,#dayPlan .plan-line,#durationChoices,#planHours {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0
+}
+#dayPlan .plan-head,#dayPlan .plan-line {justify-content:space-between;gap:12px}
+#dayPlan p {margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+#dayPlan button {min-height:36px;cursor:pointer;touch-action:manipulation}
+#dayPlan #planBody {display:grid;gap:12px;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+#dayPlan #planBody small,#planHours label {font-size:12px;color:var(--muted)}
+#planHours input,#durationChoices button,#weekLoad button {
+  color:var(--text);border:1px solid var(--border);background:var(--surface);border-radius:13px;
+  font:inherit;font-size:13px;text-align:center;padding:7px 10px;min-width:0
+}
+#planHours input {width:56px}
+#weekLoad {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#weekLoad button {display:grid;justify-items:center;gap:5px;font-weight:600}
+#weekLoad b {font-size:19px}
+#weekLoad i {width:100%;height:4px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--load),var(--border) var(--load))}
+#weekLoad .has-overlap i {background:linear-gradient(90deg,var(--danger) var(--load),var(--border) var(--load))}
+#dayPlan :is(#durationChoices,#weekLoad) button[aria-pressed=true] {
+  background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)
+}
+#dayPlan button:hover {border-color:var(--accent)}
+#dayPlan #planSummary {font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#planWarnings {overflow-wrap:anywhere;max-height:145px;overflow:auto}
+#planWarnings:empty {display:none}
+#planSlots {font-size:13px}
+@media(max-width:660px) {
+  #view-home #dayPlan {padding:14px 10px}
+  #weekLoad {gap:3px}
+  #weekLoad button {padding:7px 1px;font-size:11px}
+  #dayPlan #weekLoad small {font-size:10px}
+  #dayPlan button {min-height:42px}
+  #durationChoices {gap:4px}
+  #durationChoices button {padding:6px}
+}

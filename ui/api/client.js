@@ -140,6 +140,9 @@
       optimizePrompt: (payload) => backend.ai.optimizePrompt(payload),
       sessions: {
         list: () => backend.ai.sessions.list(),
+        search: (query, trash) => backend.ai.sessions.search(query,trash),
+        organize: (ids,op,group="") => backend.ai.sessions.organize(ids,op,group),
+        generateTitle: (id,expected) => backend.ai.sessions.generateTitle(id,expected),
         create: (title) => backend.ai.sessions.create(title),
         get: (id) => backend.ai.sessions.get(id),
         rename: (id, title) => backend.ai.sessions.rename(id, title),
