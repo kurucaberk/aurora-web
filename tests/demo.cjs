@@ -312,9 +312,9 @@ async function test(engine,width) {
       await p.waitForTimeout(400)
       const state = await profile.evaluate(el => {
         const css=getComputedStyle(el)
-        return [css.boxShadow,css.outlineStyle,css.borderTopColor]
+        return [css.boxShadow.includes("15px"),css.outlineStyle,css.borderTopColor]
       })
-      assert.deepEqual(state,['none','none','rgba(0, 0, 0, 0)'])
+      assert.deepEqual(state,[true,'none','rgba(0, 0, 0, 0)'])
       await p.click('.nav-item[data-view=calendar]')
       await p.waitForSelector('#view-calendar.is-active')
     } else {
@@ -704,6 +704,22 @@ async function test(engine,width) {
       }
     }
     await checkWeekInChat(p)
+    await p.click('#aiTitleTrigger')
+    await p.fill('#aiTitleInput','   ')
+    await p.press('#aiTitleInput','Enter')
+    assert.equal(await p.getAttribute('#aiTitleInput','aria-invalid'),'true')
+    await p.press('#aiTitleInput','Escape')
+    await p.click('#aiTitleTrigger')
+    await p.fill('#aiTitleInput','Aralık planları')
+    await p.press('#aiTitleInput','Enter')
+    await p.waitForFunction(()=>document.querySelector('#aiHubChatTitle').textContent==='Aralık planları')
+    await p.evaluate(async()=>{
+      const id=AuroraAiHub.activeSessionId
+      if ((await AuroraApi.ai.sessions.get(id)).session.title!=='Aralık planları') throw Error('Rename not persisted')
+      const pending=document.createElement('div')
+      AuroraAiHub.renderReply(pending,{_pending:true,content:'Düşünüyor'})
+      if(!pending.matches('[role=status]') || !pending.querySelector('.ai-pulse'))throw Error('Missing animation')
+    })
     await p.evaluate(async()=>{
       const api=AuroraApi.ai.sessions;
       const {session}=await api.create("neler yapabiliyorsun");

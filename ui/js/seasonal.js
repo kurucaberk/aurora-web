@@ -620,7 +620,7 @@ const SeasonalAtmosphere = (() => {
     // WKWebView can reuse a handful of immutable image textures for the whole
     // field instead of keeping a separate drawing context for every particle.
     const mobile = document.documentElement.hasAttribute("data-touch-motion");
-    const shared = mobile || document.documentElement.classList.contains("platform-macos");
+    const shared = mobile || document.documentElement.matches("[data-mac-motion], .platform-macos");
     // Bound concurrent Core Animation layers on Retina displays even at
     // wide window sizes. Never rebuild the field during a momentum scroll.
     const limit = shared ? (lite ? 36 : 56) : (lite ? 48 : 80);

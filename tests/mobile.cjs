@@ -87,6 +87,14 @@ module.exports = async function mobile(engine,base) {
       for(const view of ['home','notes','calendar','aurora-ai','settings']){
         await select(view)
         await check(view+' '+width)
+        if(view==='aurora-ai'){
+          await page.tap('#aiTitleTrigger')
+          await page.fill('#aiTitleInput','Deneme')
+          await check('title '+width)
+          assert.equal(await zoom(),initial)
+          await page.tap('#aiTitleSave')
+          assert.equal(await page.innerText('#aiHubChatTitle'),'Deneme')
+        }
       }
     }
     assert.deepEqual(errors,[])

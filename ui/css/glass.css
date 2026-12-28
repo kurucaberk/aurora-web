@@ -1116,7 +1116,6 @@ html:root:root:root body .segmented-control[data-lg-track] > .segment-btn:focus,
 html:root:root:root body .segmented-control[data-lg-track] > .segment-btn:active,
 html:root:root:root body .segmented-control[data-lg-track] > .segment-btn.is-selected {
   border: 0 !important;
-  outline: none !important;
   box-shadow: none !important;
   transition: color 200ms ease, transform 140ms cubic-bezier(0.32, 1.18, 0.36, 1) !important;
 }
@@ -1342,10 +1341,19 @@ html:root:root:root:not([data-glass="off"]) body :is(.sidebar #northAdd, #northA
     0 6px 18px -4px rgba(0, 68, 56, 0.34) !important;
 }
 
-/* Selected profile uses its portrait. Leave the outline to Tab navigation. */
-html.demo-app:root:root body .sidebar .sidebar-footer .nav-item[data-view="settings"] {
-  box-shadow: none !important;
+/* Keep the shared glass glow separate from the keyboard-only outline.
+   In the compact bar Settings already uses the same lens as every other tab. */
+html:root:root body .sidebar .sidebar-footer .nav-item[data-view="settings"] {
   border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root:root body .sidebar .sidebar-footer .nav-item[data-view="settings"]:is(.is-active,[data-glint="round"]) {
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 38%),
+    0 0 15px var(--profile-light, rgb(0 125 106 / 38%)), var(--lg-hover-glow) !important;
+}
+html[data-theme="dark"] .sidebar-footer { --profile-light: rgb(104 248 218 / 48%) }
+html[data-pointer-focus] body .sidebar .nav-item[data-view="settings"]:focus {
+  outline: none !important;
 }
 
 /* 10. Desktop titlebar / popover buttons Liquid Glass parity (matches web buttons, zero layout shift on hover) */
@@ -1677,15 +1685,15 @@ html:root:root:root[data-theme="dark"]:not([data-glass="off"]) body #view-calend
 @media (prefers-contrast: no-preference) and (forced-colors: none) {
   /* A scrolling card samples the animated scenery once. Keep nested
      interactive surfaces tinted without recomputing backdrop filters. */
-  html.demo-app[data-touch-motion]:root:not([data-glass="off"]) {
+  html.demo-app:is([data-touch-motion],[data-mac-motion]):root:not([data-glass="off"]) {
     --glass-blur: blur(7px) saturate(125%);
   }
-  html.demo-app[data-touch-motion]:root:not([data-glass="off"]) body :is(.sidebar, #auroraDemoBar) {
+  html.demo-app:is([data-touch-motion],[data-mac-motion]):root:not([data-glass="off"]) body :is(.sidebar, #auroraDemoBar) {
     background-color: rgba(var(--glass-base), .84) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
   }
-  html.demo-app[data-touch-motion]:root body :is(#auroraDemoBar, .sidebar, .settings-card, .plan-bubble, .summary-card, .note-card, .holiday-card, .day-detail-panel, .calendar-board)
+  html.demo-app:is([data-touch-motion],[data-mac-motion]):root body :is(#auroraDemoBar, .sidebar, .settings-card, .plan-bubble, .summary-card, .note-card, .holiday-card, .day-detail-panel, .calendar-board)
     :is(.btn-soft, .btn-ghost, .btn-primary, .demo-bar-btn, .icon-action-btn, .lg-lens-body, .chip, .day-item-card) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

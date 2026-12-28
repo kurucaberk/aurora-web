@@ -73,13 +73,39 @@ async function test(engine) {
     });
     assert(geometry[0]<2 && geometry[1]<2 && geometry[2]>0,JSON.stringify(geometry));
     await page.goto(base+"demo/");
-    await page.waitForSelector("#seasonalStarfield canvas");
+    await page.waitForSelector("#seasonalStarfield img");
     await page.waitForSelector("#seasonalAuroraTopGlow[data-light]");
     await page.waitForSelector(".sidebar .nav-item.is-active");
     await page.waitForTimeout(500);
     await simulate(page,true);
+    await page.click('.sidebar-footer .nav-item[data-view=settings]');
+    await page.waitForSelector('#view-settings.is-active');
+    await page.waitForFunction(()=>!document.documentElement.classList.contains("is-switching-view"));
+    await page.mouse.move(680,470);
+    await page.evaluate(()=>{
+      const field=document.querySelector("#seasonalStarfield");
+      const sprites=[...field.querySelectorAll("img[data-depth]")];
+      if(!sprites.length || new Set(sprites.map(el=>el.src)).size>10) throw Error("Unshared snow textures");
+      const animations=sprites.map(el=>el.getAnimations()[0]);
+      const initial=animations.map(a=>a.currentTime);
+      let cancelled=0, wheels=0, peak=0;
+      window.addEventListener("wheel",e=>{wheels++; if(e.defaultPrevented)cancelled++},{passive:true});
+      window.addEventListener("scroll",e=>{
+        peak=Math.max(peak,e.target===document ? scrollY : e.target.scrollTop);
+      },{capture:true,passive:true});
+      window.motionReport=()=>({wheels,cancelled,peak,continuous:animations.every((a,i)=>
+        a.playState==="running" && a.currentTime>initial[i] && sprites[i].getAnimations()[0]===a)});
+    });
+    for(const delta of [5,15,30,70,110,90,50,24,16,6,2,1,-30,-60,-50,-15,-1]){
+      await page.mouse.wheel(0,delta);
+      await page.waitForTimeout(20);
+    }
+    await page.waitForTimeout(350);
+    const report=await page.evaluate(()=>window.motionReport());
+    console.log(engine.name(),"native scroll",report);
+    assert(report.peak>50 && report.wheels>0 && !report.cancelled && report.continuous,JSON.stringify(report));
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.waitForFunction(()=>[...document.querySelectorAll("#seasonalStarfield canvas")].every(c=>!c.getAnimations().length));
+    await page.waitForFunction(()=>[...document.querySelectorAll("#seasonalStarfield img")].every(c=>!c.getAnimations().length));
     console.log(engine.name(),"gesture isolation OK");
   } finally { await browser.close(); }
 }
