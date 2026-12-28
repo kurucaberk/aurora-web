@@ -716,6 +716,25 @@ async function test(engine,width) {
     await p.evaluate(async()=>{
       const id=AuroraAiHub.activeSessionId
       if ((await AuroraApi.ai.sessions.get(id)).session.title!=='Aralık planları') throw Error('Rename not persisted')
+      const hub=AuroraAiHub
+      const input=document.querySelector('#aiHubInput')
+      input.value='Yalnızca ilk sohbette'
+      hub.startNewChat()
+      if(input.value) throw Error('Draft crossed sessions')
+      await hub.openSession(id)
+      if(input.value!=='Yalnızca ilk sohbette')throw Error('Draft was lost')
+      const original=hub.messages
+      hub.messages=Array.from({length:36},(_,i)=>({role:'user',content:'Sınav '+i}))
+      hub.renderMessages()
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+      const stage=document.getElementById('aiHubStage')
+      stage.scrollTop=0
+      hub.messages.push({role:'assistant',content:'Son yanıt'})
+      hub.renderMessages(true)
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+      if(stage.scrollTop>1 || document.querySelector('#aiJumpReply').hidden) throw Error('Reading position lost')
+      hub.messages=original
+      hub.renderMessages()
       const pending=document.createElement('div')
       AuroraAiHub.renderReply(pending,{_pending:true,content:'Düşünüyor'})
       if(!pending.matches('[role=status]') || !pending.querySelector('.ai-pulse'))throw Error('Missing animation')
