@@ -2775,3 +2775,12 @@ html:root:root:not([data-theme="dark"]) body .sidebar .nav-item.is-active {
   background: var(--lg-pill-fill);
   border: 1px solid var(--line);
 }
+
+/* Keep the fixed navigation and panorama width stable across long/short tabs. */
+@media(min-width:769px) {
+  html.demo-app { scrollbar-gutter:stable }
+  @supports not (scrollbar-gutter:stable) {
+    html.demo-app { overflow-y:scroll }
+  }
+}
+html.demo-app .sidebar #seasonalGarland { contain:layout style size }

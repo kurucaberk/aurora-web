@@ -704,11 +704,17 @@ async function test(engine,width) {
       }
     }
     await checkWeekInChat(p)
+    const originalTitle=await p.innerText('#aiHubChatTitle')
+    const titleBox=await p.locator('#aiTitleTrigger').boundingBox()
     await p.click('#aiTitleTrigger')
+    assert.deepEqual(await p.locator('#aiTitleInput').boundingBox(),titleBox)
     await p.fill('#aiTitleInput','   ')
     await p.press('#aiTitleInput','Enter')
-    assert.equal(await p.getAttribute('#aiTitleInput','aria-invalid'),'true')
+    assert.equal(await p.innerText('#aiHubChatTitle'),originalTitle)
+    await p.click('#aiTitleTrigger')
+    await p.fill('#aiTitleInput','İptal')
     await p.press('#aiTitleInput','Escape')
+    assert.equal(await p.innerText('#aiHubChatTitle'),originalTitle)
     await p.click('#aiTitleTrigger')
     await p.fill('#aiTitleInput','Aralık planları')
     await p.press('#aiTitleInput','Enter')

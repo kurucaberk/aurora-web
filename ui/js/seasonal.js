@@ -195,7 +195,11 @@ const SeasonalAtmosphere = (() => {
     document.body.prepend(sky);
     const cache = new Map();
     let generation = 0;
+    let lastTheme;
     function syncLight() {
+      const theme = document.documentElement.dataset.theme || "light";
+      if (theme === lastTheme) return;
+      lastTheme = theme;
       const version = ++generation;
       const css = getComputedStyle(sky);
       const src = css.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
@@ -231,6 +235,7 @@ const SeasonalAtmosphere = (() => {
     syncLight();
     window.addEventListener("aurora:perfchange", () => {
       cache.clear();
+      lastTheme = null;
       syncLight();
     });
     new MutationObserver(syncLight).observe(document.documentElement,
@@ -301,7 +306,9 @@ const SeasonalAtmosphere = (() => {
     // Seeded, non-tiling botanical illustration. Only the two light layers animate.
     let painted = "";
     function renderGarland() {
-      const w=wrap.clientWidth, h=wrap.clientHeight;
+      // Use the layout viewport including its classic scrollbar gutter.
+      // A panel becoming scrollable must never reseed or replace the drawing.
+      const w=window.innerWidth, h=wrap.clientHeight;
       if(!w || !h) return;
       const dpr=Math.min(_isPerfLite()?1:1.5,window.devicePixelRatio || 1);
       const key = [w, h, dpr, document.documentElement.dataset.theme].join("/");
@@ -425,13 +432,14 @@ const SeasonalAtmosphere = (() => {
     renderGarland();
     let timer = null;
     const onResize = () => {
+      if (painted && painted.startsWith(window.innerWidth + "/" + wrap.clientHeight + "/")) return;
       clearTimeout(timer);
       timer = setTimeout(renderGarland, 180);
     };
     // The sticky header can acquire its first nonzero box after DOMContentLoaded.
     const bounds = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
     bounds?.observe(wrap);
-    if (!bounds) window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("aurora:perfchange", renderGarland);
     _garlandCleanup = () => {
       clearTimeout(timer);
@@ -457,12 +465,17 @@ const SeasonalAtmosphere = (() => {
         ornaments.delete(card);
         continue;
       }
+      if (card.closest(".view:not(.is-active)")) continue;
       const width = card.offsetWidth;
       positions.push([art, width > 155, card.offsetLeft + width * .78, card.offsetTop]);
     }
     for (const [art, visible, x, y] of positions) {
-      art.hidden = !visible;
-      if (visible) art.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-100%)";
+      if (art.hidden === visible) art.hidden = !visible;
+      const position = Math.round(x) + "px," + Math.round(y) + "px";
+      if (visible && art._position !== position) {
+        art._position = position;
+        art.style.transform = "translate(" + position + ") translate(-50%,-100%)";
+      }
     }
   }
   function mountOrnament(card, kind) {

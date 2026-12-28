@@ -92,7 +92,7 @@ module.exports = async function mobile(engine,base) {
           await page.fill('#aiTitleInput','Deneme')
           await check('title '+width)
           assert.equal(await zoom(),initial)
-          await page.tap('#aiTitleSave')
+          await page.tap('#aiHubInput')
           assert.equal(await page.innerText('#aiHubChatTitle'),'Deneme')
         }
       }

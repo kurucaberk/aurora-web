@@ -104,6 +104,33 @@ async function test(engine) {
     const report=await page.evaluate(()=>window.motionReport());
     console.log(engine.name(),"native scroll",report);
     assert(report.peak>50 && report.wheels>0 && !report.cancelled && report.continuous,JSON.stringify(report));
+    const navigation=await page.evaluate(async()=>{
+      const garland=document.querySelector('#seasonalGarland')
+      const art=[...garland.children]
+      const field=document.querySelector('#seasonalStarfield')
+      const first=field.firstElementChild
+      const sky=document.querySelector('#seasonalAuroraTopGlow canvas')
+      const motion=[first,sky,art[1]].map(e=>e.getAnimations()[0])
+      const changes=new MutationObserver(records=>{replacements+=records.length})
+      let replacements=0
+      changes.observe(garland,{childList:true})
+      const frame=()=>new Promise(r=>requestAnimationFrame(r))
+      const durations=[]
+      for (const view of ['home','calendar','notes','holidays','aurora-ai','settings','home','calendar','notes','holidays','aurora-ai','settings']){
+        const start=performance.now()
+        Router.navigate(view)
+        durations.push(Math.round(performance.now()-start))
+        await frame()
+        await frame()
+        if(!document.querySelector('#view-'+view+'.is-active'))throw Error("Wrong panel "+view)
+      }
+      await new Promise(r=>setTimeout(r,540))
+      changes.disconnect()
+      if (replacements || !art.every((el,i)=>garland.children[i]===el) || field.firstElementChild!==first ||
+          !motion.every(a=>a.playState==='running' && a.effect.target.isConnected)) throw Error('Scene rebuilt on tab change')
+      return {replacements,dispatchMs:durations}
+    })
+    console.log(engine.name(),'navigation',JSON.stringify(navigation))
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForFunction(()=>[...document.querySelectorAll("#seasonalStarfield img")].every(c=>!c.getAnimations().length));
     console.log(engine.name(),"gesture isolation OK");

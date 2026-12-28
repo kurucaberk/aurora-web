@@ -207,6 +207,8 @@
         mountedSet.delete(track);
         return;
       }
+      // The track's ResizeObserver schedules placement when a panel reappears.
+      if (track.closest(".view:not(.is-active)")) return;
       if (lens.parentNode !== track) track.prepend(lens);
       if (glassOff()) {
         lens.style.opacity = "0";
@@ -237,12 +239,12 @@
       const h = br.height;
 
       const changed = active !== lastActive;
+      if (!changed && lastRect && Math.abs(x-lastRect.x)<.25 && Math.abs(y-lastRect.y)<.25 &&
+          Math.abs(w-lastRect.w)<.25 && Math.abs(h-lastRect.h)<.25 && lens.style.opacity==="1") return;
       // Navigation can reverse direction before the previous glide finishes.
       // Keep the lens at its target size and animate only the visual transform
       // from its current position. Do not restart a layout-based spring.
       if (navigation && typeof lens.animate === "function") {
-        if (!changed && lastRect && Math.abs(x-lastRect.x)<.25 && Math.abs(y-lastRect.y)<.25 &&
-            Math.abs(w-lastRect.w)<.25 && Math.abs(h-lastRect.h)<.25 && lens.style.opacity==="1") return;
         const from = changed && lastRect && !reducedMotion() ? lens.getBoundingClientRect() : null;
         const radius = getComputedStyle(active).borderRadius;
         const to = `translate3d(${x}px,${y}px,0)`;
@@ -284,7 +286,6 @@
           lens.style.setProperty("--lg-sx", horiz ? stretch.toFixed(3) : squash.toFixed(3));
           lens.style.setProperty("--lg-sy", horiz ? squash.toFixed(3) : stretch.toFixed(3));
           lens.classList.remove("is-gliding");
-          void lens.offsetWidth;
           lens.classList.add("is-gliding");
           glidingUntil = now + 460;
           clearTimeout(glideTimer);
@@ -398,15 +399,17 @@
     mounted.set(track, ctrl);
     mountedSet.add(track);
     schedule(true);
-    setTimeout(() => schedule(true), 140);
   }
 
-  function scanNewTracks() {
-    for (const cfg of TRACKS) {
-      document.querySelectorAll(cfg.sel).forEach(track => {
-        if (!mounted.has(track)) setupTrack(track, cfg);
-      });
-    }
+  const trackSelector = TRACKS.map(cfg=>cfg.sel).join(",");
+  function mountTrack(track) {
+    if (mounted.has(track)) { mountedSet.add(track); return; }
+    const cfg = TRACKS.find(entry=>track.matches(entry.sel));
+    if (cfg) setupTrack(track,cfg);
+  }
+  function scanNewTracks(scope = document) {
+    if (scope.matches?.(trackSelector)) mountTrack(scope);
+    scope.querySelectorAll(trackSelector).forEach(mountTrack);
   }
 
   function refreshAll(instant) {
@@ -424,26 +427,15 @@
 
   function boot() {
     scanNewTracks();
-    let scanTimer = 0;
     const bodyObs = new MutationObserver(records => {
-      let hasNewEl = false;
-      for (let i = 0; i < records.length; i++) {
-        const added = records[i].addedNodes;
-        if (!added || !added.length) continue;
-        for (let j = 0; j < added.length; j++) {
-          const n = added[j];
-          if (n.nodeType === 1 && !n.classList.contains("lg-lens")) {
-            hasNewEl = true;
-            break;
-          }
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== 1 || !node.isConnected || node.classList.contains("lg-lens")) continue;
+          if (node.childElementCount) scanNewTracks(node);
+          else if (node.matches(trackSelector)) mountTrack(node);
         }
-        if (hasNewEl) break;
       }
-      if (!hasNewEl || scanTimer) return;
-      scanTimer = setTimeout(() => {
-        scanTimer = 0;
-        scanNewTracks();
-      }, 90);
+      for (const track of mountedSet) if (!track.isConnected) mountedSet.delete(track);
     });
     bodyObs.observe(document.body, { childList: true, subtree: true });
 
@@ -456,9 +448,13 @@
       refreshAll(true);
     }, { passive: true });
     window.addEventListener("aurora:viewchange", () => {
-      scanNewTracks();
-      refreshAll(false);
-      setTimeout(() => refreshAll(true), 500);
+      // The nav observes selected attributes. Only the newly visible controls
+      // need a geometry update. Avoid a second whole-page pass after the glide.
+      const panel = document.querySelector(".view.is-active");
+      if (!panel) return;
+      for (const track of mountedSet) {
+        if (panel.contains(track)) mounted.get(track)?.schedule(true);
+      }
     });
     window.addEventListener("aurora:themechange", () => refreshAll(false));
     document.fonts?.ready?.then(() => refreshAll(true));

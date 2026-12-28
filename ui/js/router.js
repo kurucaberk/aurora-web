@@ -77,8 +77,8 @@ const ThemeManager = {
     const root = document.documentElement;
     root.dataset.themeChoice = choice;
     root.style.colorScheme = effective;
-    if (effective === "dark") document.documentElement.setAttribute("data-theme", "dark");
-    else document.documentElement.removeAttribute("data-theme");
+    if (effective === "dark" && root.dataset.theme !== "dark") root.dataset.theme = "dark";
+    else if (effective !== "dark" && root.hasAttribute("data-theme")) root.removeAttribute("data-theme");
     document.querySelectorAll("#themeSelector .theme-option").forEach((btn) => {
       const sel = btn.dataset.themeChoice === choice;
       btn.classList.toggle("is-selected", sel);
@@ -337,6 +337,10 @@ const Router = {
     if (this.currentView === view && !isInitial) return;
 
     if (!isInitial) {
+      // Reset the old scroller before invalidating layout on the new panel.
+      this._main ||= document.querySelector(".main-content");
+      if (this._main?.scrollTop) this._main.scrollTo({top:0,behavior:"instant"});
+      if (window.scrollY) window.scrollTo({top:0,behavior:"instant"});
       PerfManager.beginViewSwitch(160);
     }
 
@@ -346,11 +350,6 @@ const Router = {
     AuroraMotion.cancel(this);
     document.documentElement.classList.toggle("is-aurora-ai-view", view === "aurora-ai");
     panels.forEach((p) => p.classList.toggle("is-active", p === panel));
-    if (!isInitial) {
-      this._main ||= document.querySelector(".main-content");
-      this._main?.scrollTo({top:0,behavior:"instant"});
-      if (!document.documentElement.classList.contains("desktop-app")) window.scrollTo({top:0,behavior:"instant"});
-    }
     navButtons.forEach((b) => {
       const active = b.dataset.view === view;
       b.classList.toggle("is-active", active);
@@ -365,7 +364,7 @@ const Router = {
       this._saveTimer = setTimeout(()=>DataStore.saveLastView(view),240);
     }
     if (updateHash && window.location.hash !== `#${view}`) {
-      window.location.hash = view;
+      history.pushState(null, "", "#" + view);
     }
 
     // Flush deferred render for target view if marked dirty while hidden
@@ -387,7 +386,7 @@ const Router = {
       } else {
         ViewScheduler.flush(view);
       }
-      if (refreshClock) ClockManager.render(true);
+      if (refreshClock) ClockManager.render();
       if (view === "home") DailyAiActionEnhancer.scheduleSync();
       if (view === "notes") NotesView.resumeBatches();
       if (view === "aurora-ai") AuroraAiHub.renderSessionList();
@@ -449,7 +448,11 @@ const ClockManager = {
     const minuteKey = `${today} ${DateUtils.pad(now.getHours())}:${DateUtils.pad(now.getMinutes())}`;
     const dateChanged = Boolean(this.lastDate && this.lastDate !== today);
     const minuteChanged = Boolean(this.lastMinute && this.lastMinute !== minuteKey);
-    if ((forceDom || minuteChanged) && Router.currentView === "home" && typeof DayPlan !== "undefined") DayPlan.render();
+    if (Router.currentView === "home" && typeof DayPlan !== "undefined" &&
+        (forceDom || this.planMinute !== minuteKey)) {
+      this.planMinute = minuteKey;
+      DayPlan.render();
+    }
     if ((forceDom || minuteChanged || dateChanged) && typeof AmbientAiManager !== "undefined") {
       AmbientAiManager.updateLiveClock(now);
     }
