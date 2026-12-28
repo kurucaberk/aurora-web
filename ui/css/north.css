@@ -2776,11 +2776,11 @@ html:root:root:not([data-theme="dark"]) body .sidebar .nav-item.is-active {
   border: 1px solid var(--line);
 }
 
-/* Keep the fixed navigation and panorama width stable across long/short tabs. */
-@media(min-width:769px) {
-  html.demo-app { scrollbar-gutter:stable }
-  @supports not (scrollbar-gutter:stable) {
-    html.demo-app { overflow-y:scroll }
-  }
+/* Keep a viewport-sized, non-interactive decoration. Don't add a gutter
+   to the whole app or shift the center of fixed overlays on short pages. */
+html.demo-app:root body .sidebar #seasonalGarland {
+  contain:layout style size;
+  width:100vw;
+  max-width:none;
+  right:auto;
 }
-html.demo-app .sidebar #seasonalGarland { contain:layout style size }
