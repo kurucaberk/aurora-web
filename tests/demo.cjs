@@ -772,6 +772,17 @@ async function test(engine,width) {
       const card=document.getElementById("dayPlan");
       if(card.scrollWidth>card.clientWidth+2) throw Error("Plan overflow "+card.scrollWidth+"/"+card.clientWidth);
     })
+
+    const focusDate = await p.evaluate(() => {
+      DayPlan.open(25);
+      document.querySelector("#weekLoad button:nth-child(2)").click();
+      const date = DayPlan.week()[1].date;
+      document.querySelector("#planSlots button:last-child").click();
+      return date;
+    });
+    await p.waitForSelector('#view-calendar[data-mode="timeline"] #calTimelinePane');
+    assert.equal(await p.evaluate(() => CalendarView.selectedDate),focusDate);
+    assert.equal(await p.getAttribute('[data-cal-mode="timeline"]','aria-selected'),'true');
     assert.deepEqual(errors,[])
     const tasks = await p.evaluate(()=>window.tasks)
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')
