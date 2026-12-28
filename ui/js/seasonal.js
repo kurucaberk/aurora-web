@@ -431,7 +431,7 @@ const SeasonalAtmosphere = (() => {
     // The sticky header can acquire its first nonzero box after DOMContentLoaded.
     const bounds = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
     bounds?.observe(wrap);
-    window.addEventListener("resize", onResize, { passive: true });
+    if (!bounds) window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("aurora:perfchange", renderGarland);
     _garlandCleanup = () => {
       clearTimeout(timer);
@@ -619,11 +619,14 @@ const SeasonalAtmosphere = (() => {
     const lite = _isPerfLite();
     // WKWebView can reuse a handful of immutable image textures for the whole
     // field instead of keeping a separate drawing context for every particle.
-    const shared = document.documentElement.classList.contains("platform-macos");
+    const mobile = document.documentElement.hasAttribute("data-touch-motion");
+    const shared = mobile || document.documentElement.classList.contains("platform-macos");
     // Bound concurrent Core Animation layers on Retina displays even at
     // wide window sizes. Never rebuild the field during a momentum scroll.
     const limit = shared ? (lite ? 36 : 56) : (lite ? 48 : 80);
-    const budget = Math.min(limit, Math.max(30, Math.round(innerWidth/19)));
+    // Keep portrait and landscape density consistent without resizing during scroll.
+    const span = mobile ? Math.min(innerWidth,innerHeight) : innerWidth;
+    const budget = Math.min(limit, Math.max(mobile ? 24 : 30, Math.round(span/19)));
     const between = (low,high) => low + Math.random()*(high-low);
     const flakes = [];
     let remaining = budget;

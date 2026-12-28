@@ -47,9 +47,12 @@
 
   // Only an actual Tab move opts into focus rings. A dialog's initial focus,
   // typing and keyboard shortcuts must not turn them on.
-  const pointerMode = () => root.setAttribute("data-pointer-focus", "");
+  const pointerMode = () => {
+    if (!root.hasAttribute("data-pointer-focus")) root.setAttribute("data-pointer-focus", "");
+  };
   pointerMode();
   document.addEventListener("pointerdown", pointerMode, {capture:true, passive:true});
+  document.addEventListener("touchstart", pointerMode, {capture:true, passive:true});
   document.addEventListener("mousedown", pointerMode, {capture:true, passive:true});
   document.addEventListener("keydown", event => {
     if (event.isComposing) return;
@@ -64,7 +67,7 @@
 
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
   const controls = "button,a[href],[role=button],[role=tab],summary";
-  const skip = ":disabled,[aria-disabled=true],.cal-tl-hour-hit,.history-scrim,.day-pin,.tour-image,.sidebar-brand,#sidebarBrandBtn,.brand,.cal-day-cell,.ai-hub-session-btn,.cal-tl-block,.tb-win-btn";
+  const skip = ":disabled,[aria-disabled=true],.cal-tl-hour-hit,.history-scrim,.day-pin,.tour-image,.sidebar-brand,#sidebarBrandBtn,.sidebar-footer [data-view=settings],.brand,.cal-day-cell,.ai-hub-session-btn,.cal-tl-block,.tb-win-btn";
   // Other controls inherit their own radius. Do not measure an element on hover.
   const round = ".icon-action-btn, .icon-btn, #cmdPaletteBtn, #aiHubToggleSbBtn, #aiHubClosePrefsBtn, #aiHubAttachBtn, .ai-hub-session-del, .aurora-ambient-refresh";
   const pill = ".nav-item, .nav-links a, .btn, .btn-soft, .btn-primary, .btn-ghost, .chip, .cal-mode-btn, .filter-pill, .demo-bar-btn, .tour-picker button";
@@ -75,7 +78,11 @@
   }
   // Web builds have no desktop bridge. Detect the input, not a shell class.
   const platform = navigator.userAgentData?.platform || navigator.platform || "";
-  if ((/Mac/i.test(platform) || /Macintosh/.test(navigator.userAgent)) && navigator.maxTouchPoints < 2) {
+  // iPadOS can report MacIntel. Keep touch scrolling independent of
+  // desktop hover suppression even when sharing the same snow animation.
+  const touch = navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+  if (touch) root.setAttribute("data-touch-motion", "");
+  if (!touch && (/Mac/i.test(platform) || /Macintosh/.test(navigator.userAgent))) {
     root.setAttribute("data-mac-motion", "");
   }
   let moving = false;
@@ -440,7 +447,14 @@
     });
     bodyObs.observe(document.body, { childList: true, subtree: true });
 
-    window.addEventListener("resize", () => refreshAll(true), { passive: true });
+    // Safari's toolbars and the keyboard change height during a gesture.
+    // ResizeObserver already follows the actual track geometry.
+    let trackWidth = innerWidth;
+    window.addEventListener("resize", () => {
+      if (document.documentElement.hasAttribute("data-touch-motion") && innerWidth === trackWidth && typeof ResizeObserver !== "undefined") return;
+      trackWidth = innerWidth;
+      refreshAll(true);
+    }, { passive: true });
     window.addEventListener("aurora:viewchange", () => {
       scanNewTracks();
       refreshAll(false);
@@ -542,7 +556,17 @@
       onScroll();
     }
     function invalidate() { dirty = true; onScroll(); }
-    window.addEventListener("resize",invalidate,{passive:true});
+    let layoutWidth = innerWidth;
+    window.addEventListener("resize", () => {
+      if (document.documentElement.hasAttribute("data-touch-motion") && innerWidth === layoutWidth && typeof ResizeObserver !== "undefined") {
+        limit = document.documentElement.scrollHeight - innerHeight;
+        probe = Math.min(innerHeight*.36,280);
+        onScroll();
+        return;
+      }
+      layoutWidth = innerWidth;
+      invalidate();
+    }, {passive:true});
     for (const name of ["wheel","touchstart","keydown","pointerdown"]) {
       window.addEventListener(name,unlock,{passive:true,capture:true});
     }

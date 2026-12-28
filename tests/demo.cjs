@@ -8,7 +8,7 @@ async function checkWeekInChat(page) {
     for (const id of ["seasonalStarfield","seasonalAuroraTopGlow"]) {
       const el=document.getElementById(id);
       if (!el.getClientRects().length || getComputedStyle(el).visibility==="hidden") throw Error("Missing "+id);
-      const motion=el.querySelector("canvas").getAnimations()[0];
+      const motion=el.querySelector("canvas, [data-depth]").getAnimations()[0];
       if (!motion || motion.playState!=="running") throw Error("Paused "+id);
       await motion.ready;
       const t=motion.currentTime;
@@ -110,7 +110,7 @@ async function checkSnow(page, reduced) {
         const duration = parseFloat(css.getPropertyValue("--fall"));
         if (!(size>lastSize && duration<lastTime && parseFloat(css.opacity)>0)) throw Error("Incorrect depth "+depth);
         const motions = flake.getAnimations().map(a=>a.animationName);
-        const required = document.documentElement.hasAttribute("data-mac-motion")
+        const required = document.documentElement.matches("[data-mac-motion], [data-touch-motion]")
           ? [depth==="far"?"macDistantSnow":"macSnowfall"]
           : depth==="far" ? ["crystalFall"] : ["crystalFall","snowFlutter"];
         if (still ? motions.length : motions.length!==required.length || required.some(name=>!motions.includes(name)))
@@ -119,7 +119,11 @@ async function checkSnow(page, reduced) {
         times.push(duration);
       }
       const example = group[0];
-      if (!example.getContext("2d").getImageData(example.width/2,example.height/2,1,1).data[3]) throw Error("Blank snow");
+      const tile = document.createElement("canvas");
+      tile.width = tile.height = 64;
+      const ctx = tile.getContext("2d");
+      ctx.drawImage(example,0,0,64,64);
+      if (!ctx.getImageData(32,32,1,1).data[3]) throw Error("Blank snow");
       lastSize = Math.max(...sizes);
       lastTime = Math.min(...times);
       result.push(group.length);
@@ -294,13 +298,25 @@ async function test(engine,width) {
       const sidebar=document.querySelector('.sidebar').getBoundingClientRect()
       return (innerWidth>768 ? Math.abs(garland.y+garland.height/2-sidebar.bottom)<3
         : Math.abs(garland.y+garland.height/2-sidebar.top)<2) &&
-        getComputedStyle(document.querySelector('#seasonalStarfield canvas')).animationName===(document.documentElement.hasAttribute('data-mac-motion')?'macDistantSnow':'crystalFall') &&
+        getComputedStyle(document.querySelector('#seasonalStarfield [data-depth]')).animationName===(document.documentElement.matches("[data-mac-motion], [data-touch-motion]")?'macDistantSnow':'crystalFall') &&
         getComputedStyle(document.querySelector('#seasonalAuroraTopGlow canvas')).animationName==='polarCurtain' && getComputedStyle(document.querySelector('#seasonalAuroraTopGlow')).transform==='none'
     }))
     assert.equal(await p.locator('#seasonalGarland canvas').count(),3)
     if(width>768) {
       assert.equal(await p.locator('.nav-list .nav-item:visible').count(),5)
       assert.equal(await p.locator('.sidebar-footer .profile-initials').innerText(),'M')
+      const profile = p.locator('.sidebar-footer .nav-item[data-view=settings]')
+      await profile.click()
+      await p.waitForSelector('#view-settings.is-active')
+      await p.mouse.move(1,1)
+      await p.waitForTimeout(400)
+      const state = await profile.evaluate(el => {
+        const css=getComputedStyle(el)
+        return [css.boxShadow,css.outlineStyle,css.borderTopColor]
+      })
+      assert.deepEqual(state,['none','none','rgba(0, 0, 0, 0)'])
+      await p.click('.nav-item[data-view=calendar]')
+      await p.waitForSelector('#view-calendar.is-active')
     } else {
       assert(await p.locator('.nav-list [data-view=settings]').isVisible())
     }
@@ -320,7 +336,7 @@ async function test(engine,width) {
     await checkSnow(p,false)
     // Simulate hiding a tab even when the CI browser has a single visible page.
     await p.evaluate(async()=>{
-      const layers=['#seasonalStarfield canvas','#seasonalStarfield [data-depth=near]','#seasonalAuroraTopGlow canvas','#seasonalGarland .starlight']
+      const layers=['#seasonalStarfield [data-depth]','#seasonalStarfield [data-depth=near]','#seasonalAuroraTopGlow canvas','#seasonalGarland .starlight']
         .map(selector=>document.querySelector(selector))
       const animations=layers.flatMap(node=>node.getAnimations())
       await Promise.all(animations.map(a=>a.ready))
@@ -346,12 +362,12 @@ async function test(engine,width) {
     })
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await p.locator('#seasonalGarland .starlight').first().evaluate(e=>getComputedStyle(e).animationName),'none')
-    await p.waitForFunction(()=>[...document.querySelectorAll('#seasonalStarfield canvas')].every(el=>
+    await p.waitForFunction(()=>[...document.querySelectorAll('#seasonalStarfield [data-depth]')].every(el=>
       getComputedStyle(el).animationName==='none' && el.getAnimations().length===0))
     await checkSnow(p,true)
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.waitForFunction(()=>{
-      const expected=document.documentElement.hasAttribute('data-mac-motion') ? 'macSnowfall' : 'crystalFall,snowFlutter'
+      const expected=document.documentElement.matches("[data-mac-motion], [data-touch-motion]") ? 'macSnowfall' : 'crystalFall,snowFlutter'
       const animations=document.querySelector('#seasonalStarfield [data-depth=near]').getAnimations()
       return animations.map(a=>a.animationName).join(',')===expected && animations.every(a=>a.playState==='running')
     })
@@ -713,4 +729,6 @@ async function test(engine,width) {
     console.log(engine.name(),width,'OK',engine===chromium ? {longTasksMs:tasks} : 'Long Tasks API unavailable')
   } finally {await b.close()}
 }
-;(async()=>{for(const engine of [chromium,webkit])for(const width of [1360,390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})
+;(async()=>{
+  for(const engine of [webkit,chromium])await require('./mobile.cjs')(engine,base)
+  for(const engine of [chromium,webkit])for(const width of [1360,390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})

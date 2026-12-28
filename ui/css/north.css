@@ -23,7 +23,7 @@ html:root body #seasonalAuroraTopGlow {
 }
 html:root #seasonalAuroraTopGlow::before,html:root #seasonalAuroraTopGlow::after {display:none}
 html:root body #seasonalStarfield {inset:var(--start) 0 var(--bottom);height:auto;overflow:hidden;opacity:1;animation:none}
-html:root #seasonalStarfield canvas {pointer-events:none}
+html:root #seasonalStarfield :is(canvas, img) {pointer-events:none}
 html:root body .view-title,html:root body .greeting-title {color:#f4faff;letter-spacing:-.055em;font-size:clamp(28px,2.7vw,43px);text-shadow:0 1px 5px #05253540}
 html:root body .greeting-title {font-size:clamp(34px,4vw,56px)}
 html:root body :is(.live-datetime,.live-clock,.view-subtitle,.hero-brand-title) {color:#ecfbff}
@@ -146,7 +146,7 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
   pointer-events:none;opacity:.32;
 }
 #seasonalAuroraTopGlow:not([data-light]) canvas {visibility:hidden}
-#seasonalStarfield canvas {
+#seasonalStarfield :is(canvas, img) {
   position:absolute;top:var(--rest);opacity:var(--alpha);
 }
 /* Separate the steady descent from the irregular drift. Only the smaller
@@ -187,20 +187,20 @@ body .ai-hub-msg.is-user .ai-hub-bubble {background:var(--accent)}
   #seasonalAuroraTopGlow[data-light=lake] canvas:first-child {animation-duration:6.7s}
   #seasonalAuroraTopGlow[data-light=lake] canvas:nth-child(2) {animation-duration:8.3s}
   #seasonalAuroraTopGlow[data-light=lake] canvas:nth-child(3) {animation-duration:9.7s}
-  #seasonalStarfield canvas {
+  #seasonalStarfield :is(canvas, img) {
     top:0;
     animation:crystalFall var(--fall) linear var(--offset) infinite;
   }
-  #seasonalStarfield canvas:not([data-depth=far]) {
+  #seasonalStarfield :is(canvas, img):not([data-depth=far]) {
     animation-name:crystalFall,snowFlutter;
     animation-duration:var(--fall),var(--flutter);
     animation-timing-function:linear,ease-in-out;
   }
-  /* Use a single transform animation per crystal on WebKit for Mac. */
-  html[data-mac-motion] #seasonalStarfield canvas {
+  /* Use a single transform animation per crystal on Mac and touch devices. */
+  html:is([data-mac-motion], [data-touch-motion]) #seasonalStarfield :is(canvas, img) {
     animation:macSnowfall var(--fall) linear var(--offset) infinite;
   }
-  html[data-mac-motion] #seasonalStarfield canvas[data-depth=far] { animation-name:macDistantSnow; }
+  html:is([data-mac-motion], [data-touch-motion]) #seasonalStarfield :is(canvas, img)[data-depth=far] { animation-name:macDistantSnow; }
 }
 html:root:root body #seasonalAuroraTopGlow {opacity:1!important;background:linear-gradient(90deg,#021327bd,transparent 82%),url(../../site/aurora-night.webp?v=fjord1) center 45% /cover!important;mask-image:linear-gradient(black 27%,transparent);-webkit-mask-image:linear-gradient(black 27%,transparent)}
 #northWeek .week-short {display:none}
@@ -288,7 +288,7 @@ html:root:root body #seasonalAuroraTopGlow {
   order:4;width:38px;height:38px;min-height:38px;margin:0;padding:0;border-radius:50%;border:1px solid #ffffff30;
   color:#f3faff;background:#1a3345dd;display:grid;place-items:center
  }
- html:root body .sidebar-footer .nav-item[data-view=settings]:is(:hover,.is-active) {border-color:#a0f6d8;color:#a0f6d8}
+ html:root body .sidebar-footer .nav-item[data-view=settings]:hover {color:#a0f6d8}
  .profile-initials {display:block;font-weight:750;font-size:13px}
  html body .sidebar #northAdd {font-size:14px;padding:0 21px;gap:9px;height:44px;background:#a0f6d8;color:#06202a}
  #northAdd:hover {opacity:.92}
