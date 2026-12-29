@@ -291,6 +291,16 @@ async function test(engine,width) {
       await p.setViewportSize({width,height:870})
     }
     await p.waitForTimeout(400)
+    await p.evaluate(async()=>{
+      const api=window.__AURORA_DEMO_ADAPTER__.ai;
+      const history=(await api.sessions.get("demo_chat_1")).session.messages;
+      for (const message of ["düzelt bu durumu","bugünkü çakışmayı düzelt"]) {
+        const {actions}=await api.chat({message,history});
+        if (actions.length!==1 || actions[0].op!=="reschedule" || !actions[0].itemId)
+          throw Error("Expected an existing event move: "+JSON.stringify(actions));
+      }
+      if ((await api.chat({message:"bunu düzelt"})).actions.length) throw Error("Missing context proposed an event");
+    })
     assert.equal(await p.locator('#auroraDemoBar .demo-bar-pill').innerText(),'Demo')
     assert(await p.locator('.brand-logo-img,.demo-mobile-icon').evaluateAll(els=>els.some(e=>e.naturalWidth>0 && e.clientWidth>0)))
     assert(await p.evaluate(()=>{

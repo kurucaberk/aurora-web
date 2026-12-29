@@ -363,6 +363,34 @@
     };
   }
 
+  function canMoveTo(item,date,time) {
+    const start = toMin(time);
+    const duration = Math.max(15,Number(item.durationMin)||60);
+    if (start === null || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < todayYmd()) return false;
+    return analyzeDay(date,item.id).freeSlots.some(s => s.startMin <= start && start + duration <= s.endMin);
+  }
+
+  function conflictReply(question,history) {
+    if (!/\b(?:duzelt|coz|gider|hallet|duzenle)(?:ir|er|sene|uver|ebilir|elim|un|in)?\b/.test(question)) return null;
+    const last = foldTr(history.at(-1)?.role === "assistant" ? history.at(-1).content : "");
+    const follow = /^(?:(?:bunu|su durumu|bu durumu|sunu|lutfen) )?(?:duzelt|coz|gider|hallet|duzenle)(?:sene|ir misin|er misin)?(?: bu durumu| bunu| sunu| lutfen)?$/.test(question);
+    if (!/cakis|ust uste/.test(question) && !(follow && /cakis|ust uste/.test(last))) {
+      return follow ? {reply:"Hangi etkinliği veya çakışmayı düzeltmemi istersin?",actions:[]} : null;
+    }
+    if (/hafta|dun|\d{1,2}[./-]\d{1,2}/.test(question)) return {reply:"Bugünün veya yarının çakışmalarına bakabilirim. Hangi günü seçelim?",actions:[]};
+    const date = /yarin/.test(question) ? addDaysYmd(todayYmd(),1) : todayYmd();
+    const open = [{op:"openDay",date}];
+    if (!analyzeDay(date).conflicts.length) return {reply:"Seçilen günde çakışan etkinlik yok.",actions:open};
+    const [move] = resolveConflictsForDay(date).proposals;
+    if (!move) return {reply:"Güvenle önerebileceğim boş bir saat bulamadım. Günlük akıştan saatleri inceleyebilirsin.",actions:open};
+    const when = move.toDate===todayYmd() ? "bugün" : move.toDate===addDaysYmd(todayYmd(),1) ? "yarın" : move.toDate;
+    return {
+      reply:"Çakışmayı gidermek için **"+move.title+"** etkinliğini "+when+" "+move.toTime+"–"+move.toEndTime+" aralığına taşıyabilirim. Onaylamak için Taşı’ya dokun.",
+      actions:[{op:"reschedule",itemId:move.itemId,title:move.title,from:{date,time:move.fromTime,conflict:true},
+        date:move.toDate,time:move.toTime}]
+    };
+  }
+
   function resolveConflictsForDay(dateStr) {
     const dNorm = /^\d{4}-\d{2}-\d{2}$/.test(dateStr || "") ? dateStr : todayYmd();
     const analysis = analyzeDay(dNorm);
@@ -388,7 +416,8 @@
         priority: Number(mover.priority) || 0,
         excludeId: mover.id,
       });
-      if (res.slot) {
+      if (res.slot && mover.type === "event" && !Annual.kind(mover) &&
+          canMoveTo(mover,res.slot.date,res.slot.time)) {
         proposals.push({
           itemId: mover.id,
           title: mover.title,
@@ -678,22 +707,10 @@
     if (/(bugun|ozet|hafta|oncelik|ne var)/.test(folded)) return daySummary(today);
 
     return {
-      reply:
-        "Merhaba! Şu an Aurora Web Demo modundasın. Buradan takvim ekleme/sürükleme, 24 saatlik Günlük Akış, çakışma çözümü, resmi tatil hesaplayıcı ve örnek AI sohbetini test edebilirsin. Canlı NVIDIA NIM yapay zekâ ve yerel Obsidian kasası için masaüstü uygulamasını indirebilirsin.",
-      actions: [
-        {
-          op: "add",
-          label: "Yarın 15:00 Odak Bloğu Ekle",
-          title: "45 Dk Odaklanma Bloğu",
-          shortLabel: "Odak",
-          content: "Demo sohbetinden hızlıca eklendi",
-          type: "event",
-          date: tomorrow,
-          time: "15:00",
-          priority: 2,
-          tags: ["plan", "çalışma"],
-        },
-      ],
+      reply: /^(merhaba|selam|hey)[!. ]*$/.test(folded)
+        ? "Merhaba! Bugünkü planlarına mı bakalım, yoksa uygun bir saat mi bulalım?"
+        : "İsteğini tam anlayamadım. Hangi etkinlik için ne yapmamı istersin?",
+      actions: [],
     };
   }
 
@@ -763,6 +780,20 @@
       },
       update: async (id, item) => {
         const idx = _db.items.findIndex((x) => x.id === id);
+        if (item.moveFrom) {
+          const current = _db.items[idx], from = item.moveFrom;
+          if (!current || current.completed || current.type !== "event" || current.date !== from.date ||
+              current.time !== from.time || !canMoveTo(current,item.date,item.time) ||
+              (from.conflict && !analyzeDay(from.date).conflicts.some(c=>c.aId===id || c.bId===id))) return {ok:false};
+          const updated = {...current,date:item.date,time:item.time,updatedAt:new Date().toISOString()};
+          if (/^demo_item_/.test(id)) updated.sampleEdited = true;
+          const items = _db.items.slice();
+          items[idx] = updated;
+          const next = {..._db,items,dailyAiCache:null};
+          if (!saveStore(next)) return {ok:false};
+          _db = next;
+          return {ok:true,item:updated};
+        }
         if (idx >= 0) {
           const updated = { ..._db.items[idx], ...item, id };
           if (/^demo_item_/.test(id)) updated.sampleEdited = true;
@@ -978,16 +1009,17 @@
         const question=foldTr(message).trim().replace(/[?!.,]+$/,"");
         const about=q=>/^(?:aurora )?ne(?:ler)? yapabili(?:rsin|yorsun)$/.test(q);
         const prior=[...history].reverse().find(m=>m.role==="user")?.content || "";
-        const result = !imgsCount && about(question)
+        const repair = !imgsCount && conflictReply(question,history);
+        const result = repair || (!imgsCount && about(question)
           ? {reply:"Aurora’da şunları deneyebilirsin\n\n- Takvime tarihli bir plan ekle.\n- Odak zamanı bul.\n- Yıl dönümü kaydet.\n- Sohbetlerini gruplandır.\n\nBaşka örnekler için “başka” yaz.",actions:[]}
           : !imgsCount && /^(?:baska|devam|devam et)$/.test(question) && about(foldTr(prior).replace(/[?!.,]+$/,""))
           ? {reply:"Zinciri kırma ile alışkanlıklarını takip edebilir, yedi günlük yoğunluğunu inceleyebilir ve silinen sohbetleri çöp kutusundan geri alabilirsin.",actions:[]}
           : !imgsCount && /^(odak zamani bul|simdi neye vaktim var|haftalik yogunlugu goster|ne zaman odaklanabilirim)$/.test(question)
           ? {reply:"Süreyi seçip önündeki yedi günün boş saatlerini görebilirsin.",actions:[{op:"dayPlan"}]}
-          : buildDemoChatReply(message, imgsCount);
+          : buildDemoChatReply(message, imgsCount));
         const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
         const instructions = foldTr(aiPersonalInstructions || "");
-        if (!result.actions?.some(a=>a.op==="openDay") && (aiTone === "concise" || /kisa|ozet/.test(instructions))) {
+        if (!repair && !result.actions?.some(a=>a.op==="openDay") && (aiTone === "concise" || /kisa|ozet/.test(instructions))) {
           result.reply = result.reply.split(/(?<=[.!?])\s+/)[0];
         } else if (aiTone === "motivating") {
           result.reply = "**Küçük bir adımla başlayalım!**\n\n" + result.reply;
