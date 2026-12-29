@@ -385,7 +385,7 @@
     if (!move) return {reply:"Güvenle önerebileceğim boş bir saat bulamadım. Günlük akıştan saatleri inceleyebilirsin.",actions:open};
     const when = move.toDate===todayYmd() ? "bugün" : move.toDate===addDaysYmd(todayYmd(),1) ? "yarın" : move.toDate;
     return {
-      reply:"Çakışmayı gidermek için **"+move.title+"** etkinliğini "+when+" "+move.toTime+"–"+move.toEndTime+" aralığına taşıyabilirim. Onaylamak için Taşı’ya dokun.",
+      reply:"Çakışmayı gidermek için **"+move.title+"** etkinliğini "+when+" "+move.toTime+"–"+move.toEndTime+" aralığına taşıyabilirim. Taşı’ya dokununca mevcut kaydın saati değişir.",
       actions:[{op:"reschedule",itemId:move.itemId,title:move.title,from:{date,time:move.fromTime,conflict:true},
         date:move.toDate,time:move.toTime}]
     };
@@ -543,7 +543,7 @@
 
     if (analysis.conflicts.length) {
       headline = "Saat Çakışması Tespit Edildi";
-      suggestion = `${greet}${analysis.conflicts[0].overlapStart} civarında "${analysis.conflicts[0].aTitle}" ile "${analysis.conflicts[0].bTitle}" çakışıyor. Takvim → Günlük Akış'tan tek tıkla çakışmayı çözebilirsin.`;
+      suggestion = `${greet}"${analysis.conflicts[0].aTitle}" ile "${analysis.conflicts[0].bTitle}" ${analysis.conflicts[0].overlapStart}–${analysis.conflicts[0].overlapEnd} arasında çakışıyor. Takvim → Günlük akış üzerinden saatleri inceleyebilirsin.`;
     } else if (activeToday.length) {
       headline = `Bugün ${activeToday.length} Aktif Planın Var`;
       suggestion = `${greet}"${activeToday[0].title}" ile güne odaklanıp aralarda kısa molalar vermen temponu korumanı sağlar.`;
