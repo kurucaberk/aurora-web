@@ -65,6 +65,21 @@ async function checkWeekInChat(page) {
     const instance = year=>DataStore.getItemsByDate(year+"-12-26").find(i=>i.title==="Ford Son Binişim");
     if (instance(2019) || Annual.displayTitle(instance(2021))!=="Ford Son Binişim · 1. senesi" ||
         Annual.displayTitle(instance(2022))!=="Ford Son Binişim · 2. senesi" || instance(2020).id!==instance(2021).id) throw Error("Past anniversary");
+    CalendarView.focusDate("2020-12-26");
+    CalendarView.renderDetail();
+    const anniversaryCard = document.querySelector("#calDayItemsList .day-item-card.is-anniversary");
+    if (!anniversaryCard || anniversaryCard.querySelector(".time-passed-badge") ||
+        anniversaryCard.classList.contains("is-time-passed") ||
+        getComputedStyle(anniversaryCard).opacity !== "1" ||
+        getComputedStyle(anniversaryCard.querySelector(".day-item-title")).fontStyle !== "normal") {
+      throw Error("Past anniversary must remain legible");
+    }
+    const dayList = document.querySelector("#calDayItemsList");
+    for (const animation of CalendarView._dayMotions || []) {
+      if (animation.effect.getTiming().iterations!==1) throw Error("Day transition repeated");
+      animation.finish();
+    }
+    if (getComputedStyle(dayList).transform!=="none" || getComputedStyle(dayList).opacity!=="1") throw Error("Day list did not settle");
     DataStore.deleteItem(instance(2020).id);
     CalendarView.focusDate(originalDay);
     await DataStore.whenWritesSettled();
