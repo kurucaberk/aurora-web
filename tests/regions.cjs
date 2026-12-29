@@ -13,7 +13,17 @@ module.exports=async function regions(engine,base) {
     await page.click('[data-language="en"]');
     await page.waitForFunction(()=>document.documentElement.lang==="en");
     assert.equal((await page.textContent("#view-settings h1")).trim(),"Settings");
-    await page.click("#regionDetails summary");
+    const toggle=page.locator("#regionDetails summary");
+    const shape=()=>toggle.evaluate(el=>{
+      const s=getComputedStyle(el);
+      return [el.offsetWidth,el.offsetHeight,s.borderRadius,s.borderTopWidth];
+    });
+    const resting=await shape();
+    assert.ok(resting[1]>=44 && parseFloat(resting[2])>0 && parseFloat(resting[3])>0);
+    await toggle.hover();
+    assert.deepEqual(await shape(),resting);
+    await toggle.click();
+    assert.ok(await page.locator("#regionDetails[open]").count());
     await page.fill("#regionSearch","Japonya");
     assert.equal(await page.locator(".region-row:visible").count(),1);
     assert.ok(await page.isVisible('[data-pack="JP"]'));
