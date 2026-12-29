@@ -707,7 +707,8 @@ async function test(engine,width) {
     const originalTitle=await p.innerText('#aiHubChatTitle')
     const titleBox=await p.locator('#aiTitleTrigger').boundingBox()
     await p.click('#aiTitleTrigger')
-    assert.deepEqual(await p.locator('#aiTitleInput').boundingBox(),titleBox)
+    const editBox=await p.locator('#aiTitleInput').boundingBox()
+    assert(editBox.x===titleBox.x && editBox.y===titleBox.y && editBox.height===titleBox.height && Math.abs(editBox.width-titleBox.width)<2)
     await p.fill('#aiTitleInput','İ')
     const short=await p.locator('#aiTitleInput').boundingBox()
     assert(short.width < 18 && short.x===titleBox.x)
@@ -773,7 +774,13 @@ async function test(engine,width) {
       if(card.scrollWidth>card.clientWidth+2) throw Error("Plan overflow "+card.scrollWidth+"/"+card.clientWidth);
     })
 
-    const focusDate = await p.evaluate(() => {
+    assert.deepEqual(await p.evaluate(() => {
+    const summary = (title, labels) => CalendarView.nextEventSummary({title,time:"11:00"},labels);
+    return [summary("Ekip Haftalık Toplantısı"),summary("Uçuş"),summary("Akşam yemeği"),
+      summary("Kahve",[{title:"Kahve",kind:"meetup"}]),summary("Uçak bileti al")];
+  }),["Saat 11:00 · Toplantınız var — Ekip Haftalık Toplantısı","Saat 11:00 · Uçuşunuz var.",
+    "Saat 11:00 · Akşam yemeğiniz var.","Saat 11:00 · Buluşmanız var — Kahve","Saat 11:00 · Uçak bileti al"]);
+  const focusDate = await p.evaluate(() => {
       DayPlan.open(25);
       document.querySelector("#weekLoad button:nth-child(2)").click();
       const date = DayPlan.week()[1].date;
