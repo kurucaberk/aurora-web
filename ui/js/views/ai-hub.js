@@ -1607,11 +1607,11 @@ const AuroraAiHub = {
     const input = $("aiHubInput");
     const draft = this.drafts.get(next);
     this.drafts.delete(next);
-    if (input.value || this.pendingImages.length || this.draftTitle) {
-      this.drafts.set(current,{text:input.value,images:this.pendingImages,title:this.draftTitle});
+    if (input.value || this.pendingImages.length) {
+      this.drafts.set(current,{text:input.value,images:this.pendingImages});
       if (this.drafts.size>8) this.drafts.delete(this.drafts.keys().next().value);
     }
-    this.draftTitle = draft?.title || "";
+    this.draftTitle = "";
     this.pendingImages = draft?.images || [];
     input.value = draft?.text || "";
     input.dispatchEvent(new Event("input"));
@@ -1619,6 +1619,13 @@ const AuroraAiHub = {
   },
 
   sessionEpoch: 0,
+  resetDraftTitle() {
+    if (this.activeSessionId || this.sending) return;
+    this.closeTitleEditor();
+    this.draftTitle = "";
+    if ($("aiHubChatTitle")) $("aiHubChatTitle").textContent = "Yeni Sohbet";
+  },
+
   startNewChat() {
     this.closeTitleEditor();
     this.switchDraft("");
@@ -1630,8 +1637,8 @@ const AuroraAiHub = {
     this.sessionEpoch++;
     this.activeSessionId = "";
     this.messages = [];
+    this.resetDraftTitle();
     this.refreshStarters();
-    if ($("aiHubChatTitle")) $("aiHubChatTitle").textContent = this.draftTitle || "Yeni Sohbet";
     this.renderMessages();
     this.renderSessionList();
     $("aiHubInput")?.focus();
@@ -1838,6 +1845,15 @@ const AuroraAiHub = {
         const actsWrap = document.createElement("div");
         actsWrap.className = "ai-hub-actions";
         m.actions.forEach((act) => {
+          if (act?.op === "openDay" && /^\d{4}-\d{2}-\d{2}$/.test(act.date)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "ai-hub-act-btn";
+            button.textContent = "Günlük akışta aç";
+            button.onclick = () => DayPlan.openDay(act.date);
+            actsWrap.append(button);
+            return;
+          }
           if (act?.op === "dayPlan") {
             const button=document.createElement("button");
             button.type="button";

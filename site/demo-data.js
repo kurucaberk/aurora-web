@@ -213,22 +213,8 @@
           {
             id: "demo_m_2",
             role: "assistant",
-            content:
-              `Bugün ${tSlotA} saatindeki **Proje Sunumu Hazırlığı** ile ${tSlotB} saatindeki **İstatistik Soru Çözümü** çakışıyor.\n\nTakvimde Gün görünümünü açıp Çakışmaları Çöz’ü seçebilirsin. İstersen yarına bir tekrar saati de ekleyebilirsin.`,
-            actions: [
-              {
-                op: "add",
-                label: "İstatistik Tekrar Bloğu",
-                title: "İstatistik Özet & Tekrar",
-                shortLabel: "Tekrar",
-                content: "Formül kağıdı ve çıkmış soru çözümü",
-                type: "event",
-                date: tomorrow,
-                time: "15:00",
-                priority: 2,
-                tags: ["sınav", "tekrar"],
-              },
-            ],
+            content: "Bugünkü planlarını Günlük akışta inceleyebilirsin.",
+            actions: [{op:"openDay",date:today}],
             imagesCount: 0,
             createdAt: nowIso,
           },

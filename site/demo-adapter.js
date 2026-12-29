@@ -586,6 +586,19 @@
     };
   }
 
+  function daySummary(today) {
+    const sched = analyzeDay(today);
+    const list = Annual.range(_db.items,today,today).filter(it => !it.completed)
+      .sort((a,b) => (a.time || "").localeCompare(b.time || ""))
+      .map(it => "• " + (it.time || "Tüm gün") + " — " + it.title);
+    const overlaps = sched.conflicts.map(c =>
+      "**" + c.aTitle + "** ile **" + c.bTitle + "** " + c.overlapStart + "–" + c.overlapEnd + " arasında çakışıyor.");
+    return {
+      reply: [...list, ...overlaps].join("\n") || "Bugün için bekleyen planın yok.",
+      actions: [{op:"openDay",date:today}]
+    };
+  }
+
   function buildDemoChatReply(message, imageCount = 0) {
     const folded = foldTr(message);
     if (!imageCount && /zincir/.test(folded)) return {
@@ -637,7 +650,8 @@
       return { reply: "Hangi kaydı silmek istiyorsun? Başlığını ve tarihini yaz.", actions: [] };
     }
 
-    if (/(calis|odak|blok|planla|ekle|toplanti)/.test(folded)) {
+    if (/ozet|cakisma|cakisan|cakisiyor/.test(folded) && !/yarin|hafta|ekle|tasi/.test(folded)) return daySummary(today);
+    if (/(calis|odak|blok|\bplanla\b|ekle|toplanti)/.test(folded)) {
       const parsed = typeof DateTimeParser !== "undefined" ? DateTimeParser.extract(message) : { date: "", time: "", cleanText: message };
       const targetDate = parsed.date || tomorrow;
       const slot = parsed.time ? { date: targetDate, time: parsed.time } : findBestSlot({ durationMin: 90, date: targetDate, priority: 2 }).slot;
@@ -661,25 +675,7 @@
       };
     }
 
-    const activeToday = _db.items.filter((i) => !i.completed && i.date === today);
-    const sched = analyzeDay(today);
-    if (/(bugun|ozet|hafta|oncelik|ne var)/.test(folded)) {
-      const listTxt = activeToday.length
-        ? activeToday.map((it) => `• ${it.time || "Tüm Gün"} — ${it.title}`).join("\n")
-        : "Bugün için bekleyen plan görünmüyor.";
-      const conflictHint = sched.conflicts.length
-        ? `
-
-Dikkat: ${sched.conflicts[0].overlapStart} saatinde bir çakışma var; Takvim → Günlük Akış'tan tek tıkla çözebilirsin.`
-        : "";
-      return {
-        reply: `Bugünkü aktif planların:
-${listTxt}${conflictHint}
-
-(Demo Modu — tüm AI yanıtları API anahtarı olmadan örnek olarak üretilir.)`,
-        actions: [],
-      };
-    }
+    if (/(bugun|ozet|hafta|oncelik|ne var)/.test(folded)) return daySummary(today);
 
     return {
       reply:
@@ -991,7 +987,7 @@ ${listTxt}${conflictHint}
           : buildDemoChatReply(message, imgsCount);
         const {aiTone, aiPersonalInstructions = ""} = _db.userSettings;
         const instructions = foldTr(aiPersonalInstructions || "");
-        if (aiTone === "concise" || /kisa|ozet/.test(instructions)) {
+        if (!result.actions?.some(a=>a.op==="openDay") && (aiTone === "concise" || /kisa|ozet/.test(instructions))) {
           result.reply = result.reply.split(/(?<=[.!?])\s+/)[0];
         } else if (aiTone === "motivating") {
           result.reply = "**Küçük bir adımla başlayalım!**\n\n" + result.reply;
@@ -1162,7 +1158,13 @@ ${listTxt}${conflictHint}
         },
         get: async (id) => {
           const s = _db.sessions.find((x) => x.id === id);
-          return s ? { ok: true, session: { ...s, messages: [...(s.messages || [])] } } : null;
+          if (!s) return null;
+          const messages = (s.messages || []).map(m => {
+            if (s.id !== "demo_chat_1" || m.id !== "demo_m_2") return m;
+            const summary = daySummary(todayYmd());
+            return {...m,content:summary.reply,actions:summary.actions};
+          });
+          return {ok:true, session:{...s,messages}};
         },
         rename: async (id, title) => {
           const s = _db.sessions.find((x) => x.id === id);

@@ -212,5 +212,5 @@ const DayPlan = (() => {
     $("weekToggle")?.focus({preventScroll:true});
     $("dayPlan")?.scrollIntoView({block:"nearest"});
   }
-  return {render,open,analyze,week};
+  return {render,open,analyze,week,openDay:date=>draft(date,null)};
 })();
