@@ -587,6 +587,7 @@
     };
   }
 
+  const englishUI=()=>typeof Regions!=="undefined" && Regions.en();
   function buildDemoAmbient() {
     const today = todayYmd();
     const sched = analyzeDay(today);
@@ -596,7 +597,13 @@
       mode: "ai",
       cached: false,
       demo: true,
-      insights: {
+      insights: englishUI() ? {
+        home: sched.conflicts.length ? "Your plans overlap today. Check the Day view." : "Open the Calendar to review today’s plans.",
+        calendar: "Check the Week view to see how your plans fit together.",
+        calendarDay: sched.conflicts.length ? "Your first overlap starts at "+sched.conflicts[0].overlapStart+"." : "No overlapping plans today.",
+        notes: "Add a date to a note to see it on the Calendar.",
+        holidays: "Choose a holiday calendar in Settings to plan your next break."
+      } : {
         home: sched.conflicts.length
           ? `Bugün ${sched.conflicts.length} saat çakışması var; Günlük Akış görünümünden tek tıkla çözebilirsin.`
           : "Bugün tempon dengeli görünüyor; önemli işini erkenden aradan çıkarabilirsin.",
@@ -619,13 +626,29 @@
     const sched = analyzeDay(today);
     const list = Annual.range(_db.items,today,today).filter(it => !it.completed)
       .sort((a,b) => (a.time || "").localeCompare(b.time || ""))
-      .map(it => "• " + (it.time || "Tüm gün") + " — " + it.title);
-    const overlaps = sched.conflicts.map(c =>
+      .map(it => "• " + (it.time || (englishUI()?"All day":"Tüm gün")) + " — " + it.title);
+    const overlaps = sched.conflicts.map(c => englishUI() ? "**"+c.aTitle+"** and **"+c.bTitle+"** overlap from "+c.overlapStart+" to "+c.overlapEnd+"." :
       "**" + c.aTitle + "** ile **" + c.bTitle + "** " + c.overlapStart + "–" + c.overlapEnd + " arasında çakışıyor.");
     return {
-      reply: [...list, ...overlaps].join("\n") || "Bugün için bekleyen planın yok.",
+      reply: [...list, ...overlaps].join("\n") || (englishUI()?"No plans left today.":"Bugün için bekleyen planın yok."),
       actions: [{op:"openDay",date:today}]
     };
+  }
+
+  function englishDemo(q,history) {
+    if (/holiday/.test(q)) return {reply:"Open Settings → Language & region → Holiday calendars. Download a country, then choose whether it counts towards leave.",actions:[]};
+    if (/streak/.test(q)) return {reply:"Create a habit, choose the days you want to practise and mark each one complete. Days off do not interrupt your streak.",actions:[]};
+    if (/free (time|slot)|focus/.test(q)) return {reply:"Select a duration to find free slots over the next seven days. Pick a slot to fill the form, then save your plan.",actions:[{op:"dayPlan"}]};
+    const day=/tomorrow/.test(q)?addDaysYmd(todayYmd(),1):todayYmd();
+    if (/fix|resolve/.test(q) && /conflict|overlap/.test(q+" "+(history.at(-1)?.content||"").toLowerCase())) {
+      const result=conflictReply((day===todayYmd()?"bugunku":"yarinki")+" cakismayi duzelt",history);
+      const action=result.actions[0];
+      result.reply=action.op==="reschedule" ? "Select Move to reschedule **"+action.title+"** to "+action.date+" at "+action.time+". Nothing changes until you confirm." :
+        analyzeDay(day).conflicts.length?"No suitable slot found. Review your plans in Day view.":"No overlapping plans on this day.";
+      return result;
+    }
+    if (/summari[sz]e|conflict|overlap|show (my )?plans|schedule today/.test(q)) return daySummary(day);
+    return {reply:"In this demo I can summarize your plans, check for conflicts or find a free slot. Try “Find schedule conflicts today”.",actions:[]};
   }
 
   function buildDemoChatReply(message, imageCount = 0) {
@@ -1010,7 +1033,7 @@
         const about=q=>/^(?:aurora )?ne(?:ler)? yapabili(?:rsin|yorsun)$/.test(q);
         const prior=[...history].reverse().find(m=>m.role==="user")?.content || "";
         const repair = !imgsCount && conflictReply(question,history);
-        const result = repair || (!imgsCount && about(question)
+        const result = repair || (!imgsCount && englishUI() && englishDemo(question,history)) || (!imgsCount && about(question)
           ? {reply:"Aurora’da şunları deneyebilirsin\n\n- Takvime tarihli bir plan ekle.\n- Odak zamanı bul.\n- Yıl dönümü kaydet.\n- Sohbetlerini gruplandır.\n\nBaşka örnekler için “başka” yaz.",actions:[]}
           : !imgsCount && /^(?:baska|devam|devam et)$/.test(question) && about(foldTr(prior).replace(/[?!.,]+$/,""))
           ? {reply:"Zinciri kırma ile alışkanlıklarını takip edebilir, yedi günlük yoğunluğunu inceleyebilir ve silinen sohbetleri çöp kutusundan geri alabilirsin.",actions:[]}
@@ -1021,9 +1044,9 @@
         const instructions = foldTr(aiPersonalInstructions || "");
         if (!repair && !result.actions?.some(a=>a.op==="openDay") && (aiTone === "concise" || /kisa|ozet/.test(instructions))) {
           result.reply = result.reply.split(/(?<=[.!?])\s+/)[0];
-        } else if (aiTone === "motivating") {
+        } else if (!englishUI() && aiTone === "motivating") {
           result.reply = "**Küçük bir adımla başlayalım!**\n\n" + result.reply;
-        } else if (aiTone === "formal") {
+        } else if (!englishUI() && aiTone === "formal") {
           result.reply = "**Plan özeti**\n\n" + result.reply.replaceAll("ekleyebilirsin.", "ekleyebilirsiniz.").replaceAll("silebilirsin.", "silebilirsiniz.");
         }
         if (/madde|liste/.test(instructions)) {

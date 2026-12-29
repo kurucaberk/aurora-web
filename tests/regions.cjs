@@ -14,6 +14,10 @@ module.exports=async function regions(engine,base) {
     await page.waitForFunction(()=>document.documentElement.lang==="en");
     assert.equal((await page.textContent("#view-settings h1")).trim(),"Settings");
     await page.click("#regionDetails summary");
+    await page.fill("#regionSearch","Japonya");
+    assert.equal(await page.locator(".region-row:visible").count(),1);
+    assert.ok(await page.isVisible('[data-pack="JP"]'));
+    await page.fill("#regionSearch","");
     for(const id of ["DE-BE","TR"]){
       await page.click('[data-pack="'+id+'"]');
       await page.waitForSelector('[data-mode="'+id+'"]');
@@ -25,8 +29,9 @@ module.exports=async function regions(engine,base) {
       HolidayEngine.getHolidayForDate("2027-10-03")?.name,
       DateTimeParser.extract("Project meeting tomorrow at 14:00").cleanText
     ]);
-    const expected=["International Women’s Day",null,"German Unity Day","Project meeting"];
+    const expected=["International Women’s Day & Eid al-Fitr",null,"German Unity Day","Project meeting"];
     assert.deepEqual(await facts(),expected);
+    assert.equal(await page.evaluate(()=>HolidayEngine._dayLeaveCost(DateUtils.parseLocalDate("2027-04-23"))),1);
     await page.reload();
     await page.waitForFunction(()=>document.documentElement.lang==="en");
     assert.deepEqual(await facts(),expected);
@@ -36,7 +41,7 @@ module.exports=async function regions(engine,base) {
     await page.click('[data-mode="TR"]');
     assert.equal(await page.evaluate(()=>HolidayEngine.getHolidayForDate("2027-10-28").planningType),"half");
     await page.click('[data-pack="DE-BE"]');
-    assert.equal(await page.evaluate(()=>HolidayEngine.getHolidayForDate("2027-03-08")),null);
+    assert.equal(await page.evaluate(()=>HolidayEngine.getHolidayForDate("2027-03-08")?.name),"Eid al-Fitr");
     await page.route("**/packs/v1/US.json",route=>route.fulfill({body:"{}"}));
     await page.click('[data-pack="US"]');
     await page.waitForFunction(()=>document.querySelector("#packStatus").textContent.includes("Could not"));
