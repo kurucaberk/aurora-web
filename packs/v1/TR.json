@@ -1,0 +1,635 @@
+{
+ "schema": 1,
+ "id": "TR",
+ "source": "https://vakithesaplama.diyanet.gov.tr/",
+ "years": {
+  "2026": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2026-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2026-03-19",
+    4,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2026-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2026-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2026-05-19"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2026-05-26",
+    5,
+    true
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2026-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2026-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2026-10-28",
+    2,
+    true
+   ]
+  ],
+  "2027": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2027-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2027-03-08",
+    4,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2027-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2027-05-01"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2027-05-15",
+    5,
+    true
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2027-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2027-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2027-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2027-10-28",
+    2,
+    true
+   ]
+  ],
+  "2028": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2028-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2028-02-26",
+    4,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2028-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2028-05-01"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2028-05-04",
+    5,
+    true
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2028-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2028-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2028-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2028-10-28",
+    2,
+    true
+   ]
+  ],
+  "2029": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2029-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2029-02-14",
+    4,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2029-04-23"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2029-04-23",
+    5,
+    true
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2029-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2029-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2029-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2029-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2029-10-28",
+    2,
+    true
+   ]
+  ],
+  "2030": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2030-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2030-02-04",
+    4,
+    true
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2030-04-13",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2030-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2030-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2030-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2030-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2030-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2030-10-28",
+    2,
+    true
+   ]
+  ],
+  "2031": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2031-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2031-01-24",
+    4,
+    true
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2031-04-02",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2031-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2031-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2031-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2031-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2031-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2031-10-28",
+    2,
+    true
+   ]
+  ],
+  "2032": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2032-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2032-01-13",
+    4,
+    true
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2032-03-21",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2032-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2032-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2032-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2032-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2032-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2032-10-28",
+    2,
+    true
+   ]
+  ],
+  "2033": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2033-01-01"
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2033-01-02",
+    4,
+    true
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2033-03-11",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2033-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2033-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2033-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2033-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2033-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2033-10-28",
+    2,
+    true
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2033-12-22",
+    4,
+    true
+   ]
+  ],
+  "2034": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2034-01-01"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2034-02-28",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2034-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2034-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2034-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2034-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2034-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2034-10-28",
+    2,
+    true
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2034-12-12",
+    4,
+    true
+   ]
+  ],
+  "2035": [
+   [
+    "yilbasi",
+    "New Year’s Day",
+    "Yılbaşı",
+    "2035-01-01"
+   ],
+   [
+    "kurban",
+    "Eid al-Adha",
+    "Kurban Bayramı",
+    "2035-02-18",
+    5,
+    true
+   ],
+   [
+    "23nisan",
+    "National Sovereignty and Children’s Day",
+    "Ulusal Egemenlik ve Çocuk Bayramı",
+    "2035-04-23"
+   ],
+   [
+    "1mayis",
+    "Labour and Solidarity Day",
+    "Emek ve Dayanışma Günü",
+    "2035-05-01"
+   ],
+   [
+    "19mayis",
+    "Commemoration of Atatürk, Youth and Sports Day",
+    "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2035-05-19"
+   ],
+   [
+    "15temmuz",
+    "Democracy and National Unity Day",
+    "Demokrasi ve Millî Birlik Günü",
+    "2035-07-15"
+   ],
+   [
+    "30agustos",
+    "Victory Day",
+    "Zafer Bayramı",
+    "2035-08-30"
+   ],
+   [
+    "29ekim",
+    "Republic Day",
+    "Cumhuriyet Bayramı",
+    "2035-10-28",
+    2,
+    true
+   ],
+   [
+    "ramazan",
+    "Eid al-Fitr",
+    "Ramazan Bayramı",
+    "2035-12-01",
+    4,
+    true
+   ]
+  ]
+ }
+}

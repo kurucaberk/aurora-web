@@ -840,5 +840,6 @@ async function test(engine,width) {
   } finally {await b.close()}
 }
 ;(async()=>{
+  for(const engine of [webkit,chromium])await require('./regions.cjs')(engine,base)
   for(const engine of [webkit,chromium])await require('./mobile.cjs')(engine,base)
   for(const engine of [chromium,webkit])for(const width of [1360,390])await test(engine,width)})().catch(e=>{console.error(e);process.exitCode=1})

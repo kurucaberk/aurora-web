@@ -1349,6 +1349,7 @@ const AuroraAiHub = {
 
   onEnterView() {
     if (this.followOnReturn) requestAnimationFrame(() => {
+      if (!this.followOnReturn) return;
       const stage = $("aiHubStage");
       if (stage?.clientHeight) {
         stage.scrollTop = stage.scrollHeight;
@@ -1814,6 +1815,7 @@ const AuroraAiHub = {
     const box = $("aiHubMessages");
     const stage = $("aiHubStage");
     if (!box) return;
+    const readTop=stage?.scrollTop || 0;
     const reading = incoming && stage?.clientHeight > 0 &&
       stage.scrollHeight - stage.clientHeight - stage.scrollTop > 56;
     $("aiJumpReply").hidden = !reading;
@@ -1994,6 +1996,10 @@ const AuroraAiHub = {
     });
     while (box.childElementCount > this.messages.length) box.lastElementChild.remove();
 
+    if (reading) {
+      // WebKit may re-anchor the scroller when a pending bubble is replaced.
+      stage.scrollTop=readTop;
+    }
     if (stage && !reading) {
       const latest = box.lastElementChild;
       const follow = () => {
@@ -2001,7 +2007,7 @@ const AuroraAiHub = {
         if (stage.clientHeight) {
           if (incoming && latest.offsetHeight > stage.clientHeight - 40) {
             stage.scrollTop += latest.getBoundingClientRect().top - stage.getBoundingClientRect().top - 12;
-          } else stage.scrollTop = stage.scrollHeight;
+          } else stage.scrollTo({top:stage.scrollHeight,behavior:"instant"});
           this.followOnReturn = false;
         } else this.followOnReturn = true;
       };

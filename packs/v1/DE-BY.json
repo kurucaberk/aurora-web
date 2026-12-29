@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "id": "DE-BY",
+ "source": "https://www.stmi.bayern.de/",
+ "years": {
+  "2026": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2026-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2026-06-04"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2026-11-01"
+   ]
+  ],
+  "2027": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2027-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2027-05-27"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2027-11-01"
+   ]
+  ],
+  "2028": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2028-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2028-06-15"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2028-11-01"
+   ]
+  ],
+  "2029": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2029-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2029-05-31"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2029-11-01"
+   ]
+  ],
+  "2030": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2030-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2030-06-20"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2030-11-01"
+   ]
+  ],
+  "2031": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2031-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2031-06-12"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2031-11-01"
+   ]
+  ],
+  "2032": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2032-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2032-05-27"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2032-11-01"
+   ]
+  ],
+  "2033": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2033-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2033-06-16"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2033-11-01"
+   ]
+  ],
+  "2034": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2034-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2034-06-08"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2034-11-01"
+   ]
+  ],
+  "2035": [
+   [
+    "epiphany",
+    "Epiphany",
+    "Heilige Drei Könige",
+    "2035-01-06"
+   ],
+   [
+    "corpus",
+    "Corpus Christi",
+    "Fronleichnam",
+    "2035-05-24"
+   ],
+   [
+    "all",
+    "All Saints’ Day",
+    "Allerheiligen",
+    "2035-11-01"
+   ]
+  ]
+ }
+}
