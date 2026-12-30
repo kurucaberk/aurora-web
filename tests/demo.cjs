@@ -434,7 +434,7 @@ async function test(engine,width) {
       const state = await p.evaluate(()=>{
         const sky=getComputedStyle(document.getElementById('seasonalAuroraTopGlow'))
         const scene=document.documentElement.dataset.theme==='dark'?'aurora-night.webp':'polar-morning.webp'
-        if(!sky.backgroundImage.includes("rgba(0, 0, 0, 0.06)"))throw Error("Missing calendar panorama shade")
+        if(!sky.backgroundImage.includes("rgba(0, 0, 0, 0.14)"))throw Error("Missing calendar panorama shade")
         if(!sky.backgroundImage.includes(scene))throw Error('Wrong calendar panorama '+sky.backgroundImage)
         if(innerWidth<=768) {
           const panel=getComputedStyle(document.querySelector('#calMobileUpcomingCard'))
