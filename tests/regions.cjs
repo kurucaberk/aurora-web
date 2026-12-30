@@ -89,6 +89,7 @@ module.exports=async function regions(engine,base) {
     assert.equal(await page.locator(".holiday-card-title button").count(),0);
     await long.hover();
     await page.waitForFunction(()=>document.querySelector('.holiday-leave-info[aria-expanded=true]'));
+    await require("./control-style.cjs")(page);
     await page.mouse.move(1,1);
     await page.waitForFunction(()=>!document.querySelector('.holiday-leave-info[aria-expanded=true]'));
     await long.press("Enter");
