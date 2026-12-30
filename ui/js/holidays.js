@@ -116,9 +116,24 @@ function bindHolidayDescriptions(grid) {
           {duration:165,easing:"cubic-bezier(.2,.75,.3,1)"});
       }
     }
-    function measure(){
-      if(!info.clientWidth)return;
-      const wraps=info.scrollHeight>parseFloat(getComputedStyle(info).lineHeight)*2+2;
+    let lastWidth=0;
+    function measure(force=false){
+      const width=info.clientWidth;
+      if(!width || (!force && lastWidth===width))return;
+      lastWidth=width;
+      const limit=parseFloat(getComputedStyle(info).lineHeight)*2+2;
+      let wraps=info.scrollHeight>limit;
+      // WebKit may report only the clamped lines. Check the full layout once per width.
+      if(!wraps && !open && info.clientHeight>=limit-4){
+        const probe=info.cloneNode(true);
+        probe.removeAttribute("id");
+        probe.removeAttribute("tabindex");
+        probe.setAttribute("aria-hidden","true");
+        probe.style.cssText="position:absolute;visibility:hidden;pointer-events:none;display:block;-webkit-line-clamp:unset;height:auto;width:"+width+"px";
+        card.append(probe);
+        wraps=probe.scrollHeight>limit;
+        probe.remove();
+      }
       if(wraps===more)return;
       more=wraps;
       if(more){
@@ -153,7 +168,7 @@ function bindHolidayDescriptions(grid) {
     });
     cleanup.push(()=>{clearTimeout(timer);animation?.cancel()});
   }
-  document.fonts?.ready.then(()=>grid.querySelectorAll(".holiday-leave-info").forEach(el=>handlers.get(el)?.()));
+  document.fonts?.ready.then(()=>grid.querySelectorAll(".holiday-leave-info").forEach(el=>handlers.get(el)?.(true)));
   return ()=>{observer.disconnect();cleanup.forEach(fn=>fn())};
 }
 

@@ -80,9 +80,10 @@ module.exports=async function regions(engine,base) {
     await page.setViewportSize({width:1360,height:850});
     await page.evaluate(()=>{
       Router.navigate("holidays");
-      HolidayEngine.activeYearFilter=2027;
+      HolidayEngine.activeYearFilter="2027";
       HolidayEngine.renderHolidaysView();
     });
+    await page.waitForSelector(".holiday-card");
     const long=page.locator('.holiday-leave-info[role=button]').first();
     await long.waitFor();
     assert.equal(await page.locator(".holiday-card-title button").count(),0);
