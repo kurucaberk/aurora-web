@@ -190,6 +190,16 @@ async function test(engine,width) {
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
     await p.clock.setFixedTime(new Date(2026,11,16,10))
     await p.goto(base)
+    await p.evaluate(()=>{
+      const signature=id=>{
+        const card=document.querySelector(id+" .download-box");
+        const box=card.getBoundingClientRect(),style=getComputedStyle(card);
+        return [box.left,box.right,style.padding,style.backgroundImage,style.backgroundColor,
+          style.borderRadius,style.boxShadow,getComputedStyle(card.querySelector("h2")).fontSize].join("|");
+      };
+      if(signature("#legacy")!==signature("#indir"))throw Error("Legacy and download surfaces differ");
+      if(document.querySelector("#legacySignup").href!=="https://tally.so/r/VpVoPa")throw Error("Missing opt-in link");
+    });
     await p.evaluate(()=>document.fonts.ready)
     assert.equal(await p.locator('[data-release]').innerText(),'Son sürüm')
     assert.match(await p.locator('#unsignedNotice').innerText(),/yayıncı imzası/)
