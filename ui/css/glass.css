@@ -1238,43 +1238,20 @@ html body .holiday-card {
   height: auto;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  cursor: default;
 }
-html body .holiday-toggle {
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  color:inherit; font:inherit; width:100%; min-height:32px; text-align:left;
-  background:none; border:0; padding:0; cursor:pointer; border-radius:var(--radius-sm);
-}
-.holiday-toggle::after {
-  content:""; flex:none; width:7px; height:7px; margin-inline:6px;
-  border:solid currentColor; border-width:0 1.5px 1.5px 0;
-  transform:rotate(45deg); transition:transform var(--motion);
-}
-.holiday-toggle[aria-expanded=true]::after { transform:rotate(225deg) }
 html body .holiday-card .holiday-leave-info {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;
 }
-html body .holiday-card:not(.is-expanded) .holiday-note,
-html body .holiday-card:not(.is-expanded) .holiday-exam-warning {
-  display: none;
+.holiday-leave-info[role=button] {cursor:pointer;border-radius:4px}
+.holiday-leave-info[role=button]:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+html body .holiday-card .holiday-leave-info[aria-expanded=true] {
+  display:block;-webkit-line-clamp:unset;overflow:visible
 }
 html body .holiday-card .holiday-action-btn {
   margin-top: auto;
 }
-html body .holiday-card.is-expanded {
-  height: auto !important;
-  min-height: 232px;
-}
-html body .holiday-card.is-expanded .holiday-leave-info {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-
 /* 6. Smooth open & close slide animation for Aurora AI left history sidebar (desktop >= 769px; mobile stays instant for CI L528) */
 @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
   html:root:root body #aiHubSidebar {

@@ -51,14 +51,9 @@
         </div>
         <span class="settings-hint">Örnek yanıtlarla sohbeti dene. Bunun için bir API anahtarı gerekmez.</span>
       </div>
-      <div class="demo-ai-notice">
-        <div>
-          Masaüstü uygulamasında NVIDIA anahtarınla sohbet edebilir, görselden plan oluşturabilir ve kayıtlarını AuroraKasa’da saklayabilirsin.
-        </div>
-        <div class="demo-ai-notice-actions">
-          <a class="btn-primary" href="${releaseURL()}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:7px 14px;font-size:12.5px;">Masaüstü Uygulamasını İndir</a>
-          <button type="button" class="btn-soft" id="demoOpenAiHubBtn" style="padding:7px 14px;font-size:12.5px;">Örnek AI Sohbetini Aç</button>
-        </div>
+      <div class="demo-ai-notice-actions">
+        <button type="button" class="btn-primary" id="demoOpenAiHubBtn">Örnek sohbeti aç</button>
+        <a class="settings-text-link" href="${releaseURL()}" target="_blank" rel="noopener noreferrer">Masaüstü uygulamasını indir ↗</a>
       </div>
     `;
 

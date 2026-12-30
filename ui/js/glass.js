@@ -467,17 +467,10 @@
   }
 })();
 
-// Uniform-size Note & Holiday cards: click card body to expand/collapse clamped text.
-(() => {
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("button, a, input, textarea, select, label")) return;
-    const card = e.target.closest(".note-card, .holiday-card");
-    if (!card) return;
-    const toggle = card.querySelector(".holiday-toggle");
-    if (toggle) toggle.click();
-    else card.classList.toggle("is-expanded");
-  });
-})();
+// Notes have their own body toggle. Holiday descriptions manage overflow independently.
+document.addEventListener("click",e=>{
+  if(!e.target.closest("button,a,input,textarea,select,label"))e.target.closest(".note-card")?.classList.toggle("is-expanded");
+});
 
 // Landing page (.site-nav .nav-links) scroll-spy + click highlight for Liquid Glass lens
 (() => {

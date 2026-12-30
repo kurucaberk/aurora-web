@@ -69,6 +69,31 @@ module.exports=async function regions(engine,base) {
       return [await task,draft.value];
     });
     assert.deepEqual(interrupted,[true,"Türkiye"]);
+    await page.evaluate(()=>{
+      const panel=document.querySelector("#regionPanel");
+      const style=node=>getComputedStyle(node).userSelect || getComputedStyle(node).webkitUserSelect;
+      if(style(panel.querySelector("summary"))!=="none"||style(panel.querySelector("input"))!=="text")throw Error("Unexpected selection in country list");
+      const link=document.getElementById("legacyLink").getBoundingClientRect();
+      const copy=document.querySelector(".legacy-panel p[lang=tr]").getBoundingClientRect();
+      if(link.top-copy.bottom>30)throw Error("Excessive Legacy signup gap");
+    });
+    await page.setViewportSize({width:1360,height:850});
+    await page.evaluate(()=>{
+      Router.navigate("holidays");
+      HolidayEngine.activeYearFilter=2027;
+      HolidayEngine.renderHolidaysView();
+    });
+    const long=page.locator('.holiday-leave-info[role=button]').first();
+    await long.waitFor();
+    assert.equal(await page.locator(".holiday-card-title button").count(),0);
+    await long.hover();
+    await page.waitForFunction(()=>document.querySelector('.holiday-leave-info[aria-expanded=true]'));
+    await page.mouse.move(1,1);
+    await page.waitForFunction(()=>!document.querySelector('.holiday-leave-info[aria-expanded=true]'));
+    await long.press("Enter");
+    assert.equal(await long.getAttribute("aria-expanded"),"true");
+    await long.press("Escape");
+    assert.equal(await long.getAttribute("aria-expanded"),"false");
     console.log("Regions OK",engine.name());
   } finally {await b.close()}
 };
