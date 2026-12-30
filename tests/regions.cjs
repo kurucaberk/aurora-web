@@ -59,6 +59,16 @@ module.exports=async function regions(engine,base) {
     await page.click('[data-language="tr"]');
     await page.waitForFunction(()=>document.documentElement.lang==="tr");
     assert.equal((await page.textContent("#view-settings h1")).trim(),"Ayarlar");
+    await page.waitForFunction(()=>document.querySelector('[data-code="TR"] img')?.naturalWidth>0);
+    assert.equal(await page.locator('[data-code="TR"] img').getAttribute("src").then(src=>src.endsWith("/flags/tr.svg")),true);
+    const interrupted=await page.evaluate(async()=>{
+      const draft=document.getElementById("regionSearch");
+      draft.value="Türkiye";
+      const task=ClassicTasks.run(()=>new Promise(()=>{})).catch(e=>e===ClassicTasks.cancelled);
+      window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",cancelable:true}));
+      return [await task,draft.value];
+    });
+    assert.deepEqual(interrupted,[true,"Türkiye"]);
     console.log("Regions OK",engine.name());
   } finally {await b.close()}
 };
