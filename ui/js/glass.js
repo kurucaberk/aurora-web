@@ -173,7 +173,7 @@
     { sel: "#northWeek", item: "button", active: 'button[aria-pressed="true"]', overlay: true },
   ];
 
-  const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = () => !AuroraFeedback.enabled();
   const glassOff = () => document.documentElement.getAttribute("data-glass") === "off";
   const mounted = new WeakMap();
   const mountedSet = new Set();
@@ -261,7 +261,7 @@
         lastActive = active;
         if (from?.width && from.height) {
           const start = `translate3d(${x+from.left-br.left}px,${y+from.top-br.top}px,0) scale(${from.width/w},${from.height/h})`;
-          glide = lens.animate([{transform:start},{transform:to}], {
+          glide = AuroraFeedback.animate(lens,[{transform:start},{transform:to}], {
             duration:260, easing:"cubic-bezier(.22, .9, .32, 1)"
           });
           glidingUntil = performance.now()+260;
